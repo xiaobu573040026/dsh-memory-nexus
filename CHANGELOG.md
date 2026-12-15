@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.4.0] - 2026-12-16
+
+### Added — 历史折叠候选只读预演（拿到 session 句柄后的第一件事）
+
+- `session-probe.json` 新增 `surfaceProbe`（surface.nodes 数 / replaceGeneration / contentGeneration / nodesSample / toolNodes）与 `foldCandidates`（surface 上的 tool/result 按 `data.message` 的 JSON 长度降序 top 10）。全程只读，不改历史。
+- 新增 `lib/core/fold-plan.js`：`pickFoldCandidates(events, surfaceNodes, limit)` 纯函数；`test/fold-plan.test.mjs` 2 例。
+- 背景：v1.3.1 修好 `sessionIdFromPayload` 后 `ctx.sessions.get(sid)` 首次跑通（17827 events / 90 messages）；本版用 `session.surface.nodes`（模型可见 seq 顺序）给 `surfaceOp.replace` 做前置的只读预演。
+
+### 验证
+
+- `node --test test/fold-plan.test.mjs` → 2/2；`check-doc-consistency` ✓（CHANGELOG 8 版本 · package 1.4.0）
 ## [1.3.1] - 2026-12-15
 
 ### Fixed — sessionIdFromPayload 恒 null（session-probe-step 一直 no-sid）

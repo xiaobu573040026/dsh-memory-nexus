@@ -144,3 +144,5 @@ jobs:
         run: node --test test/release-script.test.mjs
       - name: 中文思考 A/B 基准脚手架
         run: node --test test/zh-ab-bench.test.mjs
+      - name: 历史折叠候选只读预演
+        run: node --test test/fold-plan.test.mjs

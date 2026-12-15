@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.4.0（2026-12-16）**：session-probe 增 `surfaceProbe` + `foldCandidates`（历史折叠候选只读预演，surface.nodes ∩ tool/result）。
+>
 > 🆕 **v1.3.1（2026-12-15）**：`sessionIdFromPayload` 补 `payload.agent.id` 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test + CI 覆盖新判据。
 >
 > 🆕 **v1.3.0（2026-12-15）**：破甲新增 `armor.refusalTerms` —— 可配置拒答特征（字面 / 正则），`isRefusal` + 升档判定已接上。
