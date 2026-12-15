@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.11.0（2026-12-16）**：性能观测补 token 用量维度 —— usage 补 `outputTokens`、`perf.snapshot()` 带 `usage`（getUsage 注入）；新增 `docs/perf-survey.md`（OTel GenAI 线索 + 对照）。
+>
 > 🆕 **v1.10.0（2026-12-16）**：surface 折叠「恢复原文」接线 —— `POST /surface-fold/restore` + pre-step 执行端 + 面板「恢复原文」按钮（restoreFoldEvent 从纯函数变成能点的按钮；结果写 surface-restore.json）。
 >
 > 🆕 **v1.9.0（2026-12-16）**：破甲三路判分 `classifyRefusal`（pass / fail_prompt / fail_surface）—— 补上 Minglink 拆解报告里「判分三路」那条未吸收差距；prefill 记录带 verdict。

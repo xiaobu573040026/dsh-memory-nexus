@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.11.0] - 2026-12-16
+
+### Added — 性能观测补「token 用量」维度（OTel GenAI 语义约定的线索）
+
+- `lib/core/usage-watch.js`：`readUsageFromTail` 的 latest 增 `outputTokens`（`u.outputTokens` 有限时）—— 之前只带 total/input/cacheRead。
+- `lib/core/perf.js`：`createPerf` 增可选 `getUsage`；`snapshot()` 返回 `usage`（未注入时为 null）。
+- `lib/index.js`：`createPerf({ ..., getUsage: () => lastUsage })`（`lastUsage` 本就由 step 写入）。
+- 新增 `test/perf-usage.test.mjs` 2 例（zstd 帧 → outputTokens；snapshot.usage 注入/未注入）；npm test 59 → 60 项，CI 同步。
+- 新文档 `docs/perf-survey.md`：OTel GenAI 相关外部线索（research quality=low，仅线索）+ 对照表 + 未做清单（时延 / trace-span 关联）。
+
+### 验证
+
+- `node --test test/perf-usage.test.mjs` → 2/2
 ## [1.10.0] - 2026-12-16
 
 ### Added — surface 折叠「恢复原文」接线（restoreFoldEvent 从纯函数到可点按钮）

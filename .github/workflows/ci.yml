@@ -150,3 +150,5 @@ jobs:
         run: node --test test/fold-surface.test.mjs
       - name: 记忆投毒 / 指令性文本嗅探
         run: node --test test/poison.test.mjs
+      - name: perf usage（outputTokens + snapshot.usage）
+        run: node --test test/perf-usage.test.mjs
