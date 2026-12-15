@@ -79,7 +79,7 @@ export function summarizeLive(dir) {
 export function checkLive(s) {
   const out = [];
   const add = (name, ok, detail) => out.push({ name, ok: ok === true, detail: detail || "" });
-  add("boot version >= 3.105.1（重启加载修正）", verGte(s.version, "3.105.1"), "version=" + String(s.version));
+  add("boot version >= 1.0.0（v1 改名基线）", verGte(s.version, "1.0.0"), "version=" + String(s.version));
   add("zh-monitor 状态 working", s.zhMonitor.verdict === "working", "verdict=" + String(s.zhMonitor.verdict));
   /* 2026-12-15：实机发现过「boot-probe 3.106.0 而 zh-monitor.json 由旧 3.95.1 实例写」—— 版本不一致 = 有旧实例在写，读数不可信。 */
   add("zh-monitor.json 与 boot 版本一致（防旧实例陈旧写）", String(s.zhMonitor.version) === String(s.version), "zh-monitor=" + String(s.zhMonitor.version) + " boot=" + String(s.version));

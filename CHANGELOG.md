@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.0.1] - 2026-12-15
+
+### Fixed
+
+- `scripts/verify-live.mjs`：重启检查的版本阈值写死 `3.105.1` → 改名/清空后版本从 `1.0.0` 起、该检查把 `1.0.0` 判成「未通过」。改为 `>= 1.0.0`（v1 改名基线）。
+- `test/verify-live.test.mjs`：夹具版本 `3.104.3` → `0.9.0`（配合新阈值，仍然验证「旧版本不通过」）。
+- 文档：`ABOUT.md` 的数据目录说明改为 `~/.dsh/omnimem/toolbox`；本文件 1.0.0 的「数据目录沿用 nexus」标注修正为实际行为（见下）。
+
+### 运维记录（本机，2026-12-15）
+
+- 改名后首次启动落在新数据目录 `~/.dsh/omnimem/toolbox`（旧 `~/.dsh/omnimem/nexus`：98 行 / 89 唯一 id 记忆 + 18 边 + 47 收件箱 + 114 向量 + 516 events + 5147 metrics + 333 audit + 222 zh-events + 8373 armor-events）
+- 已按「同 id 取最后一条」合并进新目录：memories **90**（89 旧唯一 + 1 新）、edges 18、inbox 47、embeddings 114、events 518、metrics 5251、audit 334、zh-events 246、armor-events 8781、perf-events 5；`config.json`/`perf-audit.json` 用旧（用户设置）；合并前快照在 `toolbox/.backup-premerge-2026-12-15T07-26-53-702Z/`
+- 实机 `verify-live`：**7 条全 OK**（boot 1.0.0 / zh-monitor 1.0.0 一致 / unknown 0% / verdicts cjk 162 / zh-events 261 / armor-events 8886）
 ## [1.0.0] - 2026-12-15
 
 **首个公开版本：DSH 插件工具箱（`dsh-toolbox`）**
@@ -24,4 +37,4 @@
 - 破甲两套文本：默认 `armor.injectSource=layers`；`injectSource=policy` 时 `profile`/`hcotOnly` 才影响真实注入
 - `zh-monitor.verdicts` 只统计放行流（`verdictsScope: "passed-only"`）
 - 中文思考 A/B 真数据需 `WORKBUDDY_CN_API_KEY`（未配置时脚本会报 401）
-- 数据目录沿用 `~/.dsh/omnimem/nexus`（保住现有用户数据，未随改名迁移）
+- 数据目录：`~/.dsh/omnimem/toolbox`（旧 `~/.dsh/omnimem/nexus` 有 legacy 兜底；本机已把旧数据合并进来，见 1.0.1）

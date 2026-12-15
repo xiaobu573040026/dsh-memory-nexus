@@ -26,8 +26,8 @@ test("verify-live：summarizeLive 读 boot-probe/zh-monitor/zh-events/config", f
 
 test("verify-live：unknown 44% 与旧版本会被判为不通过", function () {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nx-live2-"));
-  fs.writeFileSync(path.join(dir, "boot-probe.json"), JSON.stringify({ version: "3.104.3" }));
-  fs.writeFileSync(path.join(dir, "zh-monitor.json"), JSON.stringify({ version: "3.104.3", pid: 1, verdict: "working", frames: 620670, unknownChunks: 275878, verdicts: { cjk: 1 } }));
+  fs.writeFileSync(path.join(dir, "boot-probe.json"), JSON.stringify({ version: "0.9.0" }));
+  fs.writeFileSync(path.join(dir, "zh-monitor.json"), JSON.stringify({ version: "0.9.0", pid: 1, verdict: "working", frames: 620670, unknownChunks: 275878, verdicts: { cjk: 1 } }));
   const checks = checkLive(summarizeLive(dir));
   assert.equal(checks.find((c) => c.name.indexOf("version") >= 0).ok, false);
   assert.equal(checks.find((c) => c.name.indexOf("unknownChunks") >= 0).ok, false);

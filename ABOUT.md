@@ -16,7 +16,7 @@ DSH 插件工具箱（`dsh-toolbox`）是给 DSH（DeepSeekRuntime）用的插�
 - 工具：21 个 `toolbox_*`
 - HTTP 路由：25 条，前缀 `/dsh-toolbox/api`
 - 命令：`/toolbox`
-- 数据目录：`~/.dsh/omnimem/nexus`（沿用旧路径，保住用户已有记忆）
+- 数据目录：`~/.dsh/omnimem/toolbox`（v1.0.0 起）；旧 `~/.dsh/omnimem/nexus` 有 legacy 兜底（新目录不存在时回退读旧目录）
 - 配置键：87 个（`memory.*` / `inject.*` / `context.*` / `zhThinking.*` / `armor.*` / `perf.*` …）
 
 ---

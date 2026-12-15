@@ -155,7 +155,13 @@ node bin/sync.mjs --export --to <目录>   # 团队共享导出
 能力本身没问题，过时的是兼容声明。所以把它并进DSH 插件工具箱（DSH 插件工具箱声明 `<0.4.0-0`），
 而不是让你在两个插件之间二选一。
 
-### 它是怎么工作的
+#### 2026-12-15 v1.0.1：verify-live 阈值改 1.0.0 + 数据目录文档修正
+
+- `scripts/verify-live.mjs`：版本阈值 `3.105.1` → `1.0.0`（改名后 1.0.0 不再被误判不通过）
+- `ABOUT.md` / CHANGELOG 1.0.0 的数据目录说明 → `~/.dsh/omnimem/toolbox`（旧 nexus 有 legacy 兜底）
+- 本机：旧 nexus 数据已按「同 id 取最后」合并进 toolbox（memories 90 · edges 18 · inbox 47 · embeddings 114）；实机 verify-live 7/7 全 OK
+
+## 它是怎么工作的
 
 **两层**：
 
