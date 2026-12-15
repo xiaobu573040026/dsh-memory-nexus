@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.13.0（2026-12-16）**：来源权威进 pinned 排序 —— `originPenalty`（inbox 4 / autonomy-sync 8 / ui·tool 0）+ `rank()` 接上：名额有限时用户/工具写入优先于收件箱自动抽取。
+>
 > 🆕 **v1.12.0（2026-12-16）**：记忆来源标记（origin）—— 新增 `lib/core/provenance.js`，注入行尾加 `· 源:tool|ui|inbox|…`（有 source.kind 才有；旧记忆不变）；对应 arXiv 2606.24322 的 origin-bound authority 第一步。
 >
 > 🆕 **v1.11.0（2026-12-16）**：性能观测补 token 用量维度 —— usage 补 `outputTokens`、`perf.snapshot()` 带 `usage`（getUsage 注入）；新增 `docs/perf-survey.md`（OTel GenAI 线索 + 对照）。

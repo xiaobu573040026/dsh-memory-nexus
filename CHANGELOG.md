@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.13.0] - 2026-12-16
+
+### Added — 来源权威进 pinned 排序（origin-bound authority 第二步）
+
+- `lib/core/provenance.js` 增 `ORIGIN_PENALTY` + `originPenalty(mem)`：inbox 4 / autonomy-sync 8 / ui·tool·unknown 0。
+- `lib/core/policy.js` 的 `rank(mem)` 加 `+ originPenalty(mem)`：pinned 名额有限时，同级同信任的条目里用户/工具写入优先于 inbox/autonomy-sync（recall 分数不变）。
+- `test/provenance.test.mjs` 2 → 4 例（originPenalty 值 + pinned 名额选择）。
+
+### 验证
+
+- `node --test test/provenance.test.mjs` → 4/4
 ## [1.12.0] - 2026-12-16
 
 ### Added — 记忆来源标记（origin）
