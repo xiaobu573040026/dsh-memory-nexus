@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.7.0] - 2026-12-16
+
+### Added — 折叠前原文落仓 + 取消折叠载荷（restoreFoldEvent）
+
+- `foldToolResultEvent` 的返回新增 `text`（原文）—— 调用方折叠前用它存档。
+- `lib/index.js` 的 `applySurfaceFoldOnStep`：每条折叠前把完整原文写 `fold-archive/<archiveId>.json`（`{at, archiveId, sid, seq, chars, text}`，archiveId = `hashOf(text).slice(0,12)`），并写一条 `events.jsonl` 索引行（`kind: "fold-surface-archive"`, role "tool", archiveId）—— 可回溯。**没有存档就不折**（`archive-failed`）。
+- `fold-surface.js` 新增 `restoreFoldEvent(foldedEvent, originalText)`：对折叠后的 tool/result 节点构造「同 seq 再 replace」的载荷（仍只改 `message.content`、`surfaceOpts` 指回自己），配合存档文件即「取消折叠」。纯函数 + 5 例测试；HTTP/tool 接线留待下一版。
+- `fold-surface.json` 的 `applied[]` 增 `archiveId`；面板「surface 真折叠」卡片每行显示 `· 存档 <id>`。
+- `test/fold-surface.test.mjs` 4 → 5 例（restoreFoldEvent）。
+
+### 验证
+
+- `node --test test/fold-surface.test.mjs` → 5/5
 ## [1.6.0] - 2026-12-16
 
 ### Added — surface 折叠接水位 + 面板可见

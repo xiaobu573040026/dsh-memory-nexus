@@ -1,7 +1,7 @@
 /* fold-surface：surface replace 折叠载荷构造（v1.5.0，2026-12-16）。 */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FOLD_MARK, foldToolResultEvent, planSurfaceFolds, surfaceFoldArmed, toolContentText } from "../lib/core/fold-surface.js";
+import { FOLD_MARK, foldToolResultEvent, planSurfaceFolds, restoreFoldEvent, surfaceFoldArmed, toolContentText } from "../lib/core/fold-surface.js";
 
 function mkToolResult(seq, content) {
   return { seq: seq, type: "tool/result", data: { message: { role: "tool", toolCallId: "call-" + seq, content: content } } };
@@ -68,4 +68,28 @@ test("surfaceFoldArmed：水位不到不折、到档位才折、硬阈值优先�
   assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "warn", level: "ok", windowTokens: 100 }).why, "below-warn");
   assert.equal(surfaceFoldArmed({}).armed, false);
   assert.doesNotThrow(() => surfaceFoldArmed(null));
+});
+
+test("restoreFoldEvent：取消折叠 —— 把折叠节点换回原文，仍只改 content、surfaceOpts 指回自己", function () {
+  const original = "z".repeat(4000);
+  const built = foldToolResultEvent(mkToolResult(7, original), { keepChars: 100, minChars: 800 });
+  assert.equal(built.ok, true);
+  assert.equal(built.text, original);
+  const foldedEvent = { seq: 99, type: "tool/result", data: built.data };
+  const back = restoreFoldEvent(foldedEvent, original);
+  assert.equal(back.ok, true);
+  assert.equal(back.seq, 99);
+  assert.equal(back.data.message.content, original);
+  assert.deepEqual(back.surfaceOpts, { surfaceOp: { op: "replace", startSeq: 99, endSeq: 99 }, sourceEventSeqs: [99] });
+  const a = { ...foldedEvent.data, message: { ...foldedEvent.data.message, content: null } };
+  const b = { ...back.data, message: { ...back.data.message, content: null } };
+  assert.deepEqual(b, a);
+  const arrFolded = { seq: 5, type: "tool/result", data: { message: { role: "tool", content: [{ type: "text", text: "folded" }] } } };
+  const arrBack = restoreFoldEvent(arrFolded, "orig");
+  assert.equal(arrBack.ok, true);
+  assert.ok(Array.isArray(arrBack.data.message.content));
+  assert.equal(arrBack.data.message.content[0].text, "orig");
+  assert.equal(restoreFoldEvent(arrFolded, "").reason, "no-original");
+  assert.equal(restoreFoldEvent({ seq: 1, type: "user/message", data: {} }, "x").reason, "not-tool-result");
+  assert.equal(restoreFoldEvent(null, "x").ok, false);
 });
