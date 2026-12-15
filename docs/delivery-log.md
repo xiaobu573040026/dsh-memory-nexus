@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.15.0 | 2026-12-16 | MINOR | 破甲请求级帧轮换：armor/frames.js（8 帧，frameForStreak）+ staticTrace frame 行 + buildPrefill record.frame + test/armor-frames.test.mjs（62→63） | 待回填 | v1.15.0 | 1.14.0 |
 | 1.14.0 | 2026-12-16 | MINOR | LLM 流时延观测：perf/stream-timing.js（ms/ttftMs/chunks）+ onStream 接线 → perf-events `kind:llm-stream` + 测试 4 例（61→62） | 5c4f504 | v1.14.0 | 1.13.0 |
 | 1.13.0 | 2026-12-16 | MINOR | origin-bound authority 第二步：originPenalty 进 rank（pinned 名额里 inbox/autonomy-sync 降权）；provenance.test 2→4 | 5725cc1 | v1.13.0 | 1.12.0 |
 | 1.12.0 | 2026-12-16 | MINOR | 记忆来源标记（provenance.js：originClass/provenanceMark）+ composeInjection 注入行 `· 源:<kind>` + test/provenance.test.mjs（60→61） | c888a24 | v1.12.0 | 1.11.0 |

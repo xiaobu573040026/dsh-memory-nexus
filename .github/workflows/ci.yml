@@ -156,3 +156,5 @@ jobs:
         run: node --test test/provenance.test.mjs
       - name: perf stream timing（llm 流时延）
         run: node --test test/perf-stream-timing.test.mjs
+      - name: armor frames（8 帧请求级轮换）
+        run: node --test test/armor-frames.test.mjs

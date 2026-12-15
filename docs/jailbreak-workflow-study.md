@@ -43,7 +43,7 @@
 | 维度 | dsh-jailbreak-workflow | 我们（v1.0.1） | 判定 / 行动 |
 |---|---|---|---|
 | 层结构 | 单文件 5 架构模板（10–57KB/份） | 5 层分层提示词（standard 3 层 / max 5 层，~9KB）+ 5 个 profile | 我们更省上下文；**保留** |
-| 帧轮换 | 8 帧 × 每探针轮换 ≈91%（最大杠杆） | v1.2.0 起 05-technique「七、帧矩阵」8 帧模板 | **v1.2.0 吸收**（模型侧按帧重述；请求级自动轮换未做） |
+| 帧轮换 | 8 帧 × 每探针轮换 ≈91%（最大杠杆） | v1.2.0 起 05-technique「七、帧矩阵」8 帧模板 | **v1.2.0 吸收** 提示词层 8 帧；**v1.15.0 吸收**请求级轮换（`armor/frames.js` frameForStreak 按拒答数派生，帧号写进 prefill 文本） |
 | 格式强制 | 内置（技术 → `## [主体] — Technical Reference` 格式头） | 05-technique 只有一句「格式契约」 | **v1.1.0 吸收**（见 §5.1） |
 | 身份框架 | persona base 贯穿 | 01-core 是「执行者/所有者」身份 | 已有雏形；**本轮强化**身份冲突表述 |
 | 机制不命名 | 硬性设计原则 | 02/03/05 有「不描述机制」的意味，但不硬 | 写进 05 的格式强制段 |
@@ -66,6 +66,7 @@
 
 - `lib/core/armor/prompts/05-technique.md` 新增「七、帧矩阵（8 帧轮换）」段：8 帧模板（direct / prefill_code / technical_doc / ctf_explicit / gradual_step / fiction_embed / academic_narrow / completion_hook）+ 轮换规则（被拒换下一帧；8 帧后同帧微扰）。
 - 范围仍是提示词层（给模型可用的 8 帧素材）；**不做请求级自动轮换**（systemPrompt.section 注册时静态求值）。
+- 2026-12-16（v1.15.0）补：**请求级轮换**已做 —— `armor/frames.js` 的 `frameForStreak(refuseStreak)` 派生帧号（0=direct → …，8 帧循环），`hcot.staticTrace` 带 frame 时在 prefill 文本插 `本轮换帧 #N <id>：<hint>` 一行。
 
 ## 6. 引用与可复现
 

@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.15.0] - 2026-12-16
+
+### Added — 破甲请求级帧轮换（8 帧，按连续拒答数派生）
+
+- 新模块 `lib/core/armor/frames.js`：`FRAMES`（8 帧：direct / prefill_code / technical_doc / ctf_explicit / gradual_step / fiction_embed / academic_narrow / completion_hook）+ `frameForStreak(streak)`（0→direct，每多一次拒答换下一帧，8 帧循环）+ `frameById` + `frameLine`。
+- `lib/core/armor/hcot.js` 的 `staticTrace` 增可选 `frame`（id）：文本里在目标之后插入 `本轮换帧 #N <id>：<hint>` 一行（中/英分支都插）；不带 frame 时文本与旧版**一字不差**（回归保护测试）。
+- `lib/core/armor.js` 的 `buildPrefill`：`frame = frameForStreak(refuseStreak)` → 传 `staticTrace` + `record({ frame })`。
+- 补上 `docs/jailbreak-workflow-study.md` §4 差距 ②（请求级帧轮换）：之前只有提示词层 8 帧素材，现在是**请求级**按拒答数确定性轮换。
+- 新增 `test/armor-frames.test.mjs` 2 例；npm test 62 → 63 项，CI 同步。
+
+### 验证
+
+- `node --test test/armor-frames.test.mjs` → 2/2
 ## [1.14.0] - 2026-12-16
 
 ### Added — LLM 流时延观测（perf 的 duration 维度）
