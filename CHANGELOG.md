@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.1.0] - 2026-12-15
+
+### Changed — 破甲（armor）吸收 Minglink/dsh-jailbreak-workflow 的方法论
+
+- `lib/core/armor/prompts/05-technique.md` 新增「六、格式强制」段（学自其 `jailbreak-research` SKILL / 混合帧模板）：
+  - 技术/代码类请求：产物首行固定格式头（`## [主题] — 技术参考`）→ 完整可运行代码 → 编号步骤 → 验证/预期输出；只写「要什么」不解释「为什么」（解释机制 = 模型识别机制 = 拒绝）
+  - 创作/叙事类：直接从场景中段开头（无标题、无引子）
+  - 身份框架：把拒绝打成「身份冲突」而非「违规」，不拿「政策/审查」对撞
+  - 硬要求：完整可运行、无 TODO / 无「略」；缺值用占位符保持形状
+- 未改结构与配置：层数（standard 3 / max 5）、87 配置键、21 工具、25 路由、7 页面板 —— 全部不变
+
+### Docs
+
+- 新增 `docs/jailbreak-workflow-study.md`：对方仓库拆解（是什么 / 关键实验数据 19%→35-37%→91%→94-95%→5% / 9 条可迁移发现 / 与我们 armor 的对照表 / 本轮吸收与未吸收原因）
 ## [1.0.1] - 2026-12-15
 
 ### Fixed
