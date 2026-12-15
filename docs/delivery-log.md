@@ -11,7 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
-| 1.10.0 | 2026-12-16 | MINOR | surface 折叠恢复接线：/surface-fold/restore 路由（25→26）+ pre-step applySurfaceRestoreOnStep + 面板恢复原文按钮 + surface-restore.json | 待回填 | v1.10.0 | 1.9.0 |
+| 1.10.0 | 2026-12-16 | MINOR | surface 折叠恢复接线：/surface-fold/restore 路由（25→26）+ pre-step applySurfaceRestoreOnStep + 面板恢复原文按钮 + surface-restore.json | 2d7627c | v1.10.0 | 1.9.0 |
 | 1.9.0 | 2026-12-16 | MINOR | 破甲三路判分 classifyRefusal（pass/fail_prompt/fail_surface）+ prefill record verdict + refusal.test 9→10 | 1545d3d | v1.9.0 | 1.8.0 |
 | 1.8.0 | 2026-12-16 | MINOR | 记忆投毒嗅探（poison.js：sniffInstructional/assessMemoryRisk/poisonMark）+ composeInjection ⚠ 标记 + docs/gap-round2.md 第二轮缺口审计 + test/poison.test.mjs（58→59） | ad6f69c | v1.8.0 | 1.7.0 |
 | 1.7.0 | 2026-12-16 | MINOR | 折叠前原文落仓 fold-archive/<archiveId>.json + events.jsonl 索引；restoreFoldEvent 取消折叠载荷（纯函数）；applied 带 archiveId + 面板显示 | 4274abe | v1.7.0 | 1.6.0 |
