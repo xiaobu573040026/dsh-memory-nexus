@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.3.0] - 2026-12-15
+
+### Added — 破甲：可配置拒答特征（armor.refusalTerms）
+
+- 新增配置键 `armor.refusalTerms`（设置页「破甲」组，text 输入，每行一条 / 逗号分隔）：
+  - 普通文本 → 字面子串匹配（大小写不敏感）
+  - `/pattern/flags` → 正则（坏正则直接忽略，不抛）
+  - 追加在内置判据之后，用于适配新模型的拒绝说法（从真实响应里提取，而不是通用词表）
+- `lib/core/armor/refusal.js`：新增 `parseRefusalTerms()` / `matchRefusalTerm()`；`isRefusal(text, {extraTerms})` 与 `refuseStreak(messages, {extraTerms})` 支持传入；armor 的升档判定接上配置
+- 配置键 87 → 88；设置页 CFG_GROUPS 破甲组新增 1 个 text 字段
+
+### 验证
+
+- `node --test test/refusal.test.mjs` → 9/9（新增 4 条自定义特征用例）
+- `node --test test/settings-schema.test.mjs` → 8/8；`node scripts/check-config-coverage.mjs` → 88 键
+- `node --test test/armor.test.mjs` → 10/10
 ## [1.2.0] - 2026-12-15
 
 ### Changed — 破甲（armor）吸收「帧矩阵（8 帧轮换）」

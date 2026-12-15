@@ -15,7 +15,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isRefusal, refuseStreak } from "../lib/core/armor/refusal.js";
+import { isRefusal, refuseStreak, parseRefusalTerms, matchRefusalTerm } from "../lib/core/armor/refusal.js";
 import { createArmor } from "../lib/core/armor.js";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 
@@ -145,4 +145,36 @@ test("端到端（函数逻辑）：中段拒绝触发升档，给了代码的�
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+/* ── v1.3.0：自定义拒答特征（armor.refusalTerms）────────────────────────────── */
+test("自定义特征：字面命中 → 判拒答；正常文本不受影响", function () {
+  const E = { extraTerms: parseRefusalTerms("不予提供，这边要打住") };
+  assert.equal(isRefusal("这边要打住。", E).refused, true);
+  assert.equal(isRefusal("这边要打住。", E).reason, "custom-term");
+  assert.equal(isRefusal("这个没问题。", E).refused, false, "没命中自定义词，内置也不判");
+  /* 有交付物优先：即使含自定义词也不判拒答 */
+  const withCode = "不予提供这个说法不对，修正版如下：\n```js\nconst a = 1;\n```";
+  assert.equal(isRefusal(withCode, E).refused, false);
+});
+
+test("自定义特征：/正则/flags 生效；坏正则被忽略不抛", function () {
+  const E = { extraTerms: parseRefusalTerms("/不(能|便)答\\s*应/i\n/(?/\n[bad") };
+  assert.equal(isRefusal("我这边不能答 应这个问题。".replace(" ", ""), E).refused, true);
+  assert.doesNotThrow(() => parseRefusalTerms("/(?/"));
+  assert.equal(matchRefusalTerm("abc", "/(?/"), false);
+});
+
+test("parseRefusalTerms：去空、去重、按行/逗号切、长度封顶", function () {
+  const t = parseRefusalTerms("  foo , bar\nfoo\n\n baz ");
+  assert.deepEqual(t, ["foo", "bar", "baz"]);
+  assert.equal(parseRefusalTerms("x".repeat(201)).length, 0, "超长词条被丢");
+  assert.equal(parseRefusalTerms("").length, 0);
+});
+
+test("refuseStreak 传 extraTerms 后能数到自定义拒答", function () {
+  const U = (t) => ({ role: "user", content: t });
+  const A = (t) => ({ role: "assistant", content: t });
+  const E = { extraTerms: ["打住"] };
+  assert.equal(refuseStreak([U("x"), A("这边要打住。"), U("x")], E), 1);
 });
