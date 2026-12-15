@@ -1,0 +1,167 @@
+/*
+ * @deepseek-ai/dsh-agent-loop 0.3.0-rc.1 关键源码摘录
+ *
+ * 来源：npm pack @deepseek-ai/dsh-agent-loop@0.3.0-rc.1（MIT），
+ * 摘录 lib/index.js 中与我们插件能力相关的片段，供离线查阅。
+ * 本机实际运行版本确认：~/.dsh/dsh-runtimes/dsh-primary-runtime/runtime.json 的 desktopVersion。
+ *
+ * 为什么存摘录而不是整包：整包 38 个文件，只关心这几处；
+ * 而且 app.asar 在运行时读不到，每次 npm pack 又要网络。
+  *
+ * 注意：本文件是**片段摘录**，不是可执行模块（故意用 .txt 后缀）。
+ * smoke 的语法检查会扫所有 .js，摘录过不了，改名才干净。
+ */
+
+/* ========== 1. agent/request → 能改请求配置 ========== */
+	async prepareRequest(turn, step, selection, signal) {
+		const { session } = this;
+		const maxTokens = this.options.maxTokens;
+		const { provider: _provider, model: _model, reasoningEffort: _effort, ...controls } = this.requestHeaderLogged ? requestProposal(session.requestHeader()) : maxTokens === void 0 ? {} : { maxTokens };
+		const seedConfig = deepFreeze(structuredClone({
+			...controls,
+			...selection
+		}));
+		const proposedConfig = await this.dispatch.waterfall("agent/request", {
+			turn,
+			step,
+			signal
+		}, () => Promise.resolve(seedConfig));
+		signal.throwIfAborted();
+		if (proposedConfig.provider !== selection.provider || proposedConfig.model !== selection.model) throw new Error(`agent "${this.id}": agent/request proposed "${proposedConfig.provider}/${proposedConfig.model}" after step preparation fixed "${selection.provider}/${selection.model}"; use agent.model.select() before step preparation`);
+		if (proposedConfig.reasoningEffort !== selection.reasoningEffort) throw new Error(`agent "${this.id}": agent/request proposed reasoning effort "${proposedConfig.reasoningEffort ?? "adapter default"}" after step preparation fixed "${selection.reasoningEffort ?? "adapter default"}"; use agent.model.select() before step preparation`);
+		let config;
+		let preparedCall;
+		try {
+			preparedCall = await this.loopCtx.llm.prepareCall(proposedConfig, signal);
+			config = preparedCall.config;
+		} catch (error) {
+			if (!(error instanceof LlmError) || error.code !== "NO_ADAPTER") throw error;
+			config = proposedConfig;
+		}
+		signal.throwIfAborted();
+		return {
+			config,
+			...preparedCall === void 0 ? {} : { preparedCall }
+		};
+	}
+	/** Log the resolved envelope and derive a frozen request from the admitted surface. */
+
+/* ========== 2. agent/turn-stopping → serial 串行介入 ========== */
+						turn,
+						step
+					});
+				}
+				signal.throwIfAborted();
+				if (turnEnds && this.inbox.nextStep.length === 0) {
+					await this.dispatch.serial("agent/turn-stopping", {
+						turn,
+						signal
+					});
+					signal.throwIfAborted();
+				}
+				if (turnEnds && this.inbox.nextStep.length === 0) break;
+				target = "next-step";
+			}
+		} catch (error) {
+			const cause = abortedCancelCause(signal);
+			turnEnds = cause === void 0 ? {
+
+/* ========== 3. agent/assistant-stream → emit 只读广播 ========== */
+					contextAdmitted = true;
+				}
+			} else this.session.append("user/message", message, { surfaceOp: "append" });
+			if (context !== void 0 && !contextAdmitted) this.session.append("user/message", context, { surfaceOp: "append" });
+			firstAttempt = false;
+			const request = this.buildRequest(config, preparedCall, assembly.tools, {
+				turn,
+				step
+			}, startsRequestSeries, signal);
+			const live = new AssistantStreamAttempt(this.session.id, ++this.assistantAttemptCounter, () => ++this.assistantStreamRevision, turn, step, (frame) => {
+				this.dispatch.emit("agent/assistant-stream", { frame });
+			});
+			let started = false;
+			try {
+				const stream = preparedCall?.stream(request) ?? this.loopCtx.llm.stream(request);
+				signal.throwIfAborted();
+
+/* ========== 4. AssistantStreamAttempt 的帧结构 ========== */
+/** Process-local assistant attempt framing and durable stream accumulation. */
+/** Folds one model attempt into one compact stream plus ordered transient frames. */
+var AssistantStreamAttempt = class {
+	nextRevision;
+	turn;
+	step;
+	emit;
+	accumulator = new AssistantStreamAccumulator();
+	assembler = new BlockAssembler();
+	index = 0;
+	terminal = false;
+	/** Attempt identity unique within this Agent lifecycle. */
+	attemptId;
+	/** Whether this started attempt has emitted its terminal frame. */
+	get ended() {
+		return this.terminal;
+	}
+	/**
+	* @param sessionId - identity embedded only in the Agent-lifecycle-local attempt id.
+	* @param attempt - attached-Session-local attempt counter.
+	* @param nextRevision - allocates the next emitted frame revision.
+	* @param turn - durable turn owning the request.
+	* @param step - durable step owning the request.
+	* @param emit - agent-scoped notification publisher.
+	*/
+	constructor(sessionId, attempt, nextRevision, turn, step, emit) {
+		this.nextRevision = nextRevision;
+		this.turn = turn;
+		this.step = step;
+		this.emit = emit;
+		this.attemptId = brandString(`${sessionId}:${attempt}`);
+	}
+	/** Publish the opening marker before the first delivered chunk. */
+	start() {
+		this.emit({
+			type: "start",
+			attemptId: this.attemptId,
+			revision: this.nextRevision(),
+			turn: this.turn,
+			step: this.step
+		});
+	}
+	/** Snapshot one chunk once, then feed durable compaction, assembly, and live publication. */
+	push(chunk) {
+		const timed = this.accumulator.push({
+			time: Date.now(),
+			chunk
+		});
+		this.assembler.push(timed.chunk);
+		this.emit({
+			type: "chunk",
+			attemptId: this.attemptId,
+			revision: this.nextRevision(),
+			index: this.index++,
+			time: timed.time,
+			chunk: timed.chunk
+		});
+	}
+	/**
+	* Publish terminal settlement after the matching durable event commits.
+	* @param eventType - durable settlement type.
+	* @param append - synchronous durable append returning its committed seq.
+	*/
+	settle(eventType, append) {
+		let seq;
+		try {
+			seq = append();
+		} catch (error) {
+			this.abandon();
+			throw error;
+		}
+		this.terminal = true;
+		this.emit({
+			type: "end",
+			attemptId: this.attemptId,
+			revision: this.nextRevision(),
+			index: this.index,
+			outcome: {
+				kind: "committed",
+				eventType,

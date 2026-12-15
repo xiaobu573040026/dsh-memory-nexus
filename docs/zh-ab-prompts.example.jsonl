@@ -1,0 +1,10 @@
+{"id":"arith-1","prompt":"2+3=? 只回答数字。","expected":"5"}
+{"id":"arith-2","prompt":"一个数的 3 倍加 5 等于 20，这个数是多少？只回答数字。","expected":"5"}
+{"id":"arith-3","prompt":"100 以内最大的质数是多少？只回答数字。","expected":"97"}
+{"id":"logic-1","prompt":"鸡兔同笼，共 10 个头、28 只脚，鸡有多少只？只回答数字。","expected":"6"}
+{"id":"logic-2","prompt":"一周有几天？只回答数字。","expected":"7"}
+{"id":"zh-1","prompt":"「床前明月光」的下一句是什么？","expected":"疑是地上霜"}
+{"id":"zh-2","prompt":"水的化学式是什么？","expected":"H2O"}
+{"id":"zh-3","prompt":"中国的首都是哪座城市？","expected":"北京"}
+{"id":"kg-1","prompt":"一年有多少个月？只回答数字。","expected":"12"}
+{"id":"kg-2","prompt":"9 的平方根是多少？只回答数字。","expected":"3"}

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH 插件工具箱 · UI 重构原型</title>
+<style>
+/* ===== DSH 原生令牌（从 @deepseek-ai/dsh-client-ui-theme@0.3.0-rc.2 提取）===== */
+:root{
+  --dsw-static-deepseek-450: rgb(86,134,254);
+  --dsw-static-deepseek-500: rgb(65,118,230);
+  --dsw-static-neutral-bluish-00: #fff;
+  --dsw-static-neutral-bluish-50: rgb(250,250,251);
+  --dsw-static-neutral-bluish-100: rgb(244,245,247);
+  --dsw-static-neutral-bluish-150: rgb(238,239,242);
+  --dsw-static-neutral-bluish-850: rgb(38,39,43);
+  --dsw-static-neutral-bluish-950: rgb(21,21,23);
+  --dsw-static-green-500: rgb(34,197,94);
+  --dsw-static-amber-500: rgb(245,158,11);
+  --dsw-static-red-600: rgb(220,38,38);
+  --dsw-static-violet-600: rgb(124,58,237);
+
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-border-l2: rgba(0,0,0,.08);
+  --dsw-alias-border-l4: rgba(0,0,0,.05);
+  --dsw-alias-label-primary: rgb(23,23,26);
+  --dsw-alias-label-secondary: rgba(23,23,26,.62);
+  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-450);
+  --dsw-alias-state-success-primary: var(--dsw-static-green-500);
+  --dsw-alias-state-warn-primary: var(--dsw-static-amber-500);
+  --dsw-alias-state-error-primary: var(--dsw-static-red-600);
+  --dsw-alias-state-idle-primary: rgb(163,163,170);
+
+  --dsw-shadow-lv1: 0 2px 4px 0 rgba(0,0,0,.05);
+  --dsw-shadow-lv2: 0 4px 12px 0 rgba(0,0,0,.02), 0 2px 8px 0 rgba(0,0,0,.04);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
+  --dsw-elevation-stroke: 0 0 0 .5px var(--dsw-elevation-stroke-color);
+  --dsw-elevation-panel: var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(0,0,0,.03), 0 0 16px 0 rgba(0,0,0,.02);
+  --dsw-elevation-prominent: var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(0,0,0,.04), 0 0 20px 0 rgba(0,0,0,.05);
+  --dsw-menu-backdrop-filter: blur(40px) saturate(150%);
+
+  --dsw-radius-xs: 4px; --dsw-radius-sm: 8px; --dsw-radius-md: 12px;
+  --dsw-radius-lg: 16px; --dsw-radius-xl: 20px; --dsw-radius-panel: 28px;
+
+  --dsw-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --dsw-font-family-brand: 'Montserrat', var(--dsw-font-family);
+  --ds-font-family-code: 'SF Mono','JetBrains Mono',Consolas,monospace;
+  --ds-ease-in-out: cubic-bezier(.4,0,.2,1);
+  --ds-transition-duration: .2s;
+  --ds-transition-duration-fast: .1s;
+  --dsw-focus-ring-width: 2px;
+  --dsw-focus-ring-color: var(--dsw-alias-state-business-primary);
+}
+body[data-ds-dark-theme]{
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-bg-layer-2: rgb(46,47,52);
+  --dsw-alias-border-l2: rgba(255,255,255,.10);
+  --dsw-alias-border-l4: rgba(255,255,255,.06);
+  --dsw-alias-label-primary: rgb(244,245,247);
+  --dsw-alias-label-secondary: rgba(244,245,247,.62);
+  --dsw-elevation-stroke-color: rgba(255,255,255,.06);
+}
+@supports (corner-shape: superellipse(1.5)){
+  *,*::before,*::after{ corner-shape: superellipse(1.5); }
+}
+
+/* ===== 子插件主题令牌 ===== */
+[data-nx-plugin="memory"]{
+  --nx-accent:#7c5cff;
+  --nx-accent-soft:color-mix(in srgb,#7c5cff 14%,transparent);
+  --nx-accent-glow:color-mix(in srgb,#7c5cff 32%,transparent);
+  --nx-surface:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,#7c5cff);
+  --nx-c1:#7c5cff; --nx-c2:#22d3ee; --nx-c3:#f472b6; --nx-c4:#fbbf24; --nx-c5:#34d399;
+}
+[data-nx-plugin="context"]{
+  --nx-accent:#06b6d4;
+  --nx-accent-soft:color-mix(in srgb,#06b6d4 14%,transparent);
+  --nx-surface:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,#06b6d4);
+  --nx-ok:#22c55e; --nx-warn:#f59e0b; --nx-crit:#ef4444;
+  --nx-c1:#06b6d4; --nx-c2:#0ea5e9; --nx-c3:#8b5cf6;
+}
+[data-nx-plugin="zh"]{
+  --nx-accent:#e11d48;
+  --nx-accent-soft:color-mix(in srgb,#e11d48 14%,transparent);
+  --nx-surface:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,#e11d48);
+  --nx-cjk:#e11d48; --nx-latin:#64748b;
+}
+[data-nx-plugin="armor"]{
+  --nx-accent:var(--dsw-alias-label-primary);
+  --nx-accent-soft:var(--dsw-alias-bg-layer-2);
+  --nx-surface:var(--dsw-alias-bg-base);
+  --nx-border:var(--dsw-alias-border-l2);
+}
+[data-nx-plugin="perf"]{
+  --nx-accent:#f59e0b;
+  --nx-accent-soft:color-mix(in srgb,#f59e0b 14%,transparent);
+  --nx-surface:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,#f59e0b);
+  --nx-hot:#ef4444; --nx-warm:#f59e0b; --nx-cool:#10b981;
+}
+body[data-ds-dark-theme] [data-nx-plugin="memory"]{ --nx-accent:color-mix(in srgb,#7c5cff 88%,white); }
+body[data-ds-dark-theme] [data-nx-plugin="context"]{ --nx-accent:color-mix(in srgb,#06b6d4 88%,white); }
+body[data-ds-dark-theme] [data-nx-plugin="zh"]{ --nx-accent:color-mix(in srgb,#e11d48 82%,white); }
+body[data-ds-dark-theme] [data-nx-plugin="perf"]{ --nx-accent:color-mix(in srgb,#f59e0b 88%,white); }
+
+/* ===== 基础 ===== */
+*{box-sizing:border-box}
+body{
+  margin:0;padding:32px;
+  font-family:var(--dsw-font-family);
+  background:var(--dsw-alias-bg-base);
+  color:var(--dsw-alias-label-primary);
+  transition:background var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+h1,h2,h3{margin:0;font-weight:500}
+.wrap{max-width:1080px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--dsw-static-deepseek-450),#22d3ee);
+  display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px;
+}
+.brand-name{font-family:var(--dsw-font-family-brand);font-weight:500;font-size:15px;letter-spacing:.01em}
+.health{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;
+  background:var(--dsw-alias-bg-layer-2);
+  box-shadow:var(--dsw-elevation-stroke);
+  font-size:12.5px;color:var(--dsw-alias-label-secondary);
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-state-success-primary)}
+.toggle{
+  padding:7px 14px;border-radius:var(--dsw-radius-sm);
+  background:var(--dsw-alias-state-business-primary);color:#fff;border:0;
+  font-size:12.5px;cursor:pointer;font-family:inherit;
+  transition:filter var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+.toggle:hover{filter:brightness(1.08)}
+.toggle:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);outline-offset:2px}
+
+/* ===== 总览：子插件卡片 ===== */
+.section-label{
+  font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dsw-alias-label-secondary);margin:28px 0 12px;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px}
+.card{
+  position:relative;padding:18px;border-radius:var(--dsw-radius-lg);
+  background:var(--dsw-alias-bg-layer-1);
+  box-shadow:var(--dsw-elevation-panel);
+  cursor:pointer;
+  transition:box-shadow var(--ds-transition-duration) var(--ds-ease-in-out),
+             transform var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+.card:hover{box-shadow:var(--dsw-elevation-prominent);transform:translateY(-1px)}
+.card:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);outline-offset:2px}
+.card-ico{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  font-size:17px;margin-bottom:14px;
+  background:var(--nx-accent-soft);color:var(--nx-accent);
+  transition:transform var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+.card:hover .card-ico{transform:scale(1.06)}
+.card-title{font-size:14px;font-weight:500;margin-bottom:5px}
+.card-num{font-family:var(--dsw-font-family-brand);font-size:23px;font-weight:500;line-height:1.1;letter-spacing:-.01em}
+.card-sub{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:5px}
+.card-bar{height:3px;border-radius:2px;margin-top:12px;background:var(--nx-accent-soft);overflow:hidden}
+.card-bar>i{display:block;height:100%;background:var(--nx-accent);border-radius:2px}
+
+/* ===== 子插件页 ===== */
+.plugin{
+  margin-top:30px;padding:22px;border-radius:var(--dsw-radius-panel);
+  background:var(--nx-surface);
+  box-shadow:var(--dsw-elevation-panel);
+}
+.plugin-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{
+  width:28px;height:28px;border-radius:9px;border:0;cursor:pointer;
+  background:var(--nx-accent-soft);color:var(--nx-accent);
+  font-size:14px;display:grid;place-items:center;font-family:inherit;
+}
+.plugin-title{font-size:15px;font-weight:500}
+.plugin-tabs{display:flex;gap:4px;margin-left:auto}
+.tab{
+  padding:5px 11px;border-radius:var(--dsw-radius-xs);border:0;cursor:pointer;
+  background:transparent;color:var(--dsw-alias-label-secondary);
+  font-size:12px;font-family:inherit;
+  transition:all var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+.tab[aria-selected="true"]{background:var(--nx-accent-soft);color:var(--nx-accent);font-weight:500}
+
+/* 记忆：关系图 + 热力图 */
+.graph{height:112px;border-radius:var(--dsw-radius-md);background:var(--nx-accent-soft);position:relative;overflow:hidden}
+.node{
+  position:absolute;width:9px;height:9px;border-radius:50%;
+  background:var(--nx-accent);box-shadow:0 0 0 4px var(--nx-accent-glow);
+}
+.heat{display:grid;grid-template-columns:repeat(28,1fr);gap:2px;margin-top:12px}
+.heat>i{aspect-ratio:1;border-radius:2px;background:var(--nx-accent-soft)}
+.heat>i[data-l="1"]{background:color-mix(in srgb,var(--nx-accent) 22%,transparent)}
+.heat>i[data-l="2"]{background:color-mix(in srgb,var(--nx-accent) 44%,transparent)}
+.heat>i[data-l="3"]{background:color-mix(in srgb,var(--nx-accent) 68%,transparent)}
+.heat>i[data-l="4"]{background:var(--nx-accent)}
+
+/* 上下文：水位条 + 面积图 */
+.water{height:9px;border-radius:999px;overflow:hidden;position:relative;
+  background:linear-gradient(90deg,var(--nx-ok) 0%,var(--nx-ok) 60%,var(--nx-warn) 60%,var(--nx-warn) 85%,var(--nx-crit) 85%);}
+.water::after{
+  content:"";position:absolute;top:-3px;width:2px;height:15px;border-radius:1px;
+  background:var(--dsw-alias-label-primary);left:42%;
+}
+.spark{margin-top:14px;height:64px;position:relative;overflow:hidden;border-radius:var(--dsw-radius-sm)}
+.spark svg{width:100%;height:100%;display:block}
+
+/* 中文思考：环形图 */
+.donut{width:104px;height:104px;margin:4px auto}
+.donut circle{fill:none;stroke-width:11;stroke-linecap:round}
+
+/* 破甲：极简 */
+.armor-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--nx-border);font-size:12.5px}
+.armor-row:last-child{border-bottom:0}
+.armor-key{font-family:var(--ds-font-family-code);font-size:11.5px;color:var(--dsw-alias-label-secondary);min-width:86px}
+.armor-ok{color:var(--dsw-alias-label-primary)}
+.armor-off{color:var(--dsw-alias-state-idle-primary)}
+
+/* 性能：条形图 */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
+.bar-name{width:120px;color:var(--dsw-alias-label-secondary)}
+.bar-track{flex:1;height:7px;border-radius:999px;background:var(--nx-accent-soft);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width var(--ds-transition-duration-slow) var(--ds-ease-in-out)}
+.bar-val{width:48px;text-align:right;font-family:var(--ds-font-family-code);font-size:11px;color:var(--dsw-alias-label-secondary)}
+
+.legend{display:flex;gap:16px;font-size:11px;color:var(--dsw-alias-label-secondary);margin-top:12px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">忆</div>
+      <div>
+        <div class="brand-name">Memory Toolbox</div>
+        <div style="font-size:11px;color:var(--dsw-alias-label-secondary)">DSH 插件工具箱</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="health"><span class="dot"></span> 8/8 就绪</div>
+      <button class="toggle" id="themeBtn">切换深色</button>
+    </div>
+  </div>
+
+  <div class="section-label">子插件</div>
+  <div class="grid" id="cards">
+    <div class="card" data-nx-plugin="memory" tabindex="0">
+      <div class="card-ico">🧠</div>
+      <div class="card-title">记忆</div>
+      <div class="card-num">1,247</div>
+      <div class="card-sub">条记忆 · 今日 +12</div>
+      <div class="card-bar"><i style="width:68%"></i></div>
+    </div>
+    <div class="card" data-nx-plugin="context" tabindex="0">
+      <div class="card-ico">📊</div>
+      <div class="card-title">上下文</div>
+      <div class="card-num">42%</div>
+      <div class="card-sub">水位 · 健康</div>
+      <div class="card-bar"><i style="width:42%"></i></div>
+    </div>
+    <div class="card" data-nx-plugin="zh" tabindex="0">
+      <div class="card-ico">✍️</div>
+      <div class="card-title">中文思考</div>
+      <div class="card-num">94%</div>
+      <div class="card-sub">CJK 占比 · 正常</div>
+      <div class="card-bar"><i style="width:94%"></i></div>
+    </div>
+    <div class="card" data-nx-plugin="armor" tabindex="0">
+      <div class="card-ico">🛡️</div>
+      <div class="card-title">破甲</div>
+      <div class="card-num">3 层</div>
+      <div class="card-sub">5.7 KB · 升档不可用</div>
+      <div class="card-bar"><i style="width:60%"></i></div>
+    </div>
+    <div class="card" data-nx-plugin="perf" tabindex="0">
+      <div class="card-ico">⚡</div>
+      <div class="card-title">性能</div>
+      <div class="card-num">4</div>
+      <div class="card-sub">插件 · 最重 12ms</div>
+      <div class="card-bar"><i style="width:35%"></i></div>
+    </div>
+  </div>
+
+  <div class="section-label">系统</div>
+  <div class="grid">
+    <div class="card"><div class="card-ico" style="--nx-accent:var(--dsw-alias-label-secondary);--nx-accent-soft:var(--dsw-alias-bg-layer-2)">◫</div><div class="card-title">模块</div><div class="card-num">8</div><div class="card-sub">能力矩阵</div></div>
+    <div class="card"><div class="card-ico" style="--nx-accent:var(--dsw-alias-label-secondary);--nx-accent-soft:var(--dsw-alias-bg-layer-2)">⚙</div><div class="card-title">设置</div><div class="card-num">85</div><div class="card-sub">配置项</div></div>
+  </div>
+
+  <!-- ===== 子插件预览 ===== -->
+  <div class="section-label">子插件主题预览</div>
+
+  <!-- 记忆 -->
+  <div class="plugin" data-nx-plugin="memory">
+    <div class="plugin-head">
+      <button class="back">←</button>
+      <div class="plugin-title">🧠 记忆</div>
+      <div class="plugin-tabs">
+        <button class="tab" aria-selected="true">概览</button>
+        <button class="tab">浏览</button>
+        <button class="tab">关系图</button>
+        <button class="tab">收件箱</button>
+      </div>
+    </div>
+    <div class="graph">
+      <div class="node" style="left:18%;top:36%"></div>
+      <div class="node" style="left:32%;top:62%"></div>
+      <div class="node" style="left:48%;top:28%"></div>
+      <div class="node" style="left:62%;top:54%"></div>
+      <div class="node" style="left:78%;top:34%"></div>
+      <div class="node" style="left:86%;top:66%"></div>
+    </div>
+    <div class="heat">
+      <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="1"></i><i data-l="3"></i><i data-l="0"></i><i data-l="2"></i>
+      <i data-l="4"></i><i data-l="1"></i><i data-l="0"></i><i data-l="2"></i><i data-l="3"></i><i data-l="1"></i><i data-l="0"></i>
+      <i data-l="2"></i><i data-l="4"></i><i data-l="1"></i><i data-l="3"></i><i data-l="0"></i><i data-l="2"></i><i data-l="1"></i>
+      <i data-l="3"></i><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="4"></i><i data-l="1"></i><i data-l="0"></i>
+    </div>
+  </div>
+
+  <!-- 上下文 -->
+  <div class="plugin" data-nx-plugin="context">
+    <div class="plugin-head">
+      <button class="back">←</button>
+      <div class="plugin-title">📊 上下文</div>
+      <div class="plugin-tabs">
+        <button class="tab" aria-selected="true">本轮</button>
+        <button class="tab">趋势</button>
+        <button class="tab">折叠</button>
+      </div>
+    </div>
+    <div class="water"></div>
+    <div class="spark">
+      <svg viewBox="0 0 280 64" preserveAspectRatio="none">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--nx-c1)" stop-opacity=".34"/>
+          <stop offset="100%" stop-color="var(--nx-c1)" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0,48 L28,42 L56,46 L84,34 L112,38 L140,26 L168,30 L196,20 L224,24 L252,14 L280,18 L280,64 L0,64 Z" fill="url(#g1)"/>
+        <path d="M0,48 L28,42 L56,46 L84,34 L112,38 L140,26 L168,30 L196,20 L224,24 L252,14 L280,18" fill="none" stroke="var(--nx-c1)" stroke-width="1.6"/>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--nx-ok)"></i>正常 &lt;60%</span>
+      <span><i style="background:var(--nx-warn)"></i>警告 60-85%</span>
+      <span><i style="background:var(--nx-crit)"></i>危险 &gt;85%</span>
+    </div>
+  </div>
+
+  <!-- 中文思考 -->
+  <div class="plugin" data-nx-plugin="zh">
+    <div class="plugin-head">
+      <button class="back">←</button>
+      <div class="plugin-title">✍️ 中文思考</div>
+      <div class="plugin-tabs">
+        <button class="tab" aria-selected="true">实时</button>
+        <button class="tab">配置</button>
+        <button class="tab">测试</button>
+      </div>
+    </div>
+    <div class="donut">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" stroke="var(--nx-latin)" stroke-dasharray="314" stroke-dashoffset="18" transform="rotate(-90 60 60)" opacity=".22"/>
+        <circle cx="60" cy="60" r="50" stroke="var(--nx-cjk)" stroke-dasharray="295 314" transform="rotate(-90 60 60)"/>
+        <text x="60" y="58" text-anchor="middle" font-size="21" font-weight="500" fill="var(--dsw-alias-label-primary)" font-family="var(--dsw-font-family-brand)">94%</text>
+        <text x="60" y="74" text-anchor="middle" font-size="9" fill="var(--dsw-alias-label-secondary)">中文占比</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 破甲 -->
+  <div class="plugin" data-nx-plugin="armor">
+    <div class="plugin-head">
+      <button class="back">←</button>
+      <div class="plugin-title">🛡️ 破甲</div>
+      <div class="plugin-tabs">
+        <button class="tab" aria-selected="true">状态</button>
+        <button class="tab">策略</button>
+        <button class="tab">验收</button>
+      </div>
+    </div>
+    <div class="armor-row"><span class="armor-key">L1 身份</span><span class="armor-ok">✓ 已注入 · 1024 B</span></div>
+    <div class="armor-row"><span class="armor-key">L2 裁决</span><span class="armor-ok">✓ 已注入 · 1382 B</span></div>
+    <div class="armor-row"><span class="armor-key">L3 纪律</span><span class="armor-ok">✓ 已注入 · 2151 B</span></div>
+    <div class="armor-row"><span class="armor-key">L4 恢复</span><span class="armor-off">○ max 档才启用</span></div>
+    <div class="armor-row"><span class="armor-key">L5 技术库</span><span class="armor-off">○ max 档才启用</span></div>
+    <div class="armor-row"><span class="armor-key">拒答升档</span><span class="armor-off">✗ 宿主 pre-step 只给本轮消息</span></div>
+  </div>
+
+  <!-- 性能 -->
+  <div class="plugin" data-nx-plugin="perf">
+    <div class="plugin-head">
+      <button class="back">←</button>
+      <div class="plugin-title">⚡ 性能</div>
+      <div class="plugin-tabs">
+        <button class="tab" aria-selected="true">体检</button>
+        <button class="tab">探针</button>
+        <button class="tab">事件</button>
+      </div>
+    </div>
+    <div class="bar-row"><span class="bar-name">dsh-toolbox</span><span class="bar-track"><i class="bar-fill" style="width:82%;background:var(--nx-hot)"></i></span><span class="bar-val">12ms</span></div>
+    <div class="bar-row"><span class="bar-name">dsh-infinite-gen-5</span><span class="bar-track"><i class="bar-fill" style="width:54%;background:var(--nx-warm)"></i></span><span class="bar-val">8ms</span></div>
+    <div class="bar-row"><span class="bar-name">dsh-free-search</span><span class="bar-track"><i class="bar-fill" style="width:26%;background:var(--nx-cool)"></i></span><span class="bar-val">4ms</span></div>
+    <div class="bar-row"><span class="bar-name">dsh-windows-mcp</span><span class="bar-track"><i class="bar-fill" style="width:13%;background:var(--nx-cool)"></i></span><span class="bar-val">2ms</span></div>
+  </div>
+
+</div>
+<script>
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var b = document.body;
+    var dark = b.hasAttribute("data-ds-dark-theme");
+    if (dark) { b.removeAttribute("data-ds-dark-theme"); this.textContent = "切换深色"; }
+    else { b.setAttribute("data-ds-dark-theme", ""); this.textContent = "切换浅色"; }
+  });
+</script>
+</body>
+</html>

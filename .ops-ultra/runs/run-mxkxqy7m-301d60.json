@@ -1,0 +1,18 @@
+{
+  "id": "run-mxkxqy7m-301d60",
+  "pid": 20616,
+  "shell": "cmd",
+  "command": "git add -A && git -c user.name=xiaobu573040026 -c user.email=xiaobu573040026@users.noreply.github.com commit -m \"fix(3.17.0): 修两个会卡死插件的 bug -- 预算裁剪无限循环 + 极小预算削成空\" && git log --oneline -1",
+  "scriptPath": null,
+  "startedAt": "2026-12-12T21:37:15.448Z",
+  "logFile": "C:\\Users\\SGY666\\Desktop\\Note11Tpro\\work\\dsh-memory-nexus\\.ops-ultra\\runs\\run-mxkxqy7m-301d60.log",
+  "cwd": "C:\\Users\\SGY666\\Desktop\\Note11Tpro\\work\\dsh-memory-nexus",
+  "background": false,
+  "exitCode": 1,
+  "timedOut": false,
+  "finishedAt": "2026-12-12T21:37:15.992Z",
+  "durationMs": 530,
+  "stdoutBytes": 0,
+  "stderrBytes": 2659,
+  "spillFile": null
+}

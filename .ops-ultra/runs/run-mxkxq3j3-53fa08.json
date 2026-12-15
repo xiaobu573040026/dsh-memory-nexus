@@ -1,0 +1,18 @@
+{
+  "id": "run-mxkxq3j3-53fa08",
+  "pid": 103028,
+  "shell": "cmd",
+  "command": "node test/manual-budget.mjs",
+  "scriptPath": null,
+  "startedAt": "2026-12-12T21:36:35.686Z",
+  "logFile": "C:\\Users\\SGY666\\Desktop\\Note11Tpro\\work\\dsh-memory-nexus\\.ops-ultra\\runs\\run-mxkxq3j3-53fa08.log",
+  "cwd": "C:\\Users\\SGY666\\Desktop\\Note11Tpro\\work\\dsh-memory-nexus",
+  "background": false,
+  "exitCode": 0,
+  "timedOut": false,
+  "finishedAt": "2026-12-12T21:36:35.970Z",
+  "durationMs": 271,
+  "stdoutBytes": 254,
+  "stderrBytes": 0,
+  "spillFile": null
+}

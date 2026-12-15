@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22]  # 2026-12-15：zstdDecompressSync 需 Node 22.15+，node 20 必挂（audit-main P1）
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # 本项目零运行时依赖，不需要 npm install
+      - name: 语法检查（所有 js/mjs）
+        run: |
+          fail=0
+          for f in $(find lib bin scripts test -name '*.js' -o -name '*.mjs'); do
+            node --check "$f" || fail=1
+          done
+          exit $fail
+      - name: UI 接线（控件↔路由↔方法，找死链与 405）
+        run: node scripts/check-ui-wiring.mjs
+      - name: 配置覆盖（每个配置键都要有 UI 入口）
+        run: node scripts/check-config-coverage.mjs
+      - name: UI 视觉规则（原生开关/分段 · 图表不得用灰）
+        run: node scripts/check-ui-colors.mjs
+      - name: 行尾一致性（全部 LF，防 CRLF 假 diff）
+        run: node scripts/check-eol.mjs
+      - name: CI 覆盖一致性（npm test 的每一项都要在 CI 里跑）
+        run: node scripts/check-ci-coverage.mjs
+      - name: 导入完整性（用了但没导入的符号）
+        run: node scripts/check-imports.mjs
+      - name: 面板内联脚本语法（整块不执行这种静默失效只能机械抓）
+        run: node scripts/check-panel-script.mjs
+      - name: 全仓语法
+        run: node scripts/check-syntax.mjs
+      # 2026-12-15（audit-main P0）：同一个 step 只能有一个 run: 键 —— 原来这里连写 8 个 run，
+      # YAML 解析器只保留最后一个，8 项门禁在 CI 里从没跑过。现在拆成 8 个独立 step。
+      - name: 注入矩阵（一个语义只在一个通道说，重复/无守卫注入会被揪出来）
+        run: node scripts/check-injection-matrix.mjs
+      - name: 插件隔离（模块之间不得相互 import）
+        run: node scripts/check-plugin-isolation.mjs
+      - name: 配置命名空间
+        run: node scripts/check-config-namespaces.mjs
+      - name: 预算仲裁用例
+        run: node --test test/budget.test.mjs
+      - name: claims 台账用例
+        run: node --test test/claims-extra.test.mjs
+      - name: zh-order 用例
+        run: node --test test/zh-order.test.mjs
+      - name: 设置 schema 用例
+        run: node --test test/settings-schema.test.mjs
+      - name: 设置 API 用例
+        run: node --test test/settings-api.test.mjs
+      - name: 上下文 step 用例（步号遮蔽回归）
+        run: node --test test/context-step.test.mjs
+      - name: 上下文改写历史用例（清理/归档/折叠）
+        run: node --test test/context-policy.test.mjs
+      - name: 性能宿主探针用例
+        run: node --test test/perf-host.test.mjs
+      - name: 实机验收脚本用例
+        run: node --test test/verify-live.test.mjs
+      - name: section 句柄语义用例
+        run: node --test test/section-handle.test.mjs
+      - name: 字段链路（默认值/工具入口/接口出口三段）
+        run: node scripts/check-field-chain.mjs
+      - name: 文档一致性（ABOUT 版本数 / package 版本 / README 测试项数）
+        run: node scripts/check-doc-consistency.mjs
+      - name: 死导出（导出后全仓零引用）
+        run: node scripts/check-dead-exports.mjs
+      - name: lint（零依赖自写规则）
+        run: node scripts/lint.mjs
+      - name: 记忆效能基准（命中率/精确率/噪声/trust/时间排序）
+        run: node scripts/bench-memory.mjs
+      - name: 客户端 bundle 一致性（lib/client.js 必须是 lib/client/ 的拼接产物）
+        run: node scripts/check-client-build.mjs
+      - name: 冒烟测试（含所有工具逐个最小调用）
+        run: node test/smoke.mjs
+      - name: 记忆 P1 用例（markUsed 不改 updatedAt / L2 场景去重）
+        run: node --test test/memory-p1.test.mjs
+      # 模块化重建（2026-12-14）：宿主适配层三层各自独立验证
+      - name: 宿主契约与探针（103 事件目录 / 版本探测 / 探针活对象）
+        run: node --test test/host.test.mjs
+      - name: 宿主钩子适配（5 个钩子的签名适配与 fail-open）
+        run: node --test test/host-hooks.test.mjs
+      - name: 宿主服务适配（5 个服务注入 + order 探测）
+        run: node --test test/host-services.test.mjs
+      - name: appliesWhen 回归（严格/宽松差异 + recall 路径必须过 applies）
+        run: node test/applies.test.mjs
+      - name: 同源校验（dsh-app:// 放行 / 回环归一化 / DNS rebinding）
+        run: node test/same-origin.test.mjs
+      - name: 矛盾检测用例（10 条，含 4 条不该误报的）
+        run: node test/conflict.test.mjs
+      - name: 拒答判定（交付物优先 / 训练+留出双集 / 端到端升档）
+        run: node --test test/refusal.test.mjs
+      - name: 全路由审查（25 路由 GET/POST 不 5xx）
+        run: node --test test/routes.test.mjs
+      - name: 能力事实回填（防假降级）
+        run: node --test test/facts.test.mjs
+      - name: 破甲 H-CoT 内核（语种 / 逐字目标 / 强度分级）
+        run: node --test test/hcot.test.mjs
+      - name: 能力注册表（宿主对账 / 自动关闭 / 熔断）
+        run: node --test test/capabilities.test.mjs
+      - name: 性能观测（静态审计 / 快照诚实性 / 聚合口径）
+        run: node --test test/perf.test.mjs
+      - name: 配置合并语义（深合并不清同组字段 / 档位夹取）
+        run: node --test test/config-merge.test.mjs
+      - name: 破甲机制（幂等注入 / 冻结不抛 / 守护透明 / SKIP 哨兵）
+        run: node --test test/armor.test.mjs
+      - name: 遗忘闭环（soften 只降权不删 / 证据与置顶豁免）
+        run: node --test test/decay-soften.test.mjs
+      - name: 注入预算（含极小预算不死循环的回归守卫）
+        run: node test/manual-budget.mjs
+        env:
+          # 无网关时向量检索会降级为纯 BM25，不视为失败
+          DSH_MODEL_BASE: http://127.0.0.1:1/v1
+      - name: 记忆价值自评
+        run: node test/manual-memory-value.mjs
+      - name: 兼容审查（宿主版本 / 探针 / 斜杠命令 / 契约触点）
+        run: node scripts/check-dsh-compat.mjs
+      - name: 中文思考判据与闸门（22 例：判据/配置/fail-open/防自噬）
+        run: node --test test/zh.test.mjs
+      - name: section order 探测契约
+        run: node test/section-order.test.mjs
+      - name: /toolbox 命令逻辑
+        run: node test/command.test.mjs
+      - name: 客户端 bundle 契约
+        run: node --test test/client.test.mjs
+      - name: CLI 契约
+        run: node --test test/cli.test.mjs

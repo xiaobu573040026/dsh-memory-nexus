@@ -1,0 +1,590 @@
+/* ============================================================
+   忆枢 · 主题令牌层 v5（2026-12-14）
+   
+   这一层只做一件事：**把 DSH 原生设计语言接进来，并给每个子插件开独立命名空间。**
+   
+   为什么需要它：
+     之前 v4「深空紫罗兰」是自造一整套颜色 + `color-scheme: dark` 写死，
+     结果①跟 DSH 浅色主题打架（宿主变白、面板还黑）②每个子插件同一套配色，
+     「记忆」和「破甲」看起来是同一个东西。
+   
+   现在的分层：
+     --dsw-*   DSH 原生令牌（外层消费，宿主切主题自动跟随）
+     --nx-*    子插件私有令牌（内层消费，各插件互不干扰）
+   
+   令牌来源：@deepseek-ai/dsh-client-ui-theme@0.3.0-rc.2
+     design-platform.css  240 个令牌
+     base.css             圆角/字体/缓动
+     corner-shape.css     超椭圆 superellipse(1.5)
+     gradient-shadow-text.css  elevation 与毛玻璃
+   ============================================================ */
+
+/* ---------- 一、DSH 原生令牌（宿主已提供时这里是兜底，不覆盖宿主值） ---------- */
+/*
+ * 为什么用 @supports / 直接声明而不是 !important：
+ * 宿主把 --dsw-* 声明在 body 上，本文件声明在 :root 上 —— CSS 变量按就近元素生效，
+ * body 上的值会自然覆盖 :root 的兜底值。所以宿主在时用宿主，宿主不在时用兜底。
+ */
+:root {
+  /* 品牌色：DeepSeek 蓝。原生不是灰色，这是最容易被忽略的一点。 */
+  --dsw-static-deepseek-450: rgb(86, 134, 254);
+  --dsw-static-deepseek-500: rgb(65, 118, 230);
+
+  /* 中性阶（bluish = 带一点冷调，不是纯灰） */
+  --dsw-static-neutral-bluish-00: #ffffff;
+  --dsw-static-neutral-bluish-50: rgb(250, 250, 251);
+  --dsw-static-neutral-bluish-100: rgb(244, 245, 247);
+  --dsw-static-neutral-bluish-150: rgb(238, 239, 242);
+  --dsw-static-neutral-bluish-850: rgb(38, 39, 43);
+  --dsw-static-neutral-bluish-950: rgb(21, 21, 23);
+
+  /* 语义色 */
+  --dsw-static-green-500: rgb(34, 197, 94);
+  --dsw-static-amber-500: rgb(245, 158, 11);
+  --dsw-static-red-600: rgb(220, 38, 38);
+  --dsw-static-violet-600: rgb(124, 58, 237);
+
+  /* alias：浅色为默认 */
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-100);
+  --dsw-alias-border-l2: rgba(0, 0, 0, .08);
+  --dsw-alias-border-l4: rgba(0, 0, 0, .05);
+  --dsw-alias-label-primary: rgb(23, 23, 26);
+  --dsw-alias-label-secondary: rgba(23, 23, 26, .62);
+  --dsw-alias-label-tertiary: rgba(23, 23, 26, .40);
+  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-450);
+  --dsw-alias-state-success-primary: var(--dsw-static-green-500);
+  --dsw-alias-state-warn-primary: var(--dsw-static-amber-500);
+  --dsw-alias-state-error-primary: var(--dsw-static-red-600);
+  --dsw-alias-state-idle-primary: rgb(163, 163, 170);
+
+  /* elevation：0.5px 发丝描边画在 box-shadow 里，不占布局 */
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
+  --dsw-elevation-stroke: 0 0 0 .5px var(--dsw-elevation-stroke-color);
+  --dsw-elevation-panel:
+    var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(0, 0, 0, .03), 0 0 16px 0 rgba(0, 0, 0, .02);
+  --dsw-elevation-prominent:
+    var(--dsw-elevation-stroke), 0 3px 8px 0 rgba(0, 0, 0, .04), 0 0 20px 0 rgba(0, 0, 0, .05);
+  --dsw-elevation-soft:
+    var(--dsw-elevation-stroke), 0 4px 16px 0 rgba(0, 0, 0, .03), 0 0 24px 0 rgba(0, 0, 0, .03);
+  --dsw-menu-backdrop-filter: blur(40px) saturate(150%);
+
+  /* 圆角阶梯（原生值，不改） */
+  --dsw-radius-xs: 4px;
+  --dsw-radius-sm: 8px;
+  --dsw-radius-md: 12px;
+  --dsw-radius-lg: 16px;
+  --dsw-radius-xl: 20px;
+  --dsw-radius-panel: 28px;
+
+  /* 字体与动效 */
+  --dsw-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --dsw-font-family-brand: "Montserrat", var(--dsw-font-family);
+  --ds-font-family-code: "SF Mono", "JetBrains Mono", "Fira Code", Consolas,
+    "Liberation Mono", Menlo, Courier, "PingFang SC", "Microsoft YaHei";
+  --ds-ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --ds-transition-duration: .2s;
+  --ds-transition-duration-fast: .1s;
+  --ds-transition-duration-slow: .3s;
+  --dsw-focus-ring-width: 2px;
+  --dsw-focus-ring-color: var(--dsw-alias-state-business-primary);
+}
+
+/* 深色：宿主给 body 加 data-ds-dark-theme（原生约定，跟它走） */
+/*
+ * 同时用 :has() 命中 html —— 否则 html 元素拿不到深色值，
+ * 在 body 未铺满（内容不足一屏）时会露出白底。
+ */
+:root:has(body[data-ds-dark-theme]),
+body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-bg-layer-2: rgb(46, 47, 52);
+  --dsw-alias-bg-layer-3: rgb(54, 55, 61);
+  --dsw-alias-border-l2: rgba(255, 255, 255, .10);
+  --dsw-alias-border-l4: rgba(255, 255, 255, .06);
+  --dsw-alias-label-primary: rgb(244, 245, 247);
+  --dsw-alias-label-secondary: rgba(244, 245, 247, .62);
+  --dsw-alias-label-tertiary: rgba(244, 245, 247, .40);
+  --dsw-alias-state-idle-primary: rgb(120, 122, 128);
+  --dsw-elevation-stroke-color: rgba(255, 255, 255, .06);
+}
+
+/* 超椭圆圆角：squircle 比圆弧更「高级」，原生在支持时启用 */
+@supports (corner-shape: superellipse(1.5)) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+/* ---------- 二、子插件私有令牌 ---------- */
+/*
+ * 为什么用 --nx-* 而不是直接改 --dsw-*：
+ * 宿主切主题时 --dsw-* 会整体换值。子插件如果直接改，切换瞬间会打架（一半新一半旧）。
+ * 独立命名空间挂在子插件根节点上，隔离且可控。
+ *
+ * 配色依据：每个子插件按「它要表达什么」选色，不是随机分配。
+ */
+
+/* 🧠 记忆 —— 深空紫。有关系图与热力图，需要 5 级图表色。 */
+[data-nx-plugin="memory"] {
+  --nx-accent: #7c5cff;
+  --nx-accent-soft: color-mix(in srgb, #7c5cff 14%, transparent);
+  --nx-accent-glow: color-mix(in srgb, #7c5cff 32%, transparent);
+  --nx-surface: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 92%, #7c5cff);
+  --nx-border: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, #7c5cff 20%);
+  --nx-c1: #7c5cff;
+  --nx-c2: #22d3ee;
+  --nx-c3: #f472b6;
+  --nx-c4: #fbbf24;
+  --nx-c5: #34d399;
+}
+
+/* 📊 上下文 —— 青碧。核心是水位，需要 ok/warn/crit 三档语义色。 */
+[data-nx-plugin="context"] {
+  --nx-accent: #06b6d4;
+  --nx-accent-soft: color-mix(in srgb, #06b6d4 14%, transparent);
+  --nx-accent-glow: color-mix(in srgb, #06b6d4 32%, transparent);
+  --nx-surface: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 92%, #06b6d4);
+  --nx-border: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, #06b6d4 20%);
+  --nx-ok: #22c55e;
+  --nx-warn: #f59e0b;
+  --nx-crit: #ef4444;
+  --nx-c1: #06b6d4;
+  --nx-c2: #0ea5e9;
+  --nx-c3: #8b5cf6;
+}
+
+/* ✍️ 中文思考 —— 朱砂。CJK 占比环形图，中文字符用衬线呼应主题。 */
+[data-nx-plugin="zh"] {
+  --nx-accent: #e11d48;
+  --nx-accent-soft: color-mix(in srgb, #e11d48 14%, transparent);
+  --nx-accent-glow: color-mix(in srgb, #e11d48 32%, transparent);
+  --nx-surface: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 92%, #e11d48);
+  --nx-border: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, #e11d48 20%);
+  --nx-cjk: #e11d48;
+  --nx-latin: #64748b;
+  --nx-serif: "Songti SC", "SimSun", "Noto Serif SC", serif;
+}
+
+/* 🛡️ 破甲 —— 极简黑白。 */
+/*
+ * 刻意不给颜色。这一页的核心是「如实告诉你现在能做到哪一档」，
+ * 彩色会让人误以为「有颜色 = 已生效」，而 3 个档位里有 2 个在 0.3.0-rc.1 上不可用。
+ * 用 ✓ / ○ / ✗ + 灰度表达，反而更诚实。
+ */
+[data-nx-plugin="armor"] {
+  --nx-accent: var(--dsw-alias-label-primary);
+  --nx-accent-soft: var(--dsw-alias-bg-layer-2);
+  --nx-accent-glow: transparent;
+  --nx-surface: var(--dsw-alias-bg-base);
+  --nx-border: var(--dsw-alias-border-l2);
+}
+
+/* ⚡ 性能 —— 琥珀。横向条形图，颜色按「开销冷热」映射。 */
+[data-nx-plugin="perf"] {
+  --nx-accent: #f59e0b;
+  --nx-accent-soft: color-mix(in srgb, #f59e0b 14%, transparent);
+  --nx-accent-glow: color-mix(in srgb, #f59e0b 32%, transparent);
+  --nx-surface: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 92%, #f59e0b);
+  --nx-border: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, #f59e0b 20%);
+  --nx-hot: #ef4444;
+  --nx-warm: #f59e0b;
+  --nx-cool: #10b981;
+}
+
+/* 深色下主色提亮：同样的紫在深背景上会显暗，不提亮就没有「亮眼」感 */
+body[data-ds-dark-theme] [data-nx-plugin="memory"] {
+  --nx-accent: color-mix(in srgb, #7c5cff 86%, white);
+}
+body[data-ds-dark-theme] [data-nx-plugin="context"] {
+  --nx-accent: color-mix(in srgb, #06b6d4 86%, white);
+}
+body[data-ds-dark-theme] [data-nx-plugin="zh"] {
+  --nx-accent: color-mix(in srgb, #e11d48 80%, white);
+}
+body[data-ds-dark-theme] [data-nx-plugin="perf"] {
+  --nx-accent: color-mix(in srgb, #f59e0b 86%, white);
+}
+
+/* ---------- 三、把 v4 的旧变量名桥接到新体系 ---------- */
+/*
+ * v4 的 CSS 与 JS 里大量使用 --bg / --surface / --text / --accent 等短名，
+ * 而五个脚本加起来 1490 行，一次性改名风险过高。这里做桥接：
+ * 旧名 = 新的 dsw 令牌，于是**所有现有样式自动跟随宿主主题**，不用改一行。
+ *
+ * 【2026-12-14 关键修复】这些声明必须在 body 上，不能在 :root 上。
+ * 原因：CSS 自定义属性在**声明它的那个元素上**就完成 var() 替换，
+ * 之后继承下去的是固化的具体值。若声明在 :root，则 --bg 在 html 上就固化成浅色，
+ * body 上重绑 --dsw-* 也进不到 --bg 里 —— 表现就是「切深色没反应」。
+ * 宿主自己的 theme.css 注释里写过同一个坑（elevation 系列），我照它的做法改。
+ */
+body {
+  --bg: var(--dsw-alias-bg-base);
+  --bg-2: var(--dsw-alias-bg-layer-2);
+  --surface: var(--dsw-alias-bg-layer-1);
+  --surface-2: var(--dsw-alias-bg-layer-2);
+  --surface-3: var(--dsw-alias-bg-layer-3);
+  --line: var(--dsw-alias-border-l4);
+  --line-2: var(--dsw-alias-border-l2);
+  --line-3: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, currentColor 12%);
+  --text: var(--dsw-alias-label-primary);
+  --text-2: var(--dsw-alias-label-secondary);
+  --text-3: var(--dsw-alias-label-tertiary);
+
+  /* 强调色跟随当前子插件；不在子插件内时回落到 DeepSeek 蓝 */
+  --accent: var(--nx-accent, var(--dsw-alias-state-business-primary));
+  --accent-soft: var(--nx-accent-soft, color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent));
+  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
+
+  --ok: var(--dsw-alias-state-success-primary);
+  --warn: var(--dsw-alias-state-warn-primary);
+  --bad: var(--dsw-alias-state-error-primary);
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, transparent);
+  --bad-soft: color-mix(in srgb, var(--bad) 14%, transparent);
+
+  --radius-sm: var(--dsw-radius-sm);
+  --radius: var(--dsw-radius-md);
+  --radius-lg: var(--dsw-radius-lg);
+
+  --font: var(--dsw-font-family);
+  --mono: var(--ds-font-family-code);
+
+  --shadow: var(--dsw-elevation-panel);
+  --shadow-lg: var(--dsw-elevation-prominent);
+  --glow: var(--dsw-elevation-prominent);
+  --grad: linear-gradient(135deg, var(--dsw-static-deepseek-450) 0%, #22d3ee 100%);
+  --grad-soft: linear-gradient(135deg,
+    color-mix(in srgb, var(--dsw-static-deepseek-450) 22%, transparent),
+    rgba(34, 211, 238, .12));
+}
+
+/* ---------- 四、原生控件跟随主题 ---------- */
+/*
+ * color-scheme 决定浏览器内置控件（滚动条/输入框/下拉/日期选择器）用哪套配色。
+ * 之前 style.css 写死 dark，浅色主题下面板的输入框和滚动条仍是黑的。
+ */
+html {
+  color-scheme: light;
+}
+body[data-ds-dark-theme] {
+  color-scheme: dark;
+}
+
+/* ---------- 五、子插件主题的应用层 ---------- */
+/*
+ * 令牌定义在上面的 [data-nx-plugin] 规则里；这里定义「消费令牌」的通用样式，
+ * 让任意子插件内的卡片/按钮/页签自动使用自己那套配色 —— 不需要每个页面重写。
+ */
+
+/* 子插件容器：用私有 surface，与外部明显区分 */
+.nx-plugin {
+  background: var(--nx-surface, transparent);
+  border-radius: var(--dsw-radius-panel);
+  box-shadow: var(--dsw-elevation-panel);
+  padding: 20px 22px;
+  transition: background var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+/* 子插件标题栏（返回按钮 + 标题 + 页签） */
+.nx-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 16px;
+}
+.nx-back {
+  width: 28px; height: 28px;
+  border-radius: var(--dsw-radius-sm);
+  border: 0; cursor: pointer;
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+  font-size: 14px;
+  display: grid; place-items: center;
+  font-family: inherit;
+  transition: background var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+.nx-back:hover { background: var(--nx-accent-glow); }
+.nx-title {
+  font-size: 15px; font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+.nx-tabs {
+  display: flex; gap: 4px; margin-left: auto;
+}
+.nx-tab {
+  padding: 5px 11px;
+  border-radius: var(--dsw-radius-xs);
+  border: 0; cursor: pointer;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px; font-family: inherit;
+  transition: all var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+.nx-tab:hover { background: var(--nx-accent-soft); color: var(--nx-accent); }
+.nx-tab[aria-selected="true"] {
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+  font-weight: 500;
+}
+
+/* 子插件内的卡片：用私有边框色，与外层卡片区分 */
+.nx-plugin .card {
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: var(--nx-border, var(--dsw-elevation-stroke));
+}
+
+/* 焦点环统一走原生令牌 */
+:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: 2px;
+}
+
+/* ---------- 六、子插件容器上的桥接重声明 ---------- */
+/*
+ * 与第五节同一个坑：--accent 若只在 body 上声明，会在 body 上固化成 DeepSeek 蓝，
+ * 子插件容器改 --nx-accent 也传不进去。所以在 [data-nx-plugin] 元素上重新声明，
+ * 让它按该容器自己的 --nx-accent 解析。
+ */
+[data-nx-plugin] {
+  --accent: var(--nx-accent);
+  --accent-soft: var(--nx-accent-soft);
+  --accent-line: color-mix(in srgb, var(--nx-accent) 38%, transparent);
+  --glow: var(--dsw-elevation-prominent);
+
+  /*
+   * --grad 与 --grad-soft 也必须在容器上重声明。
+   * 它们原本在 body 上固化成「DeepSeek 蓝 → 青」，按钮、品牌 mark、渐变文字全都吃这个值，
+   * 不在容器上重绑的话，进记忆页按钮还是蓝的 —— 第一次验证就是这么发现的。
+   */
+  --grad: linear-gradient(135deg, var(--nx-accent) 0%,
+    color-mix(in srgb, var(--nx-accent) 55%, #22d3ee) 100%);
+  --grad-soft: linear-gradient(135deg,
+    color-mix(in srgb, var(--nx-accent) 22%, transparent),
+    color-mix(in srgb, var(--nx-accent) 8%, transparent));
+}
+
+/* 破甲页是刻意的无色页：不给渐变，用中性灰阶（否则「有颜色 = 已生效」的错觉） */
+[data-nx-plugin="armor"] {
+  --grad: linear-gradient(135deg,
+    var(--dsw-alias-label-secondary) 0%, var(--dsw-alias-label-tertiary) 100%);
+  --grad-soft: linear-gradient(135deg,
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 14%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-tertiary) 8%, transparent));
+}
+
+/* 子插件的视觉标记：左侧一道 2px 主题色竖线，进页面就知道在哪 */
+.page[data-nx-plugin]::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--nx-accent);
+  opacity: .5;
+  border-radius: 2px;
+}
+
+/* 子插件内的标题用主题色点缀，但不染色正文 */
+.page[data-nx-plugin] > .card > h2,
+.page[data-nx-plugin] > .card > .card-h {
+  color: var(--dsw-alias-label-primary);
+}
+
+/* 子插件内的 pill/badge 用主题色 */
+.page[data-nx-plugin] .pill {
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+}
+
+/* 子插件内的进度条填充用主题色 */
+.page[data-nx-plugin] .bar > i,
+.page[data-nx-plugin] .bar > span {
+  background: var(--nx-accent);
+}
+
+/* ---------- 七、原生控件跟随主题 ---------- */
+/*
+ * input[type=range] / checkbox 默认用浏览器强调色（蓝）。
+ * 截图验证时发现破甲页的「强度」滑块是蓝的 —— 而破甲刻意无色，
+ * 那一抹蓝是整页唯一的彩色，很扎眼。这里统一交给子插件主题色。
+ */
+[data-nx-plugin] input[type="range"],
+[data-nx-plugin] input[type="checkbox"],
+[data-nx-plugin] input[type="radio"],
+[data-nx-plugin] progress {
+  accent-color: var(--nx-accent);
+}
+
+/* 破甲页例外：滑块用中性灰阶，不要任何色相 */
+[data-nx-plugin="armor"] input[type="range"],
+[data-nx-plugin="armor"] input[type="checkbox"],
+[data-nx-plugin="armor"] input[type="radio"] {
+  accent-color: var(--dsw-alias-label-secondary);
+}
+
+/* 开关（.sw）已用变量，这里确保 track 也跟随 */
+[data-nx-plugin] .sw input:checked + .sw-track,
+[data-nx-plugin] .sw-track.on {
+  background: var(--nx-accent);
+}
+
+/* ---------- 八、子插件入口卡片（总览页） ---------- */
+/*
+ * 5 张卡片，每张挂 [data-nx-plugin] 从而拿到自己的主题色。
+ * 这是「进哪个子插件」的唯一入口，也是唯一能一眼看到「各插件什么色」的地方。
+ */
+.nxcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(186px, 1fr));
+  gap: 12px;
+}
+
+.nxcard {
+  position: relative;
+  /* 统一高度 + 底部对齐：5 张卡片的副标题长度不同，不固定高度会参差不齐 */
+  min-height: 128px;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px 14px;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: var(--dsw-elevation-panel);
+  cursor: pointer;
+  border: 0;
+  text-align: left;
+  font-family: inherit;
+  color: var(--dsw-alias-label-primary);
+  transition: box-shadow var(--ds-transition-duration) var(--ds-ease-in-out),
+    transform var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+.nxcard:hover {
+  box-shadow: var(--dsw-elevation-prominent);
+  transform: translateY(-1px);
+}
+.nxcard:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--nx-accent);
+  outline-offset: 2px;
+}
+
+.nxcard-ico {
+  width: 30px; height: 30px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font-size: 15px;
+  margin-bottom: 11px;
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+  transition: transform var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+.nxcard:hover .nxcard-ico { transform: scale(1.07); }
+
+.nxcard-name {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.nxcard-num {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  color: var(--nx-accent);
+}
+.nxcard-sub {
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+  margin-top: 4px;
+  margin-bottom: 10px;
+  min-height: 14px;
+}
+.nxcard-bar {
+  height: 3px;
+  border-radius: 2px;
+  margin-top: auto;
+  background: var(--nx-accent-soft);
+  overflow: hidden;
+}
+.nxcard-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--nx-accent);
+  transition: width var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+}
+
+/* ---------- 九、侧栏分组 ---------- */
+/*
+ * 分组只做视觉，不改交互：仍然是「点一下就切页」，没有二级菜单。
+ * 组标题的小圆点用该子插件的主题色 —— 这样侧栏也能看出「哪个属于哪个」。
+ */
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 10px;
+}
+
+.nav-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 5px;
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--dsw-alias-label-tertiary);
+  user-select: none;
+}
+
+.nav-label > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nx-accent);
+  flex: 0 0 auto;
+}
+
+/* 破甲组刻意无色：小圆点用中性色 */
+.nav-group[data-nx-plugin="armor"] .nav-label > i {
+  background: var(--dsw-alias-label-tertiary);
+}
+
+/* 分组前的分隔线 */
+.nav-sep {
+  height: 1px;
+  margin: 10px 10px 6px;
+  background: var(--dsw-alias-border-l4);
+}
+
+/* 分组内的按钮比顶层项略缩进，形成层级感 */
+.nav-group button {
+  padding-left: 20px;
+}
+
+/* ---------- 十、侧栏激活项跟随分组主题 ---------- */
+/*
+ * 原来激活项的左侧竖条用 --grad，而 --grad 在 body 上固化成「DeepSeek 蓝→青」，
+ * 所以不管点哪个子插件，竖条都是同一个蓝。现在按分组取各自的主题色。
+ */
+.nav-group[data-nx-plugin] button[aria-current="page"]::before {
+  background: var(--nx-accent);
+}
+
+.nav-group[data-nx-plugin] button[aria-current="page"] {
+  background: var(--nx-accent-soft);
+}
+
+.nav-group[data-nx-plugin] button[aria-current="page"] .badge {
+  background: var(--nx-accent);
+  color: #fff;
+}
+
+/* 破甲组：徽标用中性深色，不要白字压在浅灰上 */
+.nav-group[data-nx-plugin="armor"] button[aria-current="page"] .badge {
+  background: var(--dsw-alias-label-secondary);
+}

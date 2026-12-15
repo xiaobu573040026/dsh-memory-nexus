@@ -1,0 +1,67 @@
+# dsh-toolbox（DSH 插件工具箱）的启用行。
+#
+# 这一层只放默认值；用户在面板/设置页改的开关写入 <dataDir>/config.json，
+# 且**优先于**这里 —— 否则每次重启都会把用户的设置按回去。
+- insert:
+    - id: memory-toolbox
+      name: dsh-toolbox
+      config:
+        enabled: true
+        # 状态目录留空 = 包目录下的 .data（link: 安装时它就在项目里，稳定可复现）
+        dataDir: ""
+        # 每步前自动注入与本回合相关的记忆
+        inject:
+          enabled: true
+          # 每步最多注入几条（0 = 不注入）
+          maxItems: 6
+          # 注入文本的字符预算上限
+          maxChars: 1800
+          # 除检索命中外，是否总把「固定记忆(pinned)」和「画像(L3)」带上
+          alwaysPinned: true
+          alwaysProfile: true
+        # 检索
+        recall:
+          # 关键词权重 / 时效衰减半衰期（天）/ 使用频次加成 / 固定加成
+          halfLifeDays: 30
+          trustBoost: { verified: 0.35, stated: 0.15, inferred: 0, stale: -0.25 }
+          graphHops: 1
+          graphBoost: 0.18
+          maxCandidates: 400
+        # 规则式分层蒸馏（L0 捕获 → L1 原子 → L2 场景 → L3 画像）
+        distill:
+          enabled: true
+          # 自动把「像事实的句子」放进待确认收件箱（不直接入库，避免脏数据）
+          autoInbox: true
+          # L2 场景整合：同一批主题词共现达到几次才合并
+          sceneMinHits: 3
+          # L3 画像：至少几条同类偏好才提炼
+          profileMinItems: 3
+        # 上下文预算与压缩建议
+        context:
+          # 模型真实上限（token）。填 0 = 不显示百分比，但也意味着水位算不出来、
+          # autoFold 永不触发 —— 会话会一路涨到网关返回 prompt_too_long 才报错。
+          #
+          # 【2026-12-12 更正】原值 100000 是错的，已改 1000000。三条实测：
+          #   上游 /v1/models: limit.context=1000000 / limit.output=128000
+          #   网关归档: prompt_tokens=147953 且 status=200 成功
+          #   4959 条统计: 成功请求 prompt_tokens 最大 801215，中位数 131693
+          # 用 bin/models-probe.mjs 可从上游自动读取并写进 <dataDir>/config.json。
+          windowTokens: 1000000
+          # 水位告警阈值（比例）
+          warnRatio: 0.7
+          criticalRatio: 0.88
+          # 硬阈值：到这个比例强制折叠，不看等级也不受 autoFold 开关影响（挡 prompt_too_long 用）
+          hardRatio: 0.94
+          # 折叠执行：水位到阈值时，把最旧的 role=tool 消息内容换成一句摘要。
+          # 为什么敢默认开：只折工具输出（命令能重跑），每条折叠前原文写进 events.jsonl，
+          # 且只折 maxPerTurn 条。用户消息与助手结论永不在自动折叠范围。
+          autoFold:
+            enabled: true
+            atLevel: warn          # warn = 到 70% 就折；critical = 到 88% 才折
+            maxPerTurn: 2          # 每回合最多折几条（1~8）
+            keepChars: 260         # 摘要里保留原开头多少字符（报错首行通常在这里）
+            minTokens: 400         # 小于这个 token 的条目不折（折了也没意义）
+        # 作用域授权：default = 普通限制（可见域内正常，域外只给索引）
+        scopes:
+          restriction: normal
+        audit: true

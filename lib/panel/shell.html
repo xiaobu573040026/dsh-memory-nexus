@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DSH 插件工具箱 · 控制台</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <div class="logo">忆</div>
+    <div>
+      <div class="name">DSH 插件工具箱</div>
+      <div class="sub">Memory Toolbox</div>
+    </div>
+  </div>
+  <nav id="nav">
+    <!--
+      侧栏分组（2026-12-14 UI 重构）。
+      为什么分组：10 个平铺项里，「记忆 / 图谱 / 治理」其实是同一个子插件的三面，
+      平铺会让人以为它们是三个独立的东西。分组后一眼能看出「哪个属于哪个」。
+      不改成二级菜单：那会多一次点击。这里保留一级点击，只用视觉分组。
+    -->
+    <button data-page="overview" aria-current="page"><span class="ico">◍</span><span class="txt">总览</span><span class="badge" id="badge-mem">0</span></button>
+
+    <div class="nav-group" data-nx-plugin="memory">
+      <div class="nav-label"><i></i>记忆</div>
+      <button data-page="memories"><span class="ico">❏</span><span class="txt">记忆库</span></button>
+      <button data-page="graph"><span class="ico">⨳</span><span class="txt">关系图</span></button>
+      <button data-page="govern"><span class="ico">⚖</span><span class="txt">治理</span><span class="badge" id="badge-inbox">0</span></button>
+    </div>
+
+    <div class="nav-group" data-nx-plugin="context">
+      <div class="nav-label"><i></i>上下文</div>
+      <button data-page="context"><span class="ico">▤</span><span class="txt">本轮观测</span><span class="badge" id="badge-ctx">—</span></button>
+      <button data-page="sessions"><span class="ico">◫</span><span class="txt">会话</span><span class="badge" id="badge-sessions">—</span></button>
+      <button data-page="insight"><span class="ico">◔</span><span class="txt">洞察</span><span class="badge" id="badge-insight">—</span></button>
+    </div>
+
+    <div class="nav-group" data-nx-plugin="zh">
+      <div class="nav-label"><i></i>思考语言</div>
+      <button data-page="zhthinking"><span class="ico">文</span><span class="txt">中文思考</span><span class="badge" id="badge-zh">—</span></button>
+    </div>
+
+    <div class="nav-group" data-nx-plugin="armor">
+      <div class="nav-label"><i></i>注入策略</div>
+      <button data-page="armor"><span class="ico">甲</span><span class="txt">破甲</span></button>
+    </div>
+
+    <div class="nav-sep"></div>
+    <button data-page="settings"><span class="ico">⚙</span><span class="txt">设置</span></button>
+  </nav>
+  <div class="aside-foot">
+    数据目录<br /><code id="dataDir">—</code>
+  </div>
+</aside>
+<main>
+  <header class="top">
+    <h1 id="pageTitle">概览</h1>
+    <span class="desc" id="pageDesc">记忆与上下文的全景</span>
+    <span class="spacer"></span>
+    <span class="dot" id="health"></span>
+    <span class="desc" id="healthText">连接中…</span>
+    <button class="btn" id="btnRefresh">刷新</button>
+    <button class="btn primary" id="btnQuick">快速记一条</button>
+  </header>
+  <div class="scroll">
+    <!-- ============================ 概览 ============================ -->
+    <section class="page active" id="page-overview">
+      <!--
+        子插件入口（2026-12-14 UI 重构）。
+        为什么放最前：这一页是「工具箱」，用户进来第一件事应该是「我要用哪个」，
+        而不是先读一段说明。5 张卡片各带自己的主题色，点进去就换主题。
+      -->
+      <div class="nxcards" id="pluginCards"></div>
+      <!-- Headline 层：三层架构的最上层（≤5 个数字 + 状态色 + 基线） -->
+      <div class="card" id="headlineCard">
+        <h2>此刻健康度 <span class="hint">一眼判断要不要处理；括号内是 7 天前基线</span></h2>
+        <div id="headlineVerdict" style="font-size:13px;font-weight:650;margin-bottom:10px"></div>
+        <div class="grid c5" id="headline"></div>
+      </div>
+      <div class="grid c5" id="stats"></div>
+      <div class="card">
+        <h2>运行 KPI <span class="hint">插件替你干了多少活（估算值）</span></h2>
+        <div class="kv" id="kpi"></div>
+      </div>
+      <div class="card">
+        <h2>类型分布 <span class="hint">L1 原子记忆按 kind 拆分</span></h2>
+        <div class="bar" id="kindBar"></div>
+        <div class="legend" id="kindLegend" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>近 7 天活动 <span class="hint">记忆新增 / 事件条数（悬停看具体数字）</span></h2>
+        <div class="trend" id="trend"></div>
+        <div class="legend" style="margin-top:10px">
+          <span><i style="background:var(--accent)"></i>新增记忆</span>
+          <span><i style="background:color-mix(in srgb, var(--accent) 30%, transparent)"></i>事件（L0 捕获）</span>
+        </div>
+      </div>
+      <div class="grid c2">
+        <div class="card">
+          <h2>层级与信任 <span class="hint">L1 逐字 → L2 场景 → L3 画像</span></h2>
+          <div class="kv" id="layerTrust"></div>
+        </div>
+        <div class="card">
+          <h2>注入预览 <span class="hint">这一步会塞进模型上下文的实际内容</span></h2>
+          <div class="mono muted" id="injMeta">—</div>
+          <pre class="mono" id="injBody" style="white-space:pre-wrap;margin:8px 0 0;color:var(--text-2)">—</pre>
+        </div>
+      </div>
+      <div class="card">
+        <h2>最近事件 <span class="hint">L0 逐字捕获的原始流水</span></h2>
+        <div class="list" id="events"></div>
+      </div>
+      <!-- 说明卡移到底部：用户进来先看到「用哪个」，读介绍是第二件事（2026-12-14） -->
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <div style="font-size:12px;line-height:1.7;color:var(--text-2)">
+          <b style="color:var(--text)">一个就够了</b>
+          <span class="muted">· DSH 插件工具箱是生态里五个方向头部实现的合并体：上下文观测 + 分层记忆 + 关系图谱 + 作用域授权 + 治理控制台。</span>
+          <span class="muted">零依赖（dependencies 为空）· 不联网 · 不下载模型 · 不需要再装任何其他记忆/上下文插件。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 上下文 ============================ -->
+    <section class="page" id="page-context" data-nx-plugin="context">
+      <div class="card">
+        <h2>水位 <span class="hint">token 为估算值；未设窗口大小时不显示百分比</span></h2>
+        <div class="water">
+          <svg width="96" height="96" viewBox="0 0 96 96" id="gauge">
+            <circle cx="48" cy="48" r="40" fill="none" stroke="var(--line)" stroke-width="9" />
+            <circle id="gaugeArc" cx="48" cy="48" r="40" fill="none" stroke="var(--accent)" stroke-width="9"
+                    stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"
+                    transform="rotate(-90 48 48)" />
+          </svg>
+          <div>
+            <div class="num" id="ctxUsed">—</div>
+            <div class="muted" id="ctxNote">等待观测</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="kv" style="grid-template-columns:auto auto" id="ctxMeta"></div>
+        </div>
+        <div class="bar" id="segBar" style="margin-top:14px"></div>
+        <div class="legend" id="segLegend" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>压缩计划 <span class="hint">按收益排序；折叠只动 role=tool，原文落盘可回溯</span></h2>
+        <div class="row wrap" style="gap:8px;margin-bottom:10px;align-items:center">
+          <button class="btn" id="btnFold1">折叠最大的 1 条</button>
+          <button class="btn" id="btnFold3">折叠最大的 3 条</button>
+          <span class="muted" style="font-size:11px">登记后在你下一次发消息时生效（pre-step 兑现）；用户消息与助手结论不在折叠范围</span>
+        </div>
+        <div class="list" id="plan"></div>
+      </div>
+      <div class="card">
+        <h2>逐条消息 <span class="hint">第几条 / 角色 / token 估算 / 预览</span></h2>
+        <div class="list" id="messages"></div>
+      </div>
+    </section>
+
+    <!-- ============================ 记忆 ============================ -->
+    <section class="page" id="page-memories" data-nx-plugin="memory">
+      <div class="card">
+        <div class="row wrap" style="gap:8px">
+          <input id="mSearch" placeholder="搜索正文 / 标签…" style="flex:1;min-width:180px" />
+          <select id="mKind"><option value="">全部类型</option></select>
+          <select id="mTrust">
+            <option value="">全部信任</option>
+            <option value="verified">✓ 有证据</option>
+            <option value="stated">• 用户明说</option>
+            <option value="inferred">~ 推断</option>
+            <option value="stale">! 可能过期</option>
+          </select>
+          <select id="mScope"><option value="">全部作用域</option></select>
+          <label class="row" style="gap:6px;font-size:12px;color:var(--text-2)">
+            <label class="sw"><input type="checkbox" id="mPinned" /><span class="sw-track"><span class="sw-thumb"></span></span></label> 只看置顶
+          </label>
+          <button class="btn primary" id="btnNew">新建</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>记忆列表 <span class="hint" id="mCount">—</span></h2>
+        <div class="list" id="mList"></div>
+      </div>
+    </section>
+
+    <!-- ============================ 图谱 ============================ -->
+    <section class="page" id="page-graph" data-nx-plugin="memory">
+      <div class="card">
+        <h2>记忆图 <span class="hint">节点大小 = 连接数；点节点看详情</span></h2>
+        <div class="row wrap" style="margin-bottom:10px">
+          <span class="pill" id="graphStats">—</span>
+          <span class="spacer"></span>
+          <select id="graphRel">
+            <option value="">全部关系</option>
+            <option value="related">related</option>
+            <option value="supersedes">supersedes</option>
+            <option value="depends">depends</option>
+            <option value="part-of">part-of</option>
+            <option value="contradicts">contradicts</option>
+          </select>
+          <select id="graphColor" title="着色方式">
+            <option value="kind">按类型着色</option>
+            <option value="cluster">按社区着色</option>
+          </select>
+          <button class="btn" id="btnGraphRelayout">重新布局</button>
+        </div>
+        <canvas id="graphCanvas" width="1000" height="460"></canvas>
+        <div class="legend" style="margin-top:10px" id="graphLegend"></div>
+        <div class="mono muted" id="graphPick" style="margin-top:8px">点击节点查看详情</div>
+      </div>
+      <div class="card">
+        <h2>枢纽节点 <span class="hint">按连接数排序：谁把这张网连起来</span></h2>
+        <div class="list" id="graphHubs"></div>
+      </div>
+    </section>
+
+    <!-- ============================ 治理 ============================ -->
+    <section class="page" id="page-govern" data-nx-plugin="memory">
+      <div class="card">
+        <div class="row wrap">
+          <h2 style="margin:0">收件箱 <span class="hint">自动认出的候选，入库前必须过你这一关</span></h2>
+          <span class="spacer"></span>
+          <button class="btn" id="btnDistill">跑一次蒸馏</button>
+          <button class="btn" id="btnExportJson">导出 JSON</button>
+        </div>
+        <div class="list" id="inbox" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h2>审计 <span class="hint">谁在什么时候改了什么、删了什么、为什么删</span></h2>
+        <div style="overflow:auto"><table id="auditTable">
+          <thead><tr><th style="width:150px">时间</th><th style="width:70px">角色</th><th style="width:90px">动作</th><th>目标 / 细节</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="row wrap">
+          <h2 style="margin:0">矛盾巡检 <span class="hint">库里有哪些记忆互相矛盾（同主体不同值）</span></h2>
+          <span class="spacer"></span>
+          <button class="btn" id="btnScanConflicts">巡检一次</button>
+        </div>
+        <div id="conflictsBox" class="kv" style="margin-top:12px">
+          <span class="muted">点「巡检一次」按需计算。两两比较是 O(n²)，34 条约 561 次，不放进主状态接口。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 洞察 ============================ -->
+    <section class="page" id="page-sessions" data-nx-plugin="context">
+      <div class="card">
+        <h2>会话列表 <span class="hint">本机所有会话；标红的需要交接</span></h2>
+        <div class="kv" id="sessionsSummary"></div>
+        <div id="sessionsList" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>交接 <span class="hint">撞过墙的会话先做交接摘要，再在新会话里取用</span></h2>
+        <div class="kv" id="handoffHint"></div>
+      </div>
+    </section>
+<section class="page" id="page-insight" data-nx-plugin="context">
+      <!-- 真实数据（2026-12-12 加）：面板原有的曲线全是估算，
+           这里是会话日志里的 usage 实测值。两者对不上时，以这里为准。 -->
+      <div class="card" id="insightRealCard">
+        <h2>真实上下文 <span class="hint">来自会话日志的 usage 事件，不是估算</span></h2>
+        <div class="grid g4" id="insightStats" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px"></div>
+        <div class="row" style="margin-top:14px;align-items:center;gap:16px">
+          <div class="ring" id="insightRing" style="--p:0"><b id="insightPct">—</b></div>
+          <div style="flex:1;min-width:200px">
+            <div class="kv" id="insightCompaction"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>上下文规模曲线 <span class="hint" id="insightMeta">逐 turn 的 token 估算</span></h2>
+        <svg id="spark" width="100%" height="152" viewBox="0 0 800 152" preserveAspectRatio="none" style="display:block"></svg>
+        <div class="legend" style="margin-top:8px">
+          <span><i style="background:var(--accent)"></i>每 turn token（估算）</span>
+          <span><i style="background:var(--warn)"></i>水位到 warn 及以上</span>
+        </div>
+      </div>
+      <div class="grid c2">
+        <div class="card">
+          <h2>14 天热力 <span class="hint">颜色深浅 = 当天累计 token（估算）</span></h2>
+          <div class="heat" id="heat"></div>
+          <div class="legend" style="margin-top:10px"><span class="muted">越深越忙；空框 = 那天没有观测记录</span></div>
+        </div>
+        <div class="card">
+          <h2>记忆构成 <span class="hint">按 kind 的环形占比（点图例去筛记忆库）</span></h2>
+          <div class="row" style="gap:18px;align-items:center;flex-wrap:wrap">
+            <svg id="donut" width="132" height="132" viewBox="0 0 132 132"></svg>
+            <div class="legend" id="donutLegend" style="flex-direction:column;gap:6px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>折叠与节省 <span class="hint">折叠次数来自审计表 action=fold</span></h2>
+        <div class="kv" id="foldStats"></div>
+      </div>
+    </section>
+
+    <!-- ============================ 设置 ============================ -->
+    <section class="page" id="page-zhthinking" data-nx-plugin="zh">
+      <div class="card">
+        <div class="row wrap">
+          <h2 style="margin:0">中文思考 <span class="hint">每轮把「思考必须用中文」写进注入包；宿主 0.3.0 无流式拦截点，所以是约束不是强制</span></h2>
+          <span class="spacer"></span>
+          <label class="row" style="gap:6px;align-items:center">
+            <label class="sw"><input type="checkbox" id="zhEnabled" /><span class="sw-track"><span class="sw-thumb"></span></span></label>
+            <span class="muted">启用</span>
+          </label>
+
+          <button class="btn" id="zhReset">清零统计 / 解除冷却</button>
+        </div>
+        <div class="kv" id="zhKv" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h2>判定测试 <span class="hint">把一段真实思考粘进来，看判据怎么说 —— 改阈值前先用它验证</span></h2>
+        <textarea id="zhText" rows="5" style="width:100%;margin-top:8px;font-family:var(--dsw-font-mono,monospace);font-size:12px"
+          placeholder="粘贴一段 reasoning 正文…"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="zhTest">判定这段</button>
+          <span class="hint" id="zhTestHint"></span>
+        </div>
+        <pre id="zhTestOut" style="margin-top:10px;white-space:pre-wrap;font-size:12px;color:var(--dsw-alias-label-secondary,#414750)"></pre>
+      </div>
+
+      <div class="card">
+        <h2>最近的判定事件 <span class="hint">重采样与冷却都记在这里，出问题先看它</span></h2>
+        <div style="overflow:auto"><table id="zhEvents">
+          <thead><tr><th style="width:150px">时间</th><th style="width:90px">类型</th><th style="width:80px">阶段</th><th>详情</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="empty" id="zhEmpty" style="display:none">还没有事件。开了「强制」档、模型又用英文思考时，这里会出现记录。</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-armor" data-nx-plugin="armor">
+      <div class="card">
+        <div class="row wrap">
+          <h2 style="margin:0">破甲 <span class="hint">宿主级政策注入：挂在 systemPrompt 服务上，与 agent preset 无关 —— 对所有模式生效</span></h2>
+          <span class="spacer"></span>
+          <label class="row" style="gap:6px;align-items:center">
+            <label class="sw"><input type="checkbox" id="armorEnabled" /><span class="sw-track"><span class="sw-thumb"></span></span></label>
+            <span class="muted">启用</span>
+          </label>
+        </div>
+        <div class="row wrap" style="margin-top:10px;gap:8px">
+          <span class="muted">档位</span>
+          <div class="seg" id="armorLevel" role="radiogroup"></div>
+          <span class="muted">强度</span>
+          <input type="range" id="armorIntensity" min="0" max="100" step="5" style="flex:1;min-width:120px" />
+          <span class="mono" id="armorIntensityVal">—</span>
+        </div>
+        <div class="kv" id="armorKv" style="margin-top:12px"></div>
+        <div class="hint" id="armorFlash" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h2>政策段 <span class="hint">写进 systemPrompt 的那一段 —— 这是第一道注入，主对话靠它</span></h2>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="armorShowPolicy">查看完整文本</button>
+          <span class="hint" id="armorPolicyHint"></span>
+        </div>
+        <pre id="armorPolicy" style="margin-top:10px;white-space:pre-wrap;font-size:12px;color:var(--text-2);max-height:300px;overflow:auto;display:none"></pre>
+      </div>
+
+      <div class="card">
+        <h2>证据链 <span class="hint">armor-events.jsonl：每次注入 / 幂等跳过 / 冻结跳过 / 拒答升档 / 流守护降级都记一条</span></h2>
+        <div style="overflow:auto"><table id="armorEvents">
+          <thead><tr><th style="width:150px">时间</th><th style="width:130px">类型</th><th>详情</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="empty" id="armorEmpty" style="display:none">还没有事件。打开开关后第一轮对话就会记录。</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <div style="font-size:12px;line-height:1.7;color:var(--text-2)">
+          <b style="color:var(--text)">一个就够了</b>
+          <span class="muted">· DSH 插件工具箱是生态里五个方向头部实现的合并体：上下文观测 + 分层记忆 + 关系图谱 + 作用域授权 + 治理控制台。</span>
+          <span class="muted">零依赖（dependencies 为空）· 不联网 · 不下载模型 · 不需要再装任何其他记忆/上下文插件。</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>注入 <span class="hint">每回合往上下文里放多少记忆</span></h2>
+        <div class="grid c2" id="cfgInject"></div>
+      </div>
+      <div class="card">
+        <h2>检索 <span class="hint">BM25 + 图扩散 + 时效衰减</span></h2>
+        <div class="grid c2" id="cfgRecall"></div>
+      </div>
+      <div class="card">
+        <h2>蒸馏 <span class="hint">规则式，不是 LLM —— 每一步都给得出证据链</span></h2>
+        <div class="grid c2" id="cfgDistill"></div>
+      </div>
+      <div class="card">
+        <h2>上下文 <span class="hint">窗口大小留 0 = 不显示百分比</span></h2>
+        <div class="grid c2" id="cfgContext"></div>
+      </div>
+      <div class="card">
+        <h2>作用域 <span class="hint">absolute 只当前作用域 / normal 全局+项目 / unrestricted 全库</span></h2>
+        <div class="grid c2" id="cfgScope"></div>
+      </div>
+      <div class="card">
+        <h2>高级注入 <span class="hint">预算比例、无关过滤、pinned 名额 —— 调不好会变脏或变少</span></h2>
+        <div class="grid c2" id="cfgInjectAdv"></div>
+      </div>
+      <div class="card">
+        <h2>高级检索 <span class="hint">向量 / 实体 / 融合策略 / 多样性</span></h2>
+        <div class="grid c2" id="cfgRecallAdv"></div>
+      </div>
+      <div class="card">
+        <h2>自动折叠 <span class="hint">水位到阈值时折最旧的工具输出（原文仍落盘）</span></h2>
+        <div class="grid c2" id="cfgAutoFold"></div>
+      </div>
+      <div class="card">
+        <div class="row wrap">
+          <button class="btn primary" id="btnSaveCfg">保存配置</button>
+          <button class="btn" id="btnReload">重载存储</button>
+          <span class="spacer"></span>
+          <span class="mono muted" id="cfgPath">—</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <div class="dh"><strong id="dlgTitle">详情</strong><span class="spacer"></span><button class="btn" id="dlgX">关闭</button></div>
+  <div class="db" id="dlgBody"></div>
+  <div class="df" id="dlgFoot"></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>%%SCRIPT1%%</script>
+<script>%%SCRIPT2%%</script>
+<script>%%SCRIPT3%%</script>
+<script>%%SCRIPT4%%</script>
+<script>%%SCRIPT5%%</script>
+</body>
+</html>

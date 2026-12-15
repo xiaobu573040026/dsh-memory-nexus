@@ -1,0 +1,46 @@
+node_modules/
+
+# 临时提交消息文件（避免 PowerShell 引号地狱用的）
+.git-commit-msg.txt
+.git-msg.txt
+
+# 本机状态（gh device-id 之类），不该进版本库
+.local/
+
+
+# 运行期数据：记忆库不进版本库（里面有你的对话原文）
+.data/
+
+# 测试临时目录
+test/.tmp-*/
+test/.tmp-cli/
+test/.tmp-cli-test/
+
+# 打包产物
+*.tgz
+*.tar.gz
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# ultra_* 工具运行记录（2026-12-13：发现被 git add 进仓库）
+.ops-ultra/
+
+# 临时工作区（AGENTS.md 第二十四原则）：解包、一次性脚本、审计中间产物
+# 2026-12-14 清理：work/tmp/host-agent 曾被误提交 54 个文件，已 git rm --cached
+work/
+
+# 备份文件（改源码前自动留的副本，不进版本库）
+*.bak
+*.bak-*
+*.orig
+
+# release 附件（docs 打包用，不进版本库）
+*.zip
+
+# 临时文件（提交信息、测试日志、release 打包目录），不进版本库
+.tmp-*

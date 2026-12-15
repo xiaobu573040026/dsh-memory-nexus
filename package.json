@@ -1,0 +1,99 @@
+{
+  "name": "dsh-toolbox",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DSH 插件工具箱（dsh-toolbox）：5 个子插件一体（记忆宫殿 / 上下文观测 / 中文思考 / 破甲 / 性能体检）。21 个 toolbox_* 工具、25 条 HTTP 路由、87 个配置键、7 页面板；零运行时依赖。",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "toolbox": "bin/toolbox.mjs",
+    "toolbox-mcp": "bin/mcp-server.mjs",
+    "toolbox-extract": "bin/extract.mjs",
+    "toolbox-handoff": "bin/handoff.mjs",
+    "toolbox-probe": "bin/models-probe.mjs",
+    "toolbox-install": "bin/install.mjs",
+    "toolbox-sync": "bin/sync.mjs",
+    "toolbox-doctor": "bin/doctor.mjs"
+  },
+  "files": [
+    "lib",
+    "scripts",
+    "bin",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "README.en.md",
+    "ABOUT.md",
+    "小红书文案.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "slots"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaobu573040026/dsh-toolbox.git"
+  },
+  "homepage": "https://github.com/xiaobu573040026/dsh-toolbox#readme",
+  "bugs": {
+    "url": "https://github.com/xiaobu573040026/dsh-toolbox/issues"
+  },
+  "author": "xiaobu573040026 (小布远程科技)",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "deepseekruntime",
+    "dsh",
+    "dsh-plugin",
+    "cordis-plugin",
+    "memory",
+    "context",
+    "memory-toolbox",
+    "sidebar",
+    "recall",
+    "knowledge-graph"
+  ],
+  "scripts": {
+    "test": "node scripts/check-imports.mjs && node scripts/check-dead-exports.mjs && node scripts/lint.mjs && node scripts/check-client-build.mjs && node scripts/check-eol.mjs && node scripts/check-ui-colors.mjs && node scripts/check-ui-wiring.mjs && node scripts/check-config-coverage.mjs && node scripts/check-ci-coverage.mjs && node scripts/check-doc-consistency.mjs && node scripts/check-syntax.mjs && node scripts/check-injection-matrix.mjs && node scripts/check-plugin-isolation.mjs && node scripts/check-config-namespaces.mjs && node scripts/check-panel-script.mjs && node scripts/check-field-chain.mjs && node scripts/check-dsh-compat.mjs && node scripts/bench-memory.mjs && node --test test/smoke.mjs && node --test test/perf-host.test.mjs && node --test test/verify-live.test.mjs && node --test test/section-handle.test.mjs && node --test test/memory-p1.test.mjs && node test/manual-memory-value.mjs && node --test test/host.test.mjs && node --test test/host-hooks.test.mjs && node --test test/host-services.test.mjs && node test/conflict.test.mjs && node test/applies.test.mjs && node test/section-order.test.mjs && node test/command.test.mjs && node test/same-origin.test.mjs && node test/zh.test.mjs && node --test test/context-step.test.mjs && node --test test/context-policy.test.mjs && node test/manual-budget.mjs && node --test test/decay-soften.test.mjs && node --test test/armor.test.mjs && node --test test/perf.test.mjs && node --test test/capabilities.test.mjs && node --test test/budget.test.mjs && node --test test/claims-extra.test.mjs && node --test test/zh-order.test.mjs && node --test test/settings-schema.test.mjs && node --test test/settings-api.test.mjs && node --test test/hcot.test.mjs && node --test test/facts.test.mjs && node --test test/routes.test.mjs && node --test test/refusal.test.mjs && node --test test/config-merge.test.mjs && node --test test/client.test.mjs && node --test test/cli.test.mjs",
+    "smoke": "node --test test/smoke.mjs",
+    "client": "node --test test/client.test.mjs",
+    "cli": "node --test test/cli.test.mjs",
+    "status": "node bin/toolbox.mjs status",
+    "verify": "node test/smoke.mjs",
+    "conflict": "node test/conflict.test.mjs",
+    "budget": "node test/manual-budget.mjs",
+    "panel-check": "node scripts/check-panel-script.mjs",
+    "syntax": "node scripts/check-syntax.mjs",
+    "chain": "node scripts/check-field-chain.mjs",
+    "docs": "node scripts/check-doc-consistency.mjs",
+    "compat": "node scripts/check-dsh-compat.mjs",
+    "doctor": "node bin/doctor.mjs",
+    "test-new": "node test/section-order.test.mjs && node test/command.test.mjs",
+    "report": "node scripts/gen-compat-report.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "injection": "node scripts/check-injection-matrix.mjs",
+    "release": "node scripts/release.mjs"
+  },
+  "dshCompat": {
+    "tested": "0.3.0-rc.1",
+    "min": "0.2.2",
+    "notes": "0.3.0-rc.1 实测（FileVersion）。此前误标 0.2.2-rc.5 —— 依据是 ~/.dsh/dsh-runtimes/*/runtime.json，而那个文件自 2026-11-18 起就没再更新过，属于陈旧元数据，不能当版本源。0.2.2-rc.5 起 webServer 所有路由先过 host 鉴权层：未登录 401（不是 404），404 才代表路由未注册。 0.3.0-rc.1 起桌面端页面 Origin 是 dsh-app://app，同源校验必须显式放行该协议（已按宿主 dsh-plugin 的 isSameOrigin 移植）。"
+  }
+}
