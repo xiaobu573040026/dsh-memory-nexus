@@ -152,3 +152,5 @@ jobs:
         run: node --test test/poison.test.mjs
       - name: perf usage（outputTokens + snapshot.usage）
         run: node --test test/perf-usage.test.mjs
+      - name: 记忆来源标记（provenance）
+        run: node --test test/provenance.test.mjs

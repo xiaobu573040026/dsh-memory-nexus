@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.12.0] - 2026-12-16
+
+### Added — 记忆来源标记（origin）
+
+- 新模块 `lib/core/provenance.js`：`originClass(mem)`（把 `source.kind` 归一化，缺省 `unknown`）+ `provenanceMark(mem)`（有来源时返回 ` · 源:<kind>`，否则空串）。
+- `lib/core/policy.js` 的 `composeInjection`：注入行尾追加来源标记（`· 源:tool` / `ui` / `inbox` / `autonomy-sync` …）；**无 `source.kind` 的旧记忆注入行不变**。
+- 依据：arXiv 2606.24322「origin-bound authority」—— 记忆要能回答「这条是谁写的」，读回时才判权威。我们已有 source 字段但注入端从不展示（模型分不出用户说的 vs 收件箱自动抽的）→ 本轮补上可见性；排序/权威权重未改（下轮）。
+- 新增 `test/provenance.test.mjs` 2 例；npm test 60 → 61 项，CI 同步。
+
+### 验证
+
+- `node --test test/provenance.test.mjs` → 2/2
 ## [1.11.0] - 2026-12-16
 
 ### Added — 性能观测补「token 用量」维度（OTel GenAI 语义约定的线索）

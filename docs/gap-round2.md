@@ -54,7 +54,7 @@
 
 ## 4. 未做项的诚实清单
 
-- **origin-bound authority**：给每条记忆存 `{writer, channel, sessionId, at}` 的不可变来源，注入时按来源降权。工作量中，先设计。
+- **origin-bound authority**：给每条记忆存 `{writer, channel, sessionId, at}` 的不可变来源，注入时按来源降权。**v1.12.0 先做了可见性**：`lib/core/provenance.js` 把 `source.kind` 以 `· 源:<kind>` 标在注入行尾；排序权重/不可变来源仍未做。
 - **restoreFoldEvent 接线**：HTTP 路由（POST `/dsh-toolbox/api/surface-fold/restore`）+ 面板恢复按钮。
 - **性能专题外部检索**：本轮没查（时间问题），下轮补。
 
