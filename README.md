@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.5.0（2026-12-16）**：surface 真折叠（默认关）—— `context.surfaceFold.enabled` 打开后，把 surface 上最大的 tool/result 的 content 换成摘要（`surfaceOp replace`），之后每个请求都少传这部分。
+>
 > 🆕 **v1.4.0（2026-12-16）**：session-probe 增 `surfaceProbe` + `foldCandidates`（历史折叠候选只读预演，surface.nodes ∩ tool/result）。
 >
 > 🆕 **v1.3.1（2026-12-15）**：`sessionIdFromPayload` 补 `payload.agent.id` 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test + CI 覆盖新判据。
@@ -551,7 +553,7 @@ DSH 插件工具箱有**两个**界面，改 UI 时必须想清楚在改哪一�
 - 每行可单独「恢复默认」；页脚有未保存计数、保存/放弃、可折叠 JSON
 - `GET /config` 带 `defaults`；`POST /config` 支持 `{reset:[path...]}` / `{reset:true}`（保留 dataDir）
 
-门禁：`node scripts/check-config-coverage.mjs` 要求 88 个键除 INTERNAL 白名单外都在 CFG_GROUPS 恰好一次、有 desc、有范围。
+门禁：`node scripts/check-config-coverage.mjs` 要求 89 个键除 INTERNAL 白名单外都在 CFG_GROUPS 恰好一次、有 desc、有范围。
 
 ### 面板里的「中文思考」页（第 9 页）
 

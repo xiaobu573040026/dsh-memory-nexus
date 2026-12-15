@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.5.0] - 2026-12-16
+
+### Added — surface 真折叠（默认关）
+
+- 新模块 `lib/core/fold-surface.js`：`foldToolResultEvent(event, opts)` 构造一条 `tool/result` 的 surface replace 载荷 —— 只改 `message.content`（宿主 `assertToolResultRewrite` 要求其余字段 deep-equal），`surfaceOpts = { surfaceOp: { op:'replace', startSeq: seq, endSeq: seq }, sourceEventSeqs: [seq] }`；`planSurfaceFolds(events, nodes, opts)` 按体积规划这一批要折的条目（只在 surface 上挑、limit 生效）。
+- `lib/index.js` 的 pre-step 新增 `applySurfaceFoldOnStep(payload)`：开关 `context.surfaceFold.enabled`（默认 **false**）打开后，把 surface 上最大的 tool/result 的 content 换成摘要并 append replace 事件；每步最多 `autoFold.maxPerTurn` 条，保留 `autoFold.keepChars` 字符，门槛 max(800, keepChars×3) 字符；每次结果写 `fold-surface.json`（`{at, sid, applied:[{seq, chars, newChars, newSeq|error}]}`）。
+- 新增 1 个配置键 `context.surfaceFold.enabled`（88 → 89）：设置页「自动折叠 / Auto Fold」组新增开关；`test/settings-schema.test.mjs` 的 `EXPECTED_CONFIG_KEYS` 同步 89。
+- 新增 `test/fold-surface.test.mjs` 3 例（载荷约束 / block 数组 content / plan 挑选）；接入 npm test + CI（57 → 58 项）。
+
+### 为什么默认关
+
+它会改会话的可见历史（replace 之后每个请求都少传那部分）。属于「有后果」的操作 —— 先让用户看见再开。
+
+### 验证
+
+- `node --test test/fold-surface.test.mjs` → 3/3
 ## [1.4.0] - 2026-12-16
 
 ### Added — 历史折叠候选只读预演（拿到 session 句柄后的第一件事）

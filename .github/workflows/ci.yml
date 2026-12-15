@@ -146,3 +146,5 @@ jobs:
         run: node --test test/zh-ab-bench.test.mjs
       - name: 历史折叠候选只读预演
         run: node --test test/fold-plan.test.mjs
+      - name: surface 真折叠载荷构造
+        run: node --test test/fold-surface.test.mjs

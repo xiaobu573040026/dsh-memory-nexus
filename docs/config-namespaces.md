@@ -32,7 +32,7 @@
 | `recall` | 15 | memory | 检索参数（半衰期/信任加权/图扩散/向量/融合/MMR） | `step.js`（续写锚点开关） |
 | `distill` | 6 | memory | 巩固与收件箱自动接受 | `step.js`（每轮捕获事件） |
 | `scopes` | 1 | memory | 作用域读写限制 | — |
-| `context` | 7 | contextObserve | 窗口/水位/自动折叠 | `policy.js`（**按窗口算注入预算**） |
+| `context` | 8 | contextObserve | 窗口/水位/自动折叠/surface 折叠 | `policy.js`（**按窗口算注入预算**） |
 | `zhThinking` | 10 | zh | 中文思考约束参数 | `step.js`（pre-step 兜底注入） |
 | `armor` | 14 | armor | 档位/强度/守护/日志 | — |
 | `perf` | 4 | perf | 性能观测 | — |
