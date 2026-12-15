@@ -68,3 +68,16 @@ export type SurfaceOp =
 
 → 下一轮实现路径：`ctx.sessions.get(sessionId)` → `snapshotEvents()` / `deriveMessages()` 拿 seq → `session.append([{ …, intent: { surfaceOp: { op: 'replace', startSeq, endSeq }, sourceEventSeqs } }])`；
 或注册 `registerMessageProjection(projection)`（plugin-owned event 改变已有消息）。
+
+## 验证（2026-12-15 20:52 重启之后）
+
+`v1.3.1` 修了 `sessionIdFromPayload`（加 `payload.agent.id` 候选）。重启后第一次 pre-step 写出的 `~/.dsh/omnimem/toolbox/session-probe.json`：
+
+- `sessionId: session-6f155358-e378-4c89-942d-a125a9c5bcbf`，`sessionFound: true`
+- `events: 17827`，`seqRange: [0, 17826]`
+- `messages: 90`（`deriveMessages()` 的条数）
+- `eventTypes` 全表（assistant/message 1754 · tool/result 1682 · tool/call 1668 · user/message 807 · compaction/* 共 37 条 …）
+- `surfaceSamples`：user / assistant / tool 的 seq 与 dataKeys（user: content/source/role/id；assistant: turn/step/message/usage/stream）
+
+→ 「`payload.agent.id` 就是 session id」被验证；`ctx.sessions.get(sid)` + `snapshotEvents()` + `deriveMessages()` 全部跑通。
+**下一步**：用这个句柄做 `surfaceOp: { op: 'replace', startSeq, endSeq }` 的**只读预演**（不改历史）→ 再做一个最小的「真折叠」开关。
