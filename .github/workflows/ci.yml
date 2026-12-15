@@ -154,3 +154,5 @@ jobs:
         run: node --test test/perf-usage.test.mjs
       - name: 记忆来源标记（provenance）
         run: node --test test/provenance.test.mjs
+      - name: perf stream timing（llm 流时延）
+        run: node --test test/perf-stream-timing.test.mjs

@@ -19,7 +19,7 @@
 |---|---|---|---|
 | token usage（input / output / cache） | `gen_ai.usage.input_tokens` / `output_tokens` 一类 | `usage-watch.readLatestUsage` 只有 `totalTokens / inputTokens / cacheReadTokens`，**没有 outputTokens** | ❌ **缺口，本轮补** |
 | 快照里带 usage | span/metric 属性 | `perf.snapshot()` 没有 usage 字段 | ❌ **缺口，本轮补** |
-| 时延（duration） | `gen_ai.client.operation.duration` 一类 | 没有 LLM 请求时延指标（只有 list 探针的耗时与事件速率） | ⬜ 未做（需在 llm/stream 包流计时，下轮评估） |
+| 时延（duration） | `gen_ai.client.operation.duration` 一类 | 没有 LLM 请求时延指标（只有 list 探针的耗时与事件速率） | ✅ v1.14.0 已做：`perf/stream-timing.js` 在 llm/stream 包流计时（ms / ttftMs / chunks → perf-events.jsonl kind:llm-stream） |
 | trace / span 关联 | trace_id / span_id | 没有跨事件关联 id（perf-events 只有时间戳 + kind） | ⬜ 未做（依赖宿主是否给 request id） |
 | 内存 / 事件速率 | — | ✅ 已有：memSeries、eventRate、list 探针、审计缓存 | — |
 
@@ -32,7 +32,7 @@
 
 ## 4. 未做（诚实清单）
 
-- LLM 请求时延（需要在 `llm/stream` 包装里计时；先评估流封装的可行性与对 fail-open 的影响）。
+- ~~LLM 请求时延~~ → v1.14.0 已做（wrapStreamTiming：透明包装、fail-open、错误原样抛回）。
 - trace/span id 关联（先确认宿主事件里有没有 request/turn/step id 可用）。
 
 ## 来源

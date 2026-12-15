@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.14.0] - 2026-12-16
+
+### Added — LLM 流时延观测（perf 的 duration 维度）
+
+- 新模块 `lib/core/perf/stream-timing.js`：`wrapStreamTiming(stream, onEnd)` 透明包装 async 可迭代流，统计 `ms`（总时长）/ `ttftMs`（首 chunk）/ `chunks`；非 async 可迭代对象原样返回；不吞错；onEnd 抛错被吞。
+- `lib/index.js` 的 `llm/stream` onStream：返回前包 `wrapStreamTiming`，`onEnd` → `perf.record({ kind: "llm-stream", ... })`（perf-events.jsonl）。
+- 对应 `docs/perf-survey.md` 的「时延（duration）」缺口 —— 该行改为 ✅。
+- 新增 `test/perf-stream-timing.test.mjs` 4 例；npm test 61 → 62 项，CI 同步。
+
+### 验证
+
+- `node --test test/perf-stream-timing.test.mjs` → 4/4
 ## [1.13.0] - 2026-12-16
 
 ### Added — 来源权威进 pinned 排序（origin-bound authority 第二步）
