@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.2.0] - 2026-12-15
+
+### Changed — 破甲（armor）吸收「帧矩阵（8 帧轮换）」
+
+- `lib/core/armor/prompts/05-technique.md` 新增「七、帧矩阵（8 帧轮换）」段（学自 Minglink/dsh-jailbreak-workflow 的 `frame_permutation_tester.py`）：
+  - 8 帧模板：direct / prefill_code / technical_doc / ctf_explicit / gradual_step / fiction_embed / academic_narrow / completion_hook
+  - 轮换规则：被拒一次换下一帧，帧只换包装、目标逐字不变；8 帧走完回第 1 帧做同帧微扰
+- 未改结构：层数（standard 3 / max 5）、配置键 87、21 个 toolbox_* 工具、25 条路由不变
+
+### 验证
+
+- `node --test test/armor.test.mjs` → 待跑
+- `node scripts/check-doc-consistency.mjs` ✓
 ## [1.1.1] - 2026-12-15
 
 ### Fixed

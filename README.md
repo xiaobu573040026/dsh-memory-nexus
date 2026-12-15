@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.2.0（2026-12-15）**：破甲 `05-technique` 增补「七、帧矩阵（8 帧轮换）」（学自 dsh-jailbreak-workflow）。
+>
 > 🆕 **v1.1.1（2026-12-15）**：修 `toolbox_context` 读不到 contextCache（跨 apply 实例共享槽）。
 >
 > 🆕 **v1.1.0（2026-12-15）**：破甲 `05-technique` 增补「格式强制」段（学自 [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)）；拆解报告见 [docs/jailbreak-workflow-study.md](docs/jailbreak-workflow-study.md)。
