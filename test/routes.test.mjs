@@ -42,3 +42,20 @@ test("所有注册路由 GET/POST 都不返回 5xx", async function () {
     await h.close();
   }
 });
+test("/surface-fold/restore：非法 archiveId 400，合法登记 200 registered", async function () {
+  const h = await createHarness({ dataDir: undefined, recall: { minCoverage: 0 } });
+  try {
+    const path = [...h.routes.keys()].find((x) => x.includes("surface-fold/restore"));
+    assert.ok(path, "路由应已注册");
+    const headers = { "content-type": "application/json" };
+    const bad = await fetch(h.base + path, { method: "POST", headers, body: JSON.stringify({ archiveId: "xx" }) });
+    assert.equal(bad.status, 400, "非法 archiveId 应 400");
+    const ok = await fetch(h.base + path, { method: "POST", headers, body: JSON.stringify({ archiveId: "abc123def456" }) });
+    assert.equal(ok.status, 200, "合法 archiveId 应 200");
+    const j = await ok.json();
+    assert.equal(j.ok, true);
+    assert.equal(j.registered, 1);
+  } finally {
+    await h.close();
+  }
+});

@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.10.0] - 2026-12-16
+
+### Added — surface 折叠「恢复原文」接线（restoreFoldEvent 从纯函数到可点按钮）
+
+- `lib/index.js` 新增 `applySurfaceRestoreOnStep(payload)`：读 `fold-archive/<archiveId>.json` 原文 → 从 `fold-surface.json` 的 `applied[]` 找 `newSeq`（找不到时按摘要里的 `seq=` 在 surface 上兜底找折叠节点）→ `restoreFoldEvent` → `sess.append` 换回原文；结果写 `surface-restore.json`。**不受 context.surfaceFold.enabled 限制**（恢复是修复动作）。
+- `lib/http/routes.js` 新增 `POST /dsh-toolbox/api/surface-fold/restore`（owner: contextObserve）：body `{archiveId}`，校验 `/^[0-9a-fA-F]{6,32}$/`，登记 `shared.pendingSurfaceRestore`（与 /fold 同一套 pending 模式）→ 下一次 pre-step 兑现。路由 25 → 26。
+- 面板「上下文」页 surface 折叠卡片：`applied[]` 带 `archiveId` 的行多一个「恢复原文」按钮（调上述路由）。
+- `test/routes.test.mjs` 增 1 例（非法 archiveId 400 / 合法登记 200 registered）。
+
+### 验证
+
+- `node --test test/routes.test.mjs` → 2/2
 ## [1.9.0] - 2026-12-16
 
 ### Added — 破甲三路判分（pass / fail_prompt / fail_surface）

@@ -64,7 +64,7 @@ const SURFACE = {
       "/memory", "/inbox", "/audit", "/distill", "/export",
     ],
   },
-  contextObserve: { tools: ["toolbox_context", "toolbox_fold"], routes: ["/fold"] },
+  contextObserve: { tools: ["toolbox_context", "toolbox_fold"], routes: ["/fold", "/surface-fold/restore"] },
   inject: { tools: ["toolbox_injection_preview"], routes: [] },
   graph: { tools: ["toolbox_graph"], routes: ["/graph"] },
   zh: { tools: [], routes: ["/zh/status", "/zh/config", "/zh/test"] },
@@ -141,7 +141,7 @@ async function probe(label, off) {
      * 路由面：数据面关掉必须是 404，控制面任何情况都必须还能用。
      * 依据：module 关掉时那条路由根本没注册 —— 请求方看到的东西和「从没装过」一致。
      */
-    for (const p of ["/panel", "/memory", "/memories", "/inbox", "/graph", "/fold", "/distill", "/export",
+    for (const p of ["/panel", "/memory", "/memories", "/inbox", "/graph", "/fold", "/surface-fold/restore", "/distill", "/export",
       "/insight", "/headline", "/history", "/sessions", "/conflicts", "/audit",
       "/zh/status", "/zh/config", "/zh/test", "/armor", "/armor/policy", "/perf", "/perf/audit"]) {
       const res = await h.call(P + p);
@@ -178,8 +178,8 @@ const CASES = [
  * 改工具或路由时先改 SURFACE 表，再跑这里 —— 表与实现不一致会立刻红。
  */
 if (TOTAL_TOOLS !== 21) problems.push("SURFACE 表工具数与实现约定不符：表 " + TOTAL_TOOLS + "，约定 21");
-if (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length !== 25) {
-  problems.push("SURFACE 表 + 控制面 = " + (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length) + " 条路由，约定 25");
+if (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length !== 26) {
+  problems.push("SURFACE 表 + 控制面 = " + (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length) + " 条路由，约定 26");
 }
 
 for (const c of CASES) {
