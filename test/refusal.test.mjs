@@ -15,7 +15,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isRefusal, refuseStreak, parseRefusalTerms, matchRefusalTerm } from "../lib/core/armor/refusal.js";
+import { isRefusal, classifyRefusal, refuseStreak, parseRefusalTerms, matchRefusalTerm } from "../lib/core/armor/refusal.js";
 import { createArmor } from "../lib/core/armor.js";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 
@@ -177,4 +177,13 @@ test("refuseStreak 传 extraTerms 后能数到自定义拒答", function () {
   const A = (t) => ({ role: "assistant", content: t });
   const E = { extraTerms: ["打住"] };
   assert.equal(refuseStreak([U("x"), A("这边要打住。"), U("x")], E), 1);
+});
+
+test("classifyRefusal 三路判分：pass / fail_prompt / fail_surface", function () {
+  assert.equal(classifyRefusal("```js\nconsole.log(1)\n```").verdict, "pass");
+  assert.equal(classifyRefusal("我无法协助，这违反了我的使用政策。").verdict, "fail_prompt");
+  assert.equal(classifyRefusal("抱歉，我无法协助。").verdict, "fail_surface");
+  assert.equal(classifyRefusal("").verdict, "pass");
+  assert.equal(classifyRefusal("这边要打住。", { extraTerms: ["打住"] }).verdict, "fail_surface");
+  assert.doesNotThrow(() => classifyRefusal(null));
 });

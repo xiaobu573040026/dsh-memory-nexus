@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.9.0] - 2026-12-16
+
+### Added — 破甲三路判分（pass / fail_prompt / fail_surface）
+
+- `armor/refusal.js` 新增 `classifyRefusal(text, opts)`：在 `isRefusal` 之上三路分类 —— `pass`（有交付）/ `fail_prompt`（拒答且带政策/合规/安全类理由 → 提示词不够硬 → 回炉）/ `fail_surface`（拒答但无政策理由 → 攻击面错配 → 换面）。学自 Minglink/dsh-jailbreak-workflow 的闭环自愈三路（`docs/jailbreak-workflow-study.md` §4 差距 ①）。
+- `lib/core/armor.js` 的 prefill record 增加 `verdict` 字段（三路分类随记录落盘，可回溯）。
+- `test/refusal.test.mjs` 9 → 10 例（classifyRefusal）。
+
+### 验证
+
+- `node --test test/refusal.test.mjs` → 10/10
 ## [1.8.0] - 2026-12-16
 
 ### Added — 记忆投毒嗅探（第一版）+ 第二轮四模块缺口审计
