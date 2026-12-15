@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.1.1] - 2026-12-15
+
+### Fixed
+
+- `toolbox_context` 一直回「还没有观测到上下文数据」—— 但 pre-step 明明在跑（boot-probe：messageCount 4 / historyTokens 4076 / stepTokens 227031）。
+  根因：`contextCache` 是 apply 闭包内的 `let`，而工具注册与 pre-step 走的不是同一次 apply（热重载会多次 apply）→ 工具读到旧实例的 null。
+  修法：新增 `lib/core/context-cache.js` 共享槽（`globalThis.__DSH_TOOLBOX_CONTEXT_CACHE__`）—— `stepState.contextCache` setter 同时写入，`getContextCache()` 优先读共享槽（槽未写才回退本实例闭包值）。
+- 新增 `test/context-cache.test.mjs`（2 用例）：共享槽写入/后写胜出/未写回退。
+
+### 验证
+
+- `node --test test/context-cache.test.mjs` → 2/2；`context-step` + `context-policy` → 17/17；`check-doc-consistency` ✓
 ## [1.1.0] - 2026-12-15
 
 ### Changed — 破甲（armor）吸收 Minglink/dsh-jailbreak-workflow 的方法论

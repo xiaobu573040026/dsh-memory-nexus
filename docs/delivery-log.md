@@ -7,3 +7,4 @@
 | 1.0.0 | 2026-12-15 | 首版 | DSH 插件工具箱（dsh-toolbox）首个公开版本：5 子插件 + 21 toolbox_* 工具 + 25 路由 + 87 配置键 | 3a18649 | v1.0.0 | — |
 | 1.0.1 | 2026-12-15 | PATCH | verify-live 版本阈值 1.0.0；数据目录文档修正；本机旧 nexus 数据合并进 toolbox | 141006d | v1.0.1 | 1.0.0 |
 | 1.1.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「格式强制」段（学自 Minglink/dsh-jailbreak-workflow）；新增 docs/jailbreak-workflow-study.md 拆解报告 | 68da5b8 | v1.1.0 | 1.0.1 |
+| 1.1.1 | 2026-12-15 | PATCH | 修 toolbox_context 读不到 contextCache（跨 apply 实例共享槽 globalThis.__DSH_TOOLBOX_CONTEXT_CACHE__）；新增 test/context-cache.test.mjs | 待回填 | v1.1.1 | 1.1.0 |
