@@ -148,3 +148,5 @@ jobs:
         run: node --test test/fold-plan.test.mjs
       - name: surface 真折叠载荷构造
         run: node --test test/fold-surface.test.mjs
+      - name: 记忆投毒 / 指令性文本嗅探
+        run: node --test test/poison.test.mjs

@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.8.0] - 2026-12-16
+
+### Added — 记忆投毒嗅探（第一版）+ 第二轮四模块缺口审计
+
+- 新模块 `lib/core/poison.js`：`sniffInstructional(text)`（5 条保守规则：ignore-previous / role-rewrite / system-prompt / exfiltrate / tool-coerce）→ `{flagged,hits,score}`；`assessMemoryRisk(mem)`（trust × 指令性 → high/medium/low）；`poisonMark(mem)`（注入行尾标记）。
+- `lib/core/policy.js` 的 `composeInjection`：命中指令性模式的记忆，注入行尾追加 ` ⚠含指令性用语`（只打标，不改内容、不删记忆；普通记忆的注入行字节不变）。
+- 新文档 `docs/gap-round2.md`：破甲回访（Minglink 研究现状与未吸收项）+ 上下文/记忆/性能/中文思考四模块的「之前做过什么 → 本轮新查到的缺口 → 已补/未做」；外部线索 7 条（附 quality=low 与 web_fetch 被 SSRF 挡住的事实）。
+- 新增 `test/poison.test.mjs` 3 例；接入 npm test + CI（58 → 59 项）。
+
+### 依据
+
+- arXiv 2606.24322《Securing LLM-Agent Long-Term Memory Against Poisoning: Non-Malleable, Origin-Bound Authority with Machine-Checked Guarantees》—— 持久记忆是攻击面：不可信会话写进去的内容，之后会被当背景读回并影响动作。
+
+### 验证
+
+- `node --test test/poison.test.mjs` → 3/3
 ## [1.7.0] - 2026-12-16
 
 ### Added — 折叠前原文落仓 + 取消折叠载荷（restoreFoldEvent）
