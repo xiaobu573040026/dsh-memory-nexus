@@ -63,7 +63,15 @@ const dupRun = [];
   flush();
 }
 
+/* ④ 2026-12-15：test/ 下的 *.test.mjs 必须全部接入 npm test。
+   起因：v1.1.1 新建的 test/context-cache.test.mjs 从来没进过 npm test / ci.yml
+   （单跑通过 ≠ CI 里在跑）；同日盘点还发现 release-script / zh-ab-bench 也漏了。
+   只覆盖 *.test.mjs；manual-* 与 debug-* 是人工脚本/调试脚本，不在此列。 */
+const testDirFiles = fs.readdirSync(path.join(ROOT, "test")).filter((f) => f.endsWith(".test.mjs"));
+const uncoveredTests = testDirFiles.filter((f) => !npmFiles.includes("test/" + f));
+
 const problems = [];
+if (uncoveredTests.length) problems.push({ kind: "test/ 有测试未接入 npm test（永远不会跑）", list: uncoveredTests });
 if (missing.length) problems.push({ kind: "npm test 有、CI 没跑", list: missing.map((x) => x.file) });
 if (broken.length) problems.push({ kind: "CI 指向不存在的文件", list: broken });
 if (dupRun.length) problems.push({ kind: "YAML 同一 step 多个 run 键（会被解析器吞）", list: dupRun });

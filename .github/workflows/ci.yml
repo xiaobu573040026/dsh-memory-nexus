@@ -136,3 +136,11 @@ jobs:
         run: node --test test/client.test.mjs
       - name: CLI 契约
         run: node --test test/cli.test.mjs
+      - name: 上下文共享槽（contextCache 跨 apply 实例）
+        run: node --test test/context-cache.test.mjs
+      - name: sessionIdFromPayload 候选来源（agent.id）
+        run: node --test test/session-id.test.mjs
+      - name: 发版脚本幂等计划
+        run: node --test test/release-script.test.mjs
+      - name: 中文思考 A/B 基准脚手架
+        run: node --test test/zh-ab-bench.test.mjs

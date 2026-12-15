@@ -2,6 +2,26 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.3.1] - 2026-12-15
+
+### Fixed — sessionIdFromPayload 恒 null（session-probe-step 一直 no-sid）
+
+- 根因：宿主 agent-loop 的 `agent/pre-step` waterfall payload 是 `{ messages, turn, step, signal, modelSelection, agent }`（没有 payload.sessionId）；`payload.agent` 是 ReactLoopAgent 实例，字段是 id / session / options…，没有 sessionId。
+  `sessionIdFromPayload` 的旧候选（agent.sessionId / session.id / turn.sessionId / payload.sessionId）全部 undefined → 恒 null → session-probe-step 恒 phase=no-sid → `ctx.sessions` 探测从未跑起来。
+- 修法：候选加 `payload.agent.session.id` / `payload.agent.session.sessionId` / `payload.agent.id`（agent 与 session 同身份，agent.id 即 session id）。
+- `session-probe-step.json` 的 diag 增 `agentProbe`（ownKeys / protoKeys / id / hasSession / sessionKeys）——下次重启可验证。
+- 新增 `test/session-id.test.mjs`（5 例）。
+
+### Fixed — 三个测试文件从未接入 npm test / CI
+
+- 盘点发现 `test/context-cache.test.mjs`（v1.1.1 新建）、`test/release-script.test.mjs`、`test/zh-ab-bench.test.mjs` 不在 `scripts.test` → 从未在 CI 里跑过。
+- 已接入 `npm test` + `.github/workflows/ci.yml`（52 → 56 项）。
+- `check-ci-coverage.mjs` 加第 ④ 条判据：test/ 下每个 `*.test.mjs` 必须在 npm test 里（否则红）。
+
+### 验证
+
+- `node --test test/session-id.test.mjs` → 5/5；`context-cache` 2/2、`release-script` 4/4、`zh-ab-bench` 5/5
+- `node scripts/check-ci-coverage.mjs` → 56 项全部在 CI 里
 ## [1.3.0] - 2026-12-15
 
 ### Added — 破甲：可配置拒答特征（armor.refusalTerms）

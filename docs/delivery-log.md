@@ -10,3 +10,4 @@
 | 1.1.1 | 2026-12-15 | PATCH | 修 toolbox_context 读不到 contextCache（跨 apply 实例共享槽 globalThis.__DSH_TOOLBOX_CONTEXT_CACHE__）；新增 test/context-cache.test.mjs | 226364e | v1.1.1 | 1.1.0 |
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
+| 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 待回填 | v1.3.1 | 1.3.0 |
