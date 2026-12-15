@@ -1,7 +1,7 @@
 /* fold-surface：surface replace 折叠载荷构造（v1.5.0，2026-12-16）。 */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FOLD_MARK, foldToolResultEvent, planSurfaceFolds, toolContentText } from "../lib/core/fold-surface.js";
+import { FOLD_MARK, foldToolResultEvent, planSurfaceFolds, surfaceFoldArmed, toolContentText } from "../lib/core/fold-surface.js";
 
 function mkToolResult(seq, content) {
   return { seq: seq, type: "tool/result", data: { message: { role: "tool", toolCallId: "call-" + seq, content: content } } };
@@ -55,4 +55,17 @@ test("planSurfaceFolds：只在 surface 上挑、按体积降序、limit 生效�
   assert.deepEqual(all.map((p) => p.seq), [1, 3], "太短的 2 跳过；非 surface 的 4 不出现");
   assert.deepEqual(planSurfaceFolds([], [], {}), []);
   assert.doesNotThrow(() => planSurfaceFolds(null, null, {}));
+});
+
+test("surfaceFoldArmed：水位不到不折、到档位才折、硬阈值优先、没配窗口按开关放行", function () {
+  assert.equal(surfaceFoldArmed({ enabled: false }).armed, false);
+  assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "warn", level: "ok", used: 10, windowTokens: 100 }).armed, false);
+  assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "warn", level: "warn", used: 70, windowTokens: 100 }).armed, true);
+  assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "critical", level: "warn", used: 70, windowTokens: 100 }).armed, false);
+  assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "critical", level: "critical", used: 90, windowTokens: 100 }).armed, true);
+  assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "critical", level: "ok", used: 95, windowTokens: 100, hardRatio: 0.94 }).why, "hard");
+  assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "warn", level: null, windowTokens: 0 }).why, "no-budget");
+  assert.equal(surfaceFoldArmed({ enabled: true, atLevel: "warn", level: "ok", windowTokens: 100 }).why, "below-warn");
+  assert.equal(surfaceFoldArmed({}).armed, false);
+  assert.doesNotThrow(() => surfaceFoldArmed(null));
 });

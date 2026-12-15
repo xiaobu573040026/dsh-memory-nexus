@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.6.0] - 2026-12-16
+
+### Added — surface 折叠接水位 + 面板可见
+
+- `fold-surface.js` 新增 `surfaceFoldArmed({enabled, atLevel, level, used, windowTokens, hardRatio})`：复用 `context.autoFold.atLevel` 语义（warn 档 → level 为 warn/critical 才折；critical 档 → 只有 critical），`context.hardRatio` 硬阈值优先；没配窗口（无 budget）时按开关意图放行（`why: "no-budget"`）。修 v1.5.0「开关打开就每步都折」的过急行为。
+- `applySurfaceFoldOnStep` 加 gate（不 armed 直接 return）；`fold-surface.json` 增 `why / level / used / windowTokens / total:{count, savedChars}`（累计跨步累加）。
+- 面板「上下文」页新增「surface 真折叠 / Surface fold」卡片：累计条数、累计省字符、触发原因、最近一次 applied 列表（`chars → newChars · newSeq`，失败显示 error）。
+- `stateOf()` 增 `surfaceFold`（读 `fold-surface.json`）。
+- `test/fold-surface.test.mjs` 3 → 4 例（surfaceFoldArmed）。
+
+### 验证
+
+- `node --test test/fold-surface.test.mjs` → 4/4
 ## [1.5.0] - 2026-12-16
 
 ### Added — surface 真折叠（默认关）
