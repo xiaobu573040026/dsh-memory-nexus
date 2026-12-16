@@ -106,3 +106,8 @@ test("记忆页支持排序（更新/显著性/使用次数/钉住）", function
   assert.ok(/排序/.test(src), "记忆页应有排序控件");
   assert.ok(/salience/.test(src) && /useCount/.test(src), "排序应覆盖显著性与使用次数");
 });
+
+test("perf.enabled=false 时隐藏性能页导航（配置语义对齐）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
+  assert.ok(/perf\.enabled\s*===\s*false/.test(src), "导航应读 config.perf.enabled");
+});

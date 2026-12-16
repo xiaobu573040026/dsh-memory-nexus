@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.41.0] - 2026-12-17
+
+### Fixed — 全方位审查第八批：perf.enabled 配置语义对齐
+
+- config.js:311 明确写 perf.enabled「只管面板里显不显示」，但 13-shell 导航从不读它 —— 关掉后性能页入口仍在。现 config.perf.enabled===false 时过滤性能页导航项；只过滤导航不改渲染分支，避免已打开时白屏，设置页仍可重开。
+- `test/ui-hardening.test.mjs` 扩到 16 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 16/16；check-syntax/ui-wiring/client-build/lint ✓
 ## [1.40.0] - 2026-12-16
 
 ### Added — 全方位审查第七批：记忆库排序
