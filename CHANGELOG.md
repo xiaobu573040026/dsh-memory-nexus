@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.24.0] - 2026-12-16
+
+### Fixed — 订正过期断言（audit G13）：llm/stream 已每轮触发
+
+- 实机证据：`boot-probe.json.facts.llmStream=true`、`zh-req.json.verdict=working`、calls>0。早期「0.3.0 零触发点」是 probe 计数被 payload-shape 覆盖造成的误判，3.87/3.88 已订正。
+- `lib/index.js` 静态段注释：不再说「宿主没有 llm/stream，那条路整条失效」，改为「llm/stream 已每轮触发，静态层是不依赖钩子的保底」。
+- `lib/client/11-page-settings.js` 面板文案：不再说「宿主不提供 llm/stream / 永远不触发的闸门」，改为「静态约束 + 拦流重采样双管齐下；判据保守不保证 100%」。
+- `lib/host/hooks/llm-stream.js` safeClaim 台账描述：「当前宿主零触发」→「3.87/3.88 实测每轮触发」。
+- `lib/core/zh-monitor.js` 头部结论：「不能当场纠正」订正为「agent/assistant-stream 只读监控；llm/stream waterfall 能拦流重采样，是真纠正路径」。
+- `test/zh-order.test.mjs` 加 G13 文案锁测试（面板/台账不得再含过期断言）；客户端 bundle 重建。
+
+### 验证
+
+- `node --test test/zh-order.test.mjs` → 3/3
 ## [1.23.0] - 2026-12-16
 
 ### Fixed — skipPurposes 不再是死键（audit G9）

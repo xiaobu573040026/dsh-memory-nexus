@@ -52,3 +52,11 @@ test("probe 重启时清掉上一进程的 error / order（不再有僵尸错误
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* noop */ }
   }
 });
+
+test("G13：面板与台账不再声称宿主不提供 llm/stream（v1.24.0 订正）", function () {
+  const panel = fs.readFileSync(path.join(ROOT, "lib", "client", "11-page-settings.js"), "utf8");
+  const hook = fs.readFileSync(path.join(ROOT, "lib", "host", "hooks", "llm-stream.js"), "utf8");
+  assert.equal(panel.includes("不提供 llm/stream 钩子"), false, "面板仍有过期断言");
+  assert.equal(panel.includes("永远不触发的闸门"), false, "面板仍有过期断言");
+  assert.equal(hook.includes("当前宿主零触发"), false, "台账仍有过期断言");
+});

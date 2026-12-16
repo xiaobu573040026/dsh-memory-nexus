@@ -80,7 +80,7 @@
 ### G12（低）· 400000 字符上限
 `probeStream` 的 text 只在 `< MAX_TEXT` 时拼接（`zh-gate.js:215, 249-250`），超出部分 `dropped` 只计数、不参与判定；尾部 / 中段判据只看到前 40 万字符。极长 reasoning 时可能漏判尾部。
 
-### G13（低）· 文档 / 注释过期
+### G13（低）· 文档 / 注释过期 — ✅ v1.24.0：四处过期注释订正（index 静态层定位 / 面板文案 / llm-stream safeClaim / zh-monitor 头部），实机 llmStream=true、zh-req.calls>0 为证
 `lib/host/hooks/llm-stream.js:6`「0.3.0-rc.1 声明存在但零触发点」；`lib/core/zh-monitor.js:4-18` 仍说「0.3.0-rc.1 没有 llm/stream、能观测不能纠正」；`lib/http/routes.js:704`「闸门已废，恒 0」；`lib/index.js:576` claims 文案「order 10」（实际是 `sectionOrder+1`，排最末）。
 
 ### G14（低）· 外部脚本直读 `/zh/status` 得 401
