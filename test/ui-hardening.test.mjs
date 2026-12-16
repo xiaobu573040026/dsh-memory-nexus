@@ -90,3 +90,13 @@ test("进入按钮带 aria-label（五个按钮可访问名不再相同）", fun
   const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
   assert.ok(/(["\'])aria-label\1\s*:\s*"进入 "/.test(src), "进入按钮应有 aria-label=进入 X");
 });
+
+test("模块页可达：工具箱首页导航挂 modules 入口", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
+  assert.ok(/scope === "toolbox" \? \[\s*\{[^}]*key:\s*"modules"/.test(src), "首页导航应包含 modules 入口");
+});
+
+test("从子插件返回工具箱时重置 page，避免落到设置页", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
+  assert.ok(/setScope\("toolbox"\);\s*setPage\("modules"\)/.test(src), "返回工具箱应同时 setPage(modules)");
+});

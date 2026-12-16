@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.39.0] - 2026-12-16
+
+### Fixed — 全方位审查第六批：模块页可达性 + scope/page 同步
+
+- PageModules 与 8 个模块单独开关（inject/graph/panel 等）此前写了渲染分支、却无任何导航入口：首页侧栏只列「工具箱」、子插件页不含 modules、无 setPage("modules") 调用 —— 完全不可达。现首页导航补全局「模块」入口。
+- 从子插件点「工具箱」返回只 setScope("toolbox") 不重置 page，page 残留子插件 key 会让 body 落到 else → PageSettings（显示全局设置而非首页）。现两处返回按钮同时 setPage("modules")，落到唯一有渲染分支的首页内容。
+- `test/ui-hardening.test.mjs` 扩到 14 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 14/14；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.38.0] - 2026-12-16
 
 ### Fixed — 全方位审查第五批：控制页面一致性 + 可访问性
