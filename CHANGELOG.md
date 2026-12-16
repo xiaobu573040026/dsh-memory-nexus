@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.19.0] - 2026-12-16
+
+### Added — 破甲多轮渐进：从会话日志补算真实跨轮拒答（Minglink 最后一项差距）
+
+- **推翻过时结论**：拆解报告 §4 说多轮树「受宿主限制不做，解压 zstd 成本高」—— 本仓 `readLatestUsage` 每 30 秒就在做尾部 zstd 解压（58ms/次），真正缺的是解压后丢弃了 assistant 文本。
+- `lib/core/usage-watch.js` 新增 `readRecentAssistantTexts(sessionFile, {limit})`：复用同一 zstd 尾部路径，返回最近 N 条 assistant 文本（最新在前）；测试抓到并修掉一个真 bug —— 中途 break 会让 limit=1 拿到第一条而非最近一条，改为收齐后 slice(-limit).reverse()。
+- `lib/core/armor/refusal.js` 新增 `refuseStreakFromTexts(texts, opts)`：与 refuseStreak 同判据，输入纯文本数组。
+- `lib/core/armor.js`：`createArmor` 增可选 `getSessionFile`；`buildPrefill` 在 pre-step 算出的 streak=0 且 cfg.multiTurn!==false 时，从会话日志补算，record 增 `streakSource`（pre-step / session-log）；fail-open。`capability().escalation` 从 false 改为 true（诚实标注来源）。
+- `lib/index.js`：`createArmor({ ..., getSessionFile: () => findSessionFile(...) })`。
+- 3 个新测试：`test/assistant-tail.test.mjs`（2 例）、`test/refusal-texts.test.mjs`（1 例）、`test/armor-multiturn.test.mjs`（2 例端到端：streak=2 → max 档；无 session fail-open）。npm test 64 → 67 项，CI 同步。
+
+### 验证
+
+- `node --test test/armor-multiturn.test.mjs` → 2/2（端到端证明接线生效）
+- 相关测试 13/13；armor.test 10/10；refusal.test 10/10
 ## [1.18.0] - 2026-12-16
 
 ### Fixed — 来源不可变：store.update 不再允许覆盖 source / hash（origin-bound authority 第三步）
