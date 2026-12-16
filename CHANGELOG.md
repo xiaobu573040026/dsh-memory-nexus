@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.20.0] - 2026-12-16
+
+### Fixed — 中文思考统计口径（audit G7：42% 中文思考是失真数字）
+
+- **先红后绿**：新增 `test/zh-monitor.test.mjs`（该模块此前零测试）先证明漏洞 —— 一段中文思考提到 `composeInjection`、`lib/core/policy.js` 和 GitHub 链接，旧口径把拉丁字母全算成英文，`cjkPercent` 被压到 50% 以下。
+- `lib/core/zh-monitor.js`：`stripLatinNoise` 在计数前剥离反引号代码、URL、路径、camelCase 标识符、带扩展名文件名、全大写常量；纯英文句子（Let me think…）仍计入 latin（保留英文思考信号）。snapshot 增 `countingScope` 字段标注口径。
+- 设置页「思考语言实测」加一行「计数口径：剥离噪音」，面板诚实标注来源。
+- 新增 `test/zh-monitor.test.mjs` 4 例；npm test 67 → 68 项，CI 同步。
+
+### 验证
+
+- `node --test test/zh-monitor.test.mjs` → 4/4（修前 2 红 → 修后全绿）
 ## [1.19.0] - 2026-12-16
 
 ### Added — 破甲多轮渐进：从会话日志补算真实跨轮拒答（Minglink 最后一项差距）

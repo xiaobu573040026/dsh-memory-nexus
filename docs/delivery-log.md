@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.20.0 | 2026-12-16 | PATCH | zh-monitor 统计口径修正：stripLatinNoise + countingScope + 面板口径标注 + test/zh-monitor.test.mjs 4 例（67→68） | 待回填 | v1.20.0 | 1.19.0 |
 | 1.19.0 | 2026-12-16 | MINOR | 破甲多轮渐进真实闭环：readRecentAssistantTexts + refuseStreakFromTexts + buildPrefill 补算 + streakSource + capability=true + 3 测试（64→67） | 0d23f51 | v1.19.0 | 1.18.0 |
 | 1.18.0 | 2026-12-16 | PATCH | 来源不可变：store.update 不允许 patch 覆盖 source/hash（先红后绿）+ test/immutable-origin.test.mjs 3 例（63→64） | b7b7670 | v1.18.0 | 1.17.0 |
 | 1.17.0 | 2026-12-16 | PATCH | 字段链路收口：salienceSource 补 /memories 出口 + 归 OUTPUT + 面板展开可见 + routes.test 断言；check-field-chain 16/16 全绿 | b6bbe13 | v1.17.0 | 1.16.0 |

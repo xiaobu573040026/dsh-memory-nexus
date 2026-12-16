@@ -166,3 +166,5 @@ jobs:
         run: node --test test/refusal-texts.test.mjs
       - name: armor 多轮渐进端到端
         run: node --test test/armor-multiturn.test.mjs
+      - name: zh-monitor 统计口径
+        run: node --test test/zh-monitor.test.mjs

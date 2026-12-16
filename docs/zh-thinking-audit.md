@@ -62,7 +62,7 @@
 ### G6（中）· 无 benchmark，「省 token 不降智」无证据
 全仓库没有 zh 相关的 token / 质量对比（grep benchmark 只命中记忆检索的 bench-memory 等）。现有证据只有 32 条判据单测 + `zh-events` 的次数统计，回答不了「中文思考到底省没省 token、质量掉没掉」。
 
-### G7（中）· `zh-monitor` 统计口径失真
+### G7（中）· `zh-monitor` 统计口径失真 — ✅ v1.20.0 已修口径（拉丁噪音剥离 + countingScope），仍是字符比非 token 比
 快照 `reasoning.cjk=39467, latin=53509, cjkPercent=42`：按字符数，且把代码 / 路径 / 标识符里的拉丁字母全部算进 latin，不能当「42% 中文思考」。`answer.cjk=0, answer.latin=0`（0.3 chunk 形状下取不到正文文本）；`unknownChunks=4465 / 16850 帧 = 26.5%`（`lastUnknownShape` 是 `{"type":"block-start","index":0,"blockType":"reasoning"}`，结构 chunk 没被计 text）。
 
 ### G8（中）· 配置残留与默认值不迁移
