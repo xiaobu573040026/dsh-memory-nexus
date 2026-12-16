@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.32.0（2026-12-16）**：审计链完整性 —— audit.jsonl 每行带 seq/prev/hash 链式校验，verifyAuditChain 可检测删行/篡改；兼容旧行；修复 readJsonl(maxLines) 尾行 bug。
+>
 > 🆕 **v1.31.0（2026-12-16）**：记忆风险分级联动来源权威（origin-bound authority）—— 收件箱/后台同步写的指令性文本即使标 verified 也不再降级为低风险；新增边界测试。
 >
 > 🆕 **v1.30.0（2026-12-16）**：上下文折叠模块隔离 —— contextObserve 关闭后不再 surface 折叠（surfaceFoldEnabled 门控）；顺带清理 CHANGELOG 占位符。

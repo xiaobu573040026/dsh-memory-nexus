@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.32.0] - 2026-12-16
+
+### Added — 审计链完整性（machine-checked 对照点）
+
+- 审计发现：`audit.jsonl` 是纯 append，无序号/前序哈希 —— 无法检测中间被删行或字段被篡改；`readAudit` 还会静默 skip 坏行，用户看不到完整性状态。对照 arXiv 2606.24322 的 machine-checked guarantees，这是可证伪的缺口。
+- `lib/core/audit.js`：`recordAudit` 每行写 `seq/prev/hash`（hash=sha256(core+prev) 前 32 位）；新增只读 `verifyAuditChain(dataDir)` 逐行重算，返回 `{ok,count,brokenAt,reason}`，可定位断裂 seq。旧行无 hash 视为 legacy，不误报。
+- **架构级修复（A3）**：实现中发现 `readJsonl(file,{maxLines:1})` 取末行时因文件尾部换行取到空行 → rows 为空（audit 取 prev 踩到）。因只有 audit 一处用 maxLines，直接修 `readJsonl` 通用语义（切片前去尾部空行），不写补丁绕过。
+- `test/audit-chain.test.mjs` 4 例（先红后绿：链续接 / 篡改定位 / 删行检测 / legacy 兼容）；npm test 74→75 项。
+
+### 验证
+
+- `node --test test/audit-chain.test.mjs` → 4/4
 ## [1.31.0] - 2026-12-16
 
 ### Fixed — 记忆风险分级联动来源权威（origin-bound authority 收尾）
