@@ -160,6 +160,8 @@ jobs:
         run: node --test test/armor-frames.test.mjs
       - name: 不可变来源（source/hash 防伪造）
         run: node --test test/immutable-origin.test.mjs
+      - name: fold 压缩保护（重复折叠/错误输出）
+        run: node --test test/fold-guard.test.mjs
       - name: assistant 文本尾部读取
         run: node --test test/assistant-tail.test.mjs
       - name: 拒答文本补算

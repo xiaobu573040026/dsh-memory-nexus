@@ -48,7 +48,7 @@
 | 记忆 | 注入端只声明「数据不是指令」，没有「这一条可疑」的可见性 | 同上 | **已补**（打标，不改内容、不删记忆） |
 | 记忆 | trust 的 provenance 只靠写入方自报（`source` 是自由对象），没有 origin-bound 校验 | arXiv 2606.24322 | ⬜ 未做（设计见 §4） |
 | 上下文 | surface 折叠的恢复路径（`restoreFoldEvent`）尚无 HTTP/tool 接线 | v1.7.0 | ✅ v1.10.0 已接线（/surface-fold/restore + pre-step + 面板按钮） |
-| 上下文 | 压缩失败模式（ACL 2026 调查）未对照我们的 fold 计划 | 检索质量 low | ⬜ 未做 |
+| 上下文 | 压缩失败模式（ACL 2026 调查）未对照我们的 fold 计划 | 检索质量 low | ✅ v1.22.0 已做初版保护（already-folded / error-output） |
 | 性能 | 本轮未做新的外部检索 | — | ⬜ 未做 |
 | 中文思考 | 已有 4 篇专题调研；本轮未重复检索 | `docs/zh-thinking-survey-*.md` | — |
 

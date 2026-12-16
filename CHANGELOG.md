@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.22.0] - 2026-12-16
+
+### Fixed — 上下文压缩保护：防重复折叠 + 错误输出不折（compaction 失败模式）
+
+- `lib/core/fold-surface.js`：`foldToolResultEvent` 新增两道护栏 ——
+  - 已折叠摘要（内容以 `FOLD_MARK` 开头）返回 `{ok:false, reason:"already-folded"}`：防止把摘要再折成「摘要的摘要」（compaction cascade）。
+  - 错误/失败特征的工具输出返回 `{ok:false, reason:"error-output"}`：`message.isError===true`，或文本以行首 Error/Traceback/Exception 等开头、含 `exit code N` / `command failed` / `FAILED` 等强信号（只看前 2000 字）—— 折叠会丢诊断信息（错误行常在尾部）。
+- 新增 `test/fold-guard.test.mjs` 3 例（已折叠拒绝再折、已折叠不进 plan 候选、错误输出不折）；npm test 68 → 69 项，CI 同步。
+
+### 验证
+
+- `node --test test/fold-guard.test.mjs` → 3/3（修前 3 红 → 修后全绿）
 ## [1.21.0] - 2026-12-16
 
 ### Added — zh-gate 命中窗口可核对（audit G4）
