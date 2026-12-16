@@ -127,3 +127,11 @@ test("头部 pill 破甲开关读模块总开关（与状态带一致）", funct
   const src = fs.readFileSync(path.join(root, "lib", "client", "16-header-pill.js"), "utf8");
   assert.ok(/cfg\.modules\s*&&\s*cfg\.modules\[id\]/.test(src) && /modOn\("armor"/.test(src), "头部 pill 应读 modules 总开关");
 });
+
+test("装饰字形带 aria-hidden（屏幕阅读器不读图标噪音）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
+  const navSpan = src.split("\n").find(function (l) { return /h\("span", \{ style: S\.navIcon/.test(l); }) || "";
+  assert.ok(/aria-hidden/.test(navSpan), "导航图标 span 应 aria-hidden，当前: " + navSpan.trim());
+  const brandSpan = src.split("\n").find(function (l) { return /h\("span", \{ style: S\.brandMark/.test(l); }) || "";
+  assert.ok(/aria-hidden/.test(brandSpan), "品牌字形 span 应 aria-hidden");
+});

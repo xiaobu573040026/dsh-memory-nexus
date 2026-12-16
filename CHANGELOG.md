@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.45.0] - 2026-12-17
+
+### Fixed — 全方位审查第十二批：装饰字形可访问性
+
+- 13-shell 四处纯装饰字形 span（品牌「忆」、工具箱导航「▦」、页面导航 mark、子插件卡片 mark）此前无 aria-hidden，屏幕阅读器会读成噪音。现补 aria-hidden:true；按钮已有 aria-label/文字，不影响可访问名。
+- A2 纠错：测试断言首版正则要求 `{ style: S.navIcon }` 紧跟右花括号，加属性后不匹配 → 改断言只匹配前缀，未改本已正确的代码。
+- `test/ui-hardening.test.mjs` 扩到 20 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 20/20；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.44.0] - 2026-12-17
 
 ### Fixed — 全方位审查第十一批：头部 pill 模块总开关一致性
