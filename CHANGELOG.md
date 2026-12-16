@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.31.0] - 2026-12-16
+
+### Fixed — 记忆风险分级联动来源权威（origin-bound authority 收尾）
+
+- 审计发现：`poison.assessMemoryRisk`（文本指令性）与 `provenance.originPenalty`（来源权威）此前完全独立 —— 一条来自收件箱自动抽取 / 后台同步的指令性文本，只要标了 verified 就享受「可能是引用」的降级判为 low，与论文 origin-bound authority「权威必须绑定来源」相悖。
+- `poison.js` 引入 `originPenalty/originClass`：指令性文本来自低权威来源（inbox/autonomy-sync，penalty>0）时，verified 不再降级为 low，判 medium，并在 reasons 里记录 `origin:<kind>`。用户/工具写入（ui/tool）维持既有降级（保持兼容）；非指令性文本不受影响。
+- `test/poison.test.mjs` 加边界测试（先红后绿：4 种来源/信任组合 + 非指令性不升级）；4 例全绿。
+- 战略复检（D5）：本轮先排查 zh G6（benchmark 脚手架已存在且测试覆盖判分口径，真实模型数据因无外部 API key 保持诚实阻塞）、G8（配置死键实机已无残留），确认后可无虚构落地，转向本缺口。
+
+### 验证
+
+- `node --test test/poison.test.mjs` → 4/4
 ## [1.30.0] - 2026-12-16
 
 ### Fixed — 上下文折叠模块隔离泄漏（先红后绿）
