@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { classifyHead, fullStats, fullVerdict, analyze, stripNoise, explain, headCode } from "../lib/core/zh.js";
-import { makeZhHandler, ZH_SKIP, ZH_REMINDER_TEXT, retryHint, probeStream, judgeReasoning, judgeReasoningDetail, tailIsEnglish } from "../lib/zh-gate.js";
+import { makeZhHandler, ZH_SKIP, ZH_REMINDER_TEXT, retryHint, probeStream, judgeReasoning, judgeReasoningDetail, tailIsEnglish, purposeFromOptions } from "../lib/zh-gate.js";
 import { DEFAULT_CONFIG, normalizeConfig } from "../lib/core/config.js";
 import { createZhMonitor } from "../lib/core/zh-monitor.js";
 
@@ -582,4 +582,23 @@ test("G4：probeStream 返回 window（latin-tail 时是尾部片段）", async 
   const p = await probeStream(iter, { minHan: 3, probeChars: 256 });
   assert.equal(p.verdict, "latin-tail");
   assert.ok(p.window.includes("handler registry"), "window 应为命中尾部片段");
+});
+
+test("G9：purposeFromOptions 读显式 purpose 与 [[PURPOSE:x]] 消息标签", function () {
+  assert.equal(purposeFromOptions({ purpose: "  TRANSLATE  " }), "translate");
+  assert.equal(purposeFromOptions({ messages: [{ role: "user", content: [{ type: "text", text: "先做 X。[[PURPOSE:codegen]] 然后收尾" }] }] }), "codegen");
+  assert.equal(purposeFromOptions({}), "");
+  assert.equal(purposeFromOptions(null), "");
+});
+
+test("G9：skipPurposes 命中时按 skip 放行，不触发重采样", async function () {
+  const state = mkState();
+  let calls = 0;
+  const llm = { stream: function () { calls += 1; return it([reason(LATIN), body("English answer")]); } };
+  const cfg = { zhThinking: { enabled: true, mode: "enforce", maxAttempts: 2, probeChars: 256, minHan: 3, skipPurposes: ["codegen"], cooldownAfter: 0 } };
+  const h = makeZhHandler({ getConfig: function () { return cfg; }, state: state, record: function () {}, getLlm: function () { return llm; } });
+  const opts = { messages: [{ role: "user", content: [{ type: "text", text: "帮我看代码。[[PURPOSE:codegen]]" }] }] };
+  const out = await collect(h(opts, function () { return it([reason(LATIN), body("x")]); }));
+  assert.equal(calls, 0, "skipPurposes 命中时不应调用 llm.stream 重采样");
+  assert.ok(out.length >= 1, "应原样放行下游流");
 });

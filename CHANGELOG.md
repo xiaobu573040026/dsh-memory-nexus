@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.23.0] - 2026-12-16
+
+### Fixed — skipPurposes 不再是死键（audit G9）
+
+- `lib/zh-gate.js` 新增 `purposeFromOptions(options)`：取显式 `options.purpose`（保留旧行为），或最后一条 user 消息里的结构化标签 `[[PURPOSE:xxx]]`（宿主 0.3 payload 无 purpose 字段，标签是可用入口）。
+- zh-gate 的 skip 判定从 `options.purpose` 改为 `purposeFromOptions(options)`；命中 `zhThinking.skipPurposes` 时直接 `next()` 放行，不重采样。
+- `test/zh.test.mjs` 加 2 例（purposeFromOptions 两种信号 + skipPurposes 命中不重采样）；49 → 51 例。
+
+### 验证
+
+- `node --test test/zh.test.mjs` → 51/51
 ## [1.22.0] - 2026-12-16
 
 ### Fixed — 上下文压缩保护：防重复折叠 + 错误输出不折（compaction 失败模式）

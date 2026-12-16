@@ -68,7 +68,7 @@
 ### G8（中）· 配置残留与默认值不迁移
 运行时 `config.json`：`zhThinking.maxAttempts=2`（3.88 新默认 3 只在 `DEFAULT_CONFIG`，已有配置不会被覆盖）；`zhThinking.fullJudge=true` 是已删死键（3.88 已从 DEFAULT_CONFIG 与 normalizeConfig 移除，但磁盘仍在）。用户实际生效的是 `maxAttempts=2`，不是 README 说的 3。
 
-### G9（中）· `skipPurposes` 半死键
+### G9（中）· `skipPurposes` 半死键 — ✅ v1.23.0：purposeFromOptions 读显式 purpose 与 [[PURPOSE:x]] 标签，skipPurposes 不再永远不命中
 宿主 request 没有 `purpose` 字段（0.3 payload 键：provider/model/reasoningEffort/messages/toolHistory/tools/sessionId/signal）→ `options.purpose` 为 undefined → `zh-gate.js:293-294` 的 `skipPurposes` 永不命中。
 
 ### G10（中）· 降级短版与静态段的去重依赖运行时台账
