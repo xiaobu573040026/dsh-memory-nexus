@@ -72,3 +72,10 @@ test("图谱选中节点可下钻邻居（本地从 edges 计算，无新路由�
   const src = fs.readFileSync(path.join(root, "lib", "client", "08-page-graph.js"), "utf8");
   assert.ok(/邻居下钻|查看邻居|neighborsOf/.test(src), "选中卡片应有邻居下钻入口");
 });
+
+test("破甲统计露出排障字段（errors/lastError/guardSynthesized 等）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "11-page-settings.js"), "utf8");
+  ["errors", "lastError", "guardSynthesized", "guardEmptyError", "guardSalvaged"].forEach(function (k) {
+    assert.ok(new RegExp("stats\\." + k).test(src), "破甲页应显示 stats." + k);
+  });
+});

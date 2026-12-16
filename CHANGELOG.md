@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.37.0] - 2026-12-16
+
+### Added — 全方位审查第四批：破甲排障字段
+
+- armor.js 的 stats 有 15 个字段，UI 此前只显示 6 个。新增「错误」卡（errors + lastError 摘要）与「守护排障明细」区（guardSynthesized/guardEmptyError/guardSalvaged/cloneFallback/sideSkipped/streams/lastInjectAt/lastDelta + 完整 lastError）。
+- A2 证真纠错：初稿用了未定义的 ago() 与 T.bad —— ago() 在本文件/其他片段均无定义（语法检查抓不到，运行时会 ReferenceError），已改为时间戳字符串直出；T.bad 经 9 个片段共用确认安全。
+- `test/ui-hardening.test.mjs` 扩到 10 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 10/10；check-syntax/ui-wiring/client-build/ui-colors/lint ✓（CHANGELOG 41 版本 · package 1.37.0）
 ## [1.36.0] - 2026-12-16
 
 ### Added — 全方位审查第三批：截断收紧 + 本地下钻
