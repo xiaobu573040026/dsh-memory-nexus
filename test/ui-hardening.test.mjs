@@ -59,3 +59,16 @@ test("记忆页内嵌入口：导出 JSON 与矛盾检查（内核路由已存�
   assert.ok(/\/export\?format=json/.test(src), "应有导出 JSON 入口");
   assert.ok(/\/conflicts/.test(src), "应有矛盾检查入口");
 });
+
+test("治理审计可展开全量（state 提供 200 行、UI 支持展开）", function () {
+  const state = fs.readFileSync(path.join(root, "lib", "core", "state.js"), "utf8");
+  const row = state.split("\n").find(function (l) { return /audit: readAudit/.test(l); }) || "";
+  assert.ok(/limit:\s*(?:2\d\d|[3-9]\d\d|\d{4,})/.test(row), "state 审计输出应 >=200 行，当前: " + row.trim());
+  const gov = fs.readFileSync(path.join(root, "lib", "client", "10-page-governance.js"), "utf8");
+  assert.ok(/展开全部|收起/.test(gov), "治理页应有展开/收起全量按钮");
+});
+
+test("图谱选中节点可下钻邻居（本地从 edges 计算，无新路由）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "08-page-graph.js"), "utf8");
+  assert.ok(/邻居下钻|查看邻居|neighborsOf/.test(src), "选中卡片应有邻居下钻入口");
+});

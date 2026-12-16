@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.36.0] - 2026-12-16
+
+### Added — 全方位审查第三批：截断收紧 + 本地下钻
+
+- 治理审计「最近 25 条」实为多重截断：state.js 读 500 行供统计、却只向 UI 输出 40 行（157 行），治理页再 slice(0,25) → 实际可见 25。现 state 输出提到 200，页内加「展开全部」按钮，默认仍 25、点击后最多 200。
+- 图谱选中节点此前只显示属性；core/graph.js 有 neighbors/spread 但 UI 不用。现从 /state 已给的 edges 本地算一跳邻居（识别 from/to 两端），列出最多 12 个关系 Pill，点击直接切换选中节点 —— 零新路由、零后端改动。
+- `test/ui-hardening.test.mjs` 扩到 9 例（先红后绿：治理展开、图谱下钻）；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 9/9；check-ui-wiring/client-build/ui-colors/lint/field-chain/syntax ✓
 ## [1.35.0] - 2026-12-16
 
 ### Added — 全方位审查第二批：内核能力接线到内嵌面板
