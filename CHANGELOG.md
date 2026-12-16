@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.43.0] - 2026-12-17
+
+### Fixed — 全方位审查第十批：状态带模块总开关一致性
+
+- 会话内 5 格状态带的 zh/armor 此前只读 cfg.zhThinking/cfg.armor 子开关；但内核 capabilities.js:74 已支持 config.modules.zh/armor 的布尔或 {enabled:false} 两种关法 —— 模块总开关关掉后状态带仍显示「开」。现加 modOn(id, subEnabled) 本地判定（false / 对象.enabled===false / 默认开），与 capabilities 对齐。
+- A2 证真纠错：核查脚本曾误报测试断言未改，实为脚本正则未转义反斜杠的假阴性；直接跑测试证真 18/18 全绿，未改动本已正确的断言（避免改测试迎合核查脚本）。
+- `test/ui-hardening.test.mjs` 扩到 18 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 18/18；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.42.0] - 2026-12-17
 
 ### Fixed — 全方位审查第九批：洞察折叠数真相源

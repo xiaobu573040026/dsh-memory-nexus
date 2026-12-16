@@ -116,3 +116,9 @@ test("洞察每日折叠数来自审计行（不再恒 0）", function () {
   const state = fs.readFileSync(path.join(root, "lib", "core", "state.js"), "utf8");
   assert.ok(/dailyFoldCounts|foldRows\.reduce/.test(state) && /\.folds\s*=/.test(state), "state 应从 foldRows 聚合每日 folds 并覆盖 daily");
 });
+
+test("状态带 zh/armor 读模块总开关（与 capabilities 判定一致）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "14-conv-tabs.js"), "utf8");
+  assert.ok(/cfg\.modules\s*&&\s*cfg\.modules\[id\]/.test(src) && /modOn\("armor"/.test(src) && /modOn\("zh"/.test(src), "状态带应读 modules 总开关");
+  assert.ok(/typeof\s+\w+\s*===\s*"object"/.test(src), "应识别对象型 {enabled:false}");
+});
