@@ -145,3 +145,9 @@ test("洞察页显示折叠来源分布（metrics.by 已算未接）", function 
   const src = fs.readFileSync(path.join(root, "lib", "client", "09-page-insight.js"), "utf8");
   assert.ok(/m\.by\b/.test(src), "洞察页应读 metrics.by");
 });
+
+test("破甲政策段显示真实注入字节与层（injectedBytes/injectedLayers 已返回未接）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "11-page-settings.js"), "utf8");
+  assert.ok(/injectedBytes/.test(src), "政策段应显示 injectedBytes");
+  assert.ok(/injectedLayers/.test(src), "政策段应显示 injectedLayers");
+});

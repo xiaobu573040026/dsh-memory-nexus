@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.47.0] - 2026-12-17
+
+### Fixed — 全方位审查第十四批：破甲注入对照（routes 已返回未接）
+
+- `/armor/policy` 返回 `injectedBytes` 与 `injectedLayers`；该接口注释写明「和预览文本一起返回，方便对照『预览 vs 真实注入』」，但 v1.35.0 展开政策段时只读了 `text`。现展开时显示「预览 N 字节 ↔ 实际注入 M 字节 · K 层：id + id」。
+- `test/ui-hardening.test.mjs` 扩到 23 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 23/23；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.46.0] - 2026-12-17
 
 ### Fixed — 全方位审查第十三批：state 已算未接字段
