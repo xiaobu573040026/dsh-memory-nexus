@@ -1,0 +1,49 @@
+/* 全方位审查：数据已算出但 UI 未接上的一组强化（v1.34.0）。 */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+const root = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+
+test("/state：记忆映射带来源三字段（对齐 /memories，内嵌面板可见）", async function () {
+  const { createHarness } = await import("./harness.mjs");
+  const h = await createHarness({});
+  try {
+    const P = "/dsh-toolbox/api";
+    const s = await h.call(P + "/memory", { method: "POST", body: { action: "save", text: "来源可见性审计样本", kind: "fact", trust: "verified", evidence: ["a"] } });
+    assert.ok(s.json && s.json.ok);
+    const r = await h.call(P + "/state");
+    const hit = (r.json.memories || []).find((m) => m.text === "来源可见性审计样本");
+    assert.ok(hit, "state 应包含该记忆");
+    assert.ok("origin" in hit, "state.memories 应带 origin");
+    assert.ok("sourceSummary" in hit, "state.memories 应带 sourceSummary");
+    assert.ok("salienceSource" in hit, "state.memories 应带 salienceSource");
+  } finally { await h.close(); }
+});
+
+test("/state：metrics.total 存在（概览 KPI 不再封顶 40）", async function () {
+  const { createHarness } = await import("./harness.mjs");
+  const h = await createHarness({});
+  try {
+    const r = await h.call("/dsh-toolbox/api/state");
+    assert.ok(r.json.metrics && typeof r.json.metrics.total === "number", "state.metrics.total 应为数字");
+  } finally { await h.close(); }
+});
+
+test("破甲页渲染真实能力档位 armorCapability（半死功能接线）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "11-page-settings.js"), "utf8");
+  assert.ok(/armorCapability/.test(src), "PageArmor 应读 d.armorCapability");
+  assert.ok(/\.tiers/.test(src), "应渲染 tiers 档位表");
+});
+
+test("refresh 绕过 4s 缓存（开关保存后不回弹）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "03-fetch.js"), "utf8");
+  const m = /var refresh = useCallback\(function \(\) \{([\s\S]{0,200}?)\}\);/.exec(src);
+  assert.ok(m, "应找到 refresh 定义");
+  assert.ok(/SHARED\.at\s*=\s*0/.test(m[1]), "refresh 应使缓存失效，而不是只 setTick");
+});
+
+test("概览 KPI 读 metrics.total（不被 recent limit=40 封顶）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "05-page-overview.js"), "utf8");
+  assert.ok(/metrics\.total/.test(src), "概览 KPI 应优先读 metrics.total");
+});

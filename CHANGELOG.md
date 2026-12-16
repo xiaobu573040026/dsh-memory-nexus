@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.34.0] - 2026-12-16
+
+### Added — 全方位审查：控制页面与子插件功能强化（第一批）
+
+本轮按用户新方向做系统性审查（非单点缺口）：三路子代理分别审计控制页面（8 项）、五个子插件内嵌页（10 项）、外部控制面板最佳实践（证据包）。本批先落地同源的「数据已算出、UI 没接上」5 处，改动集中在数据装配层与渲染接线。
+
+- `/state` 记忆映射补 `origin/salienceSource/sourceSummary`（此前只有独立面板 `/memories` 出口有，内嵌面板三处 Pill 永远不显示）；`/state` 补 `metrics.total`。
+- 概览 KPI「观测 turn」改读 `metrics.total`（此前读 `recent.length`，永远封顶 40）。
+- 破甲页渲染 `d.armorCapability.tiers`（含 `≈13/20` 真实档位与 on 状态）——此前核心算了却没显示，与 `armor.js` 注释「避免用户以为在用满档」的意图相悖。
+- `refresh` 显式置 `SHARED.at=0` 绕过 4s 共享缓存：保存开关后立刻刷新不再读到旧 config、开关不视觉回弹。
+- `test/ui-hardening.test.mjs` 5 例（先红后绿：/state 三字段、metrics.total、破甲档位、refresh 失效、KPI 读 total）；npm test 76→77 项。
+- 架构修正（A3）：插入档位区块时多写一个 `)` 导致 client.js 语法错，被 check-syntax 抓出——build-client 只拼接不校验，已修正并重建。
+
+### 验证
+
+- `node --test test/ui-hardening.test.mjs` → 5/5；check-ui-wiring/client-build/syntax/lint/namespaces/plugin-isolation ✓
 ## [1.33.0] - 2026-12-16
 
 ### Fixed — 审计链校验从死代码变成可达入口
