@@ -135,3 +135,13 @@ test("装饰字形带 aria-hidden（屏幕阅读器不读图标噪音）", funct
   const brandSpan = src.split("\n").find(function (l) { return /h\("span", \{ style: S\.brandMark/.test(l); }) || "";
   assert.ok(/aria-hidden/.test(brandSpan), "品牌字形 span 应 aria-hidden");
 });
+
+test("概览页显示最近事件时间（overview.lastEventAt 已算未接）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "05-page-overview.js"), "utf8");
+  assert.ok(/lastEventAt/.test(src), "概览页应读 overview.lastEventAt");
+});
+
+test("洞察页显示折叠来源分布（metrics.by 已算未接）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "09-page-insight.js"), "utf8");
+  assert.ok(/m\.by\b/.test(src), "洞察页应读 metrics.by");
+});

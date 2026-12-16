@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.46.0] - 2026-12-17
+
+### Fixed — 全方位审查第十三批：state 已算未接字段
+
+- 概览页「近 7 天活动」标题显示「最近事件 X 前」：`overview.lastEventAt` 在 state.js:131 已算出，client 从未读。
+- 洞察页「折叠与节省」卡片新增「折叠来源」分布：`metrics.by`（auto/hard/single/manual）在 state.js:158 已聚合，UI 从未显示。
+- `test/ui-hardening.test.mjs` 扩到 22 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 22/22；check-syntax/ui-wiring/client-build/ui-colors/lint/doc/ci ✓
 ## [1.45.0] - 2026-12-17
 
 ### Fixed — 全方位审查第十二批：装饰字形可访问性
