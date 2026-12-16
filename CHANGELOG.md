@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.40.0] - 2026-12-16
+
+### Added — 全方位审查第七批：记忆库排序
+
+- 记忆库此前只有 kind/trust/pinned/关键词筛选，无排序：rows 虽默认按 updatedAt 降序，但 salience/useCount 在 state 里有值却无法排序。现加「排序」下拉：最近更新 / 最早更新 / 显著性高→低 / 使用次数多→少 / 钉住优先，默认保持原顺序。
+- `test/ui-hardening.test.mjs` 扩到 15 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 15/15；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.39.0] - 2026-12-16
 
 ### Fixed — 全方位审查第六批：模块页可达性 + scope/page 同步

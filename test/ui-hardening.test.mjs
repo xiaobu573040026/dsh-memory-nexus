@@ -100,3 +100,9 @@ test("从子插件返回工具箱时重置 page，避免落到设置页", functi
   const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
   assert.ok(/setScope\("toolbox"\);\s*setPage\("modules"\)/.test(src), "返回工具箱应同时 setPage(modules)");
 });
+
+test("记忆页支持排序（更新/显著性/使用次数/钉住）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "07-page-memories.js"), "utf8");
+  assert.ok(/排序/.test(src), "记忆页应有排序控件");
+  assert.ok(/salience/.test(src) && /useCount/.test(src), "排序应覆盖显著性与使用次数");
+});
