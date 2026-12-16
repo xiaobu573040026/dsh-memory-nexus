@@ -122,3 +122,8 @@ test("状态带 zh/armor 读模块总开关（与 capabilities 判定一致）",
   assert.ok(/cfg\.modules\s*&&\s*cfg\.modules\[id\]/.test(src) && /modOn\("armor"/.test(src) && /modOn\("zh"/.test(src), "状态带应读 modules 总开关");
   assert.ok(/typeof\s+\w+\s*===\s*"object"/.test(src), "应识别对象型 {enabled:false}");
 });
+
+test("头部 pill 破甲开关读模块总开关（与状态带一致）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "16-header-pill.js"), "utf8");
+  assert.ok(/cfg\.modules\s*&&\s*cfg\.modules\[id\]/.test(src) && /modOn\("armor"/.test(src), "头部 pill 应读 modules 总开关");
+});

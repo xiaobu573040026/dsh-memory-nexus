@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.44.0] - 2026-12-17
+
+### Fixed — 全方位审查第十一批：头部 pill 模块总开关一致性
+
+- 标题栏破甲 pill 此前只读 cfg.armor.enabled（且用 !==false 的反面写法），不读 config.modules.armor 模块总开关 —— 与 v1.43.0 已修的会话状态带同源。现加相同 modOn(id, subEnabled) 判定（false / 对象.enabled===false / 默认开），两处显示一致。
+- `test/ui-hardening.test.mjs` 扩到 19 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 19/19；check-syntax/ui-wiring/client-build/lint/doc/ci ✓
 ## [1.43.0] - 2026-12-17
 
 ### Fixed — 全方位审查第十批：状态带模块总开关一致性
