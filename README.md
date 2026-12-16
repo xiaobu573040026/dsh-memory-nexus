@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.21.0（2026-12-16）**：zh-gate 命中窗口可核对（audit G4）—— `judgeReasoningDetail` 返回 `{verdict, window}`，`probeStream` 返回值带 `window`，retry 事件记 `window`（latin-mid 中段窗口不再看不到）；`judgeReasoning` 签名不变。
+>
 > 🆕 **v1.20.0（2026-12-16）**：中文思考统计口径修正 —— zh-monitor 剥离 URL/路径/标识符/代码里的拉丁字母再算 `cjkPercent`（G7 假「42% 中文思考」），snapshot 加 `countingScope`，面板标注口径；新增 zh-monitor 首个测试（4 例）。
 >
 > 🆕 **v1.19.0（2026-12-16）**：破甲多轮渐进真实闭环 —— 会话日志尾部 zstd 解出最近 assistant 文本（`readRecentAssistantTexts`），pre-step 拿不到上轮时补算连续拒答（`refuseStreakFromTexts`），streakSource=session-log；补上 Minglink 拆解报告最后一项「多轮树」差距。

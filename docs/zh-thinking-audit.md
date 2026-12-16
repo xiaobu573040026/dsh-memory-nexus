@@ -53,7 +53,7 @@
 ### G3（高）· `streamSeen` 被自身重入放大
 `lib/index.js:832` 在瀑布入口无条件 `zhState.streamSeen += 1`；「每轮提醒」克隆请求（`zh-gate.js:315-321`）与重采样请求（`zh-gate.js:360-361`）都会再次经过 `onStream`（`ZH_SKIP` 要到 `zhHandler` 里才拦，晚于自增）。所以 `streamSeen` ≥ 实际请求数，一次英文重采样可能 +2～4。README:237 仍把它当「钩子被调用过几次」的判据，会失真。
 
-### G4（高）· `latin-mid` 占重采样的 82%，事件却不记命中窗口
+### G4（高）· `latin-mid` 占重采样的 82%，事件却不记命中窗口 — ✅ v1.21.0：judgeReasoningDetail 返回命中窗口（latin-mid 的 window 取命中 seg 前 200 字），retry 事件记 window 可人工核对
 `zh-events.jsonl` 17 条 retry 中 14 条 `verdict=latin-mid`（82%）、2 条 latin、1 条 latin-tail。事件里的 `sample` 对 mid 取的是 `p.text` 开头 160 字（`zh-gate.js:389`，只有 latin-tail 才取末尾），而 14 条样本开头都是中文 —— 无法核对中段窗口到底命中了什么，是否有误伤（大段英文引用、URL、表格等）。`latin-mid` 判据是「任意 360 字窗 fullStats=latin」（`zh-gate.js:195-200`）。建议先抽样 20 条人工复核误伤率。
 
 ### G5（高/中）· 跨会话状态耦合

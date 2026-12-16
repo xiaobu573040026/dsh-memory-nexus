@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { classifyHead, fullStats, fullVerdict, analyze, stripNoise, explain, headCode } from "../lib/core/zh.js";
-import { makeZhHandler, ZH_SKIP, ZH_REMINDER_TEXT, retryHint, probeStream, judgeReasoning, tailIsEnglish } from "../lib/zh-gate.js";
+import { makeZhHandler, ZH_SKIP, ZH_REMINDER_TEXT, retryHint, probeStream, judgeReasoning, judgeReasoningDetail, tailIsEnglish } from "../lib/zh-gate.js";
 import { DEFAULT_CONFIG, normalizeConfig } from "../lib/core/config.js";
 import { createZhMonitor } from "../lib/core/zh-monitor.js";
 
@@ -563,4 +563,23 @@ test("zh-monitor：空 text-delta / usage 等无文本控制帧不算 unknown", 
 test("zh-monitor：snapshot 标明 verdicts 只统计放行流（verdictsScope）", function () {
   const m = createZhMonitor({});
   assert.equal(m.snapshot().verdictsScope, "passed-only");
+});
+
+test("G4：judgeReasoningDetail 返回命中窗口（latin-mid 的 window 是中段窗口而非开头）", function () {
+  const zhFiller = "我先记录一下目前的进展和下一步的计划，保证中段窗口能被扫到，这段文字要足够长。".repeat(10);
+  const en = "I need to verify the handler registry and check whether the retry policy applies before making the final decision. The current behavior looks correct but I want to confirm it with a test.";
+  const text = zhFiller + "\n" + en.repeat(2) + "\n" + zhFiller;
+  const d = judgeReasoningDetail(text, { minHan: 3, probeChars: 256 });
+  assert.equal(d.verdict, "latin-mid", "应判 latin-mid，实际 " + d.verdict);
+  assert.ok(d.window.includes("handler registry"), "window 应含命中窗口的英文内容，实际：" + d.window.slice(0, 80));
+  assert.equal(judgeReasoning(text, { minHan: 3, probeChars: 256 }), d.verdict, "judgeReasoning 仍返回同一 verdict");
+});
+
+test("G4：probeStream 返回 window（latin-tail 时是尾部片段）", async function () {
+  const zh = "我先看一下这个文件的结构，再决定改哪里。我自己会继续检查并记录目前的情况和下一步的安排，确保前面的文字够长且是中文。".repeat(3);
+  const tail = " I need to verify the handler registry and check whether the retry policy applies before making the final decision now.";
+  const iter = it([reason(zh + tail)])[Symbol.asyncIterator]();
+  const p = await probeStream(iter, { minHan: 3, probeChars: 256 });
+  assert.equal(p.verdict, "latin-tail");
+  assert.ok(p.window.includes("handler registry"), "window 应为命中尾部片段");
 });

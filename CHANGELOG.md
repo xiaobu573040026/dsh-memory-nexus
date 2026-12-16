@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.21.0] - 2026-12-16
+
+### Added — zh-gate 命中窗口可核对（audit G4）
+
+- `lib/zh-gate.js` 新增 `judgeReasoningDetail(raw, cfg)` → `{ verdict, window }`：window 是判为英文时实际看的片段（head 取头 160 字 / full 头 160 / tail 尾 160 / **mid 取命中窗口 seg 前 200 字**）；`judgeReasoning` 签名与返回值不变（取 `.verdict`）。
+- `probeStream` 返回值新增 `window`；retry 事件写 `window` 字段（`zh-events.jsonl`）。之前 latin-mid 的 sample 只有开头 160 字（通常中文），看不到中段窗口命中了什么，无法核对误伤。
+- `test/zh.test.mjs` 加 2 例（G4：judgeReasoningDetail mid window 含英文段；probeStream tail window）；49 例全绿。
+
+### 验证
+
+- `node --test test/zh.test.mjs` → 49/49
 ## [1.20.0] - 2026-12-16
 
 ### Fixed — 中文思考统计口径（audit G7：42% 中文思考是失真数字）
