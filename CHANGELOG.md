@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.49.0] - 2026-12-17
+
+### Fixed — 全方位审查第十六批：工具箱卡片反映熔断
+
+- `13-shell.js` 卡片 `stateLabel`/`color` 此前只看 `row.available` + 用户开关，不看 `capabilities.breaker`（连续失败 3 次自动关：`breaker.snapshot()` 带 `tripped`/`fails`/`lastError`）。设置页已显示「已熔断」，工具箱卡片仍显示「运行中」。现卡片按同一判定显示「已熔断」+ 红点，并在状态 span 的 `title` 给出「连续失败 N 次：原因」。顺序与设置页列表一致：宿主不支持 → 已停用（手动关）→ 已熔断 → 降级运行 → 运行中。
+- `test/ui-hardening.test.mjs` 扩到 25 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 25/25；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.48.0] - 2026-12-17
 
 ### Fixed — 全方位审查第十五批：矛盾检查扫描统计

@@ -157,3 +157,9 @@ test("矛盾检查显示扫描条数与比较对数（/conflicts 已返回 scann
   assert.ok(/conflicts\.scanned/.test(src), "矛盾检查应显示 scanned");
   assert.ok(/conflicts\.comparisons/.test(src), "矛盾检查应显示 comparisons");
 });
+
+test("工具箱卡片状态反映熔断（capabilities.breaker 已算未接）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
+  assert.ok(/breaker/.test(src), "13-shell 卡片应读 capabilities.breaker");
+  assert.ok(/已熔断/.test(src), "卡片状态应能显示已熔断");
+});
