@@ -31,3 +31,10 @@ test("buildPrefill：无 sessionFile 时 fail-open，行为退回旧路径（str
   assert.ok(prefill);
   assert.equal(prefill.streak, 0);
 });
+
+test("capability：escalation 展示不再说「未生效」（v1.25.0 订正）", async function () {
+  const root = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+  const src = fs.readFileSync(path.join(root, "lib", "core", "armor.js"), "utf8");
+  assert.equal(src.includes('score: "—（未生效）"'), false, "capability 仍有过期 score");
+  assert.equal(src.includes('refuseStreak 在真实对话里恒为 0'), false, "仍有过期注释");
+});

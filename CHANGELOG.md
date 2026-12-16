@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.25.0] - 2026-12-16
+
+### Fixed — 破甲 capability 过期断言订正（escalation 已可用）
+
+- `lib/core/armor.js`：capability 里 escalation 的 score 从 `—（未生效）` 改为 `可用（读会话日志补算拒答）`；清掉 321–327 行「refuseStreak 恒为 0 / 全量解压未做」的过期注释（v1.19.0 已用 readRecentAssistantTexts 尾部解压补算）。
+- 与 v1.24.0 的 G13 同类：面板/台账的诚实性维护 —— 代码已修但展示还停留在旧状态，会误导用户以为升档没生效。
+- `test/armor-multiturn.test.mjs` 加文案锁测试（capability 不得再含「未生效」「恒为 0」）；3 例全绿。
+
+### 验证
+
+- `node --test test/armor-multiturn.test.mjs` → 3/3
 ## [1.24.0] - 2026-12-16
 
 ### Fixed — 订正过期断言（audit G13）：llm/stream 已每轮触发
