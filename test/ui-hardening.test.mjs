@@ -111,3 +111,8 @@ test("perf.enabled=false 时隐藏性能页导航（配置语义对齐）", func
   const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
   assert.ok(/perf\.enabled\s*===\s*false/.test(src), "导航应读 config.perf.enabled");
 });
+
+test("洞察每日折叠数来自审计行（不再恒 0）", function () {
+  const state = fs.readFileSync(path.join(root, "lib", "core", "state.js"), "utf8");
+  assert.ok(/dailyFoldCounts|foldRows\.reduce/.test(state) && /\.folds\s*=/.test(state), "state 应从 foldRows 聚合每日 folds 并覆盖 daily");
+});

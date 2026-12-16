@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.42.0] - 2026-12-17
+
+### Fixed — 全方位审查第九批：洞察折叠数真相源
+
+- 洞察页 14 天热力折叠数恒 0：dailyMetrics 读 metrics.jsonl 的 row.folded，但 step.js 写 metrics 早于当轮折叠约 500 行、folded 永远写不上。先尝试「state 传当轮折叠数」方案，A2 证真发现时序错配（写 metrics 在折叠之前）→ **撤销该方案**，改用真相源：state.js 已读的 foldRows 审计行（每次 fold 必 recordAudit）按日期聚合覆盖 daily.folds。零跨文件、零时序耦合。
+- A3 固化：教训写进 state.js 注释 —— 指标写入早于事件时不能靠 state 传当轮值，审计行才是真相源；撤销后 step.js/index.js 无残留 diff。
+- `test/ui-hardening.test.mjs` 扩到 17 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 17/17；check-syntax/imports/ui-wiring/client-build/lint ✓
 ## [1.41.0] - 2026-12-17
 
 ### Fixed — 全方位审查第八批：perf.enabled 配置语义对齐
