@@ -79,3 +79,14 @@ test("破甲统计露出排障字段（errors/lastError/guardSynthesized 等）"
     assert.ok(new RegExp("stats\\." + k).test(src), "破甲页应显示 stats." + k);
   });
 });
+
+test("卡片模块开关识别 {enabled:false}（与详情页读法一致）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
+  const line = src.split("\n").find(function (l) { return /var on = sp\.mod/.test(l); }) || "";
+  assert.ok(/\.enabled\s*!==\s*false/.test(line), "卡片 on 应识别对象型 enabled，当前: " + line.trim());
+});
+
+test("进入按钮带 aria-label（五个按钮可访问名不再相同）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "13-shell.js"), "utf8");
+  assert.ok(/(["\'])aria-label\1\s*:\s*"进入 "/.test(src), "进入按钮应有 aria-label=进入 X");
+});

@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.38.0] - 2026-12-16
+
+### Fixed — 全方位审查第五批：控制页面一致性 + 可访问性
+
+- 卡片模块开关此前用 `mods[sp.mod] !== false`，不识别对象型 `{enabled:false}`：设成对象关时卡片显示“开”、详情页/运行时却关。现对齐详情页 rawMod 读法（false / 对象 .enabled / 其余默认开）。
+- 五张子插件卡片的「进入 →」按钮 `title` 各异但可访问名全相同；补 `aria-label="进入 X"`，屏幕阅读器可区分。
+- A2 纠错：aria 测试首版正则只认无引号键名，实际代码用 `"aria-label":`（合法且更规范），改测试兼容两种 —— 不是改代码迎合测试。
+- `test/ui-hardening.test.mjs` 扩到 12 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 12/12；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.37.0] - 2026-12-16
 
 ### Added — 全方位审查第四批：破甲排障字段
