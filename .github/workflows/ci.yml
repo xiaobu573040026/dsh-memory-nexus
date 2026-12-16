@@ -164,6 +164,8 @@ jobs:
         run: node --test test/fold-guard.test.mjs
       - name: fold 归档清理（数量/年龄上限）
         run: node --test test/fold-archive-prune.test.mjs
+      - name: origin 完整来源摘要
+        run: node --test test/origin-summary.test.mjs
       - name: assistant 文本尾部读取
         run: node --test test/assistant-tail.test.mjs
       - name: 拒答文本补算

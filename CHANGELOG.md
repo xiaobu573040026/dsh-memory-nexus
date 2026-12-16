@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.27.0] - 2026-12-16
+
+### Added — 记忆 origin 完整来源链可见（origin-bound authority 收尾）
+
+- 缺口：`/memories` 此前只返回 `origin`（source.kind），完整审计字段 sessionId / tool / inboxId / goalId / cwd 全被丢弃，用户无法回答「谁在哪、通过什么写的这条」。
+- `lib/core/provenance.js` 新增 `sourceSummary(source)`：白名单字段（kind/tool/sessionId/inboxId/goalId/cwd/label/form）+ 字符串化 + 限长 64，防任意对象整包透出。
+- `/memories` 每行新增 `sourceSummary` 字段（保留原 `origin` 兼容）；面板展开详情显示「来源:kind/session|tool|inbox|goal」并保留 title 悬浮看完整 JSON。
+- `test/origin-summary.test.mjs` 3 例（先红后绿：字段保留 / 限长 / 端到端 /memories 出口）；客户端重建 3888 行。
+
+### 验证
+
+- `node --test test/origin-summary.test.mjs` → 3/3；routes 相关 6 项全绿
 ## [1.26.0] - 2026-12-16
 
 ### Added — fold-archive 归档清理（不再无限增长）
