@@ -20,7 +20,7 @@
 | token usage（input / output / cache） | `gen_ai.usage.input_tokens` / `output_tokens` 一类 | `usage-watch.readLatestUsage` 只有 `totalTokens / inputTokens / cacheReadTokens`，**没有 outputTokens** | ❌ **缺口，本轮补** |
 | 快照里带 usage | span/metric 属性 | `perf.snapshot()` 没有 usage 字段 | ❌ **缺口，本轮补** |
 | 时延（duration） | `gen_ai.client.operation.duration` 一类 | 没有 LLM 请求时延指标（只有 list 探针的耗时与事件速率） | ✅ v1.14.0 已做：`perf/stream-timing.js` 在 llm/stream 包流计时（ms / ttftMs / chunks → perf-events.jsonl kind:llm-stream） |
-| trace / span 关联 | trace_id / span_id | 没有跨事件关联 id（perf-events 只有时间戳 + kind） | ⬜ 未做（依赖宿主是否给 request id） |
+| trace / span 关联 | trace_id / span_id | 没有跨事件关联 id（perf-events 只有时间戳 + kind） | ✅ v1.28.0 已做：pickTraceContext 带 sessionId/turn/step（无原生 trace_id，用宿主 id 聚合） |
 | 内存 / 事件速率 | — | ✅ 已有：memSeries、eventRate、list 探针、审计缓存 | — |
 
 ## 3. 本轮已补（v1.11.0）
@@ -33,7 +33,7 @@
 ## 4. 未做（诚实清单）
 
 - ~~LLM 请求时延~~ → v1.14.0 已做（wrapStreamTiming：透明包装、fail-open、错误原样抛回）。
-- trace/span id 关联（先确认宿主事件里有没有 request/turn/step id 可用）。
+- ~~trace/span id 关联~~ → v1.28.0 已做：实机 boot-probe.payloadKeys 含 sessionId、session-probe-step.payloadKeys 含 turn/step，宿主确实给了；wrapStreamTiming 第三参 pickTraceContext 白名单提取 sessionId/turn/step 合入 span → perf-events 可做 trace 聚合。
 
 ## 来源
 

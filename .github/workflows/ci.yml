@@ -166,6 +166,8 @@ jobs:
         run: node --test test/fold-archive-prune.test.mjs
       - name: origin 完整来源摘要
         run: node --test test/origin-summary.test.mjs
+      - name: llm-stream trace 关联 id
+        run: node --test test/perf-trace.test.mjs
       - name: assistant 文本尾部读取
         run: node --test test/assistant-tail.test.mjs
       - name: 拒答文本补算

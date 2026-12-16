@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.28.0] - 2026-12-16
+
+### Added — 性能 trace 关联 id（perf-survey 未做清单收尾）
+
+- 证真（A2）：实机 boot-probe.payloadKeys 含 sessionId、session-probe-step.payloadKeys 含 turn/step —— 宿主确实提供了关联 id，perf-survey 此前判断「依赖宿主是否给 id」的阻塞解除。
+- `lib/core/perf/stream-timing.js` 新增 `pickTraceContext(options)`：白名单提取 sessionId/turn/step（纯值，不把 messages/tools 大对象带进 perf-events）；`wrapStreamTiming` 第三参 trace 合入 span。
+- `lib/index.js` llm-stream 计时回调传 `pickTraceContext(options)`；perf-events 的 kind:llm-stream 行现带 sessionId/turn/step，可按会话/轮次聚合。
+- 外部检索（OTel GenAI token metrics / TTFT 生产指南）只作线索，未虚构 trace_id/span_id —— 宿主无原生 trace id，用宿主 id 做关联，口径已在 perf-survey 标注。
+- `test/perf-trace.test.mjs` 2 例（先红后绿：白名单提取 / span 带 id 且 chunk 顺序不变）；npm test 71→72 项。
+
+### 验证
+
+- `node --test test/perf-trace.test.mjs test/perf.test.mjs test/perf-usage.test.mjs test/perf-stream-timing.test.mjs` → 12/12
 ## [1.27.0] - 2026-12-16
 
 ### Added — 记忆 origin 完整来源链可见（origin-bound authority 收尾）
