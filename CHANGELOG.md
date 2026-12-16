@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.26.0] - 2026-12-16
+
+### Added — fold-archive 归档清理（不再无限增长）
+
+- **先红后绿**：新增 test/fold-archive-prune.test.mjs 3 例（数量上限删最旧 / 年龄上限 / keepIds 保护），修前因函数不存在而报错。
+- `lib/core/fold-surface.js` 新增 `pruneFoldArchives(archiveDir, {maxFiles=200, maxAgeMs=30天, keepIds})`：按年龄淘汰 + 再按数量淘汰最旧；keepIds 永不删；一切异常 fail-open。
+- `lib/index.js` applySurfaceFoldOnStep：写新存档前先清理，keepIds 传本轮 plans 的 archiveId；fold-surface.json 报告新增 `prune` 字段（deleted/kept/errors）。
+- 过程中两个真 bug 由测试抓出并修：keepIds 保护时淘汰循环没补足数量；文件正则只认 hex id 导致通用目录清理失效。
+- npm test 69 → 70 项，CI 同步。
+
+### 验证
+
+- `node --test test/fold-archive-prune.test.mjs` → 3/3；fold 相关 11 项全绿
 ## [1.25.0] - 2026-12-16
 
 ### Fixed — 破甲 capability 过期断言订正（escalation 已可用）
