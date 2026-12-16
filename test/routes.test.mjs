@@ -59,3 +59,19 @@ test("/surface-fold/restore：非法 archiveId 400，合法登记 200 registered
     await h.close();
   }
 });
+
+test("/memories 的 origin 字段：/memory 保存 → origin=ui", async function () {
+  const h = await createHarness({ dataDir: undefined, recall: { minCoverage: 0 } });
+  try {
+    const P = "/dsh-toolbox/api";
+    const saved = await h.call(P + "/memory", { method: "POST", body: { action: "save", text: "带来源的记忆", kind: "fact", trust: "stated", scope: "global" } });
+    assert.ok(saved.json && saved.json.ok, "save 应成功");
+    const r = await h.call(P + "/memories");
+    const arr = (r.json && r.json.memories) || [];
+    const hit = arr.find((m) => m.text === "带来源的记忆");
+    assert.ok(hit, "应能取到刚保存的记忆");
+    assert.equal(hit.origin, "ui");
+  } finally {
+    await h.close();
+  }
+});

@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.16.0] - 2026-12-16
+
+### Added — provenance 面板可见（记忆列表显示来源）
+
+- `/memories` 路由每行加 `origin` 字段（`source.kind` → string；缺省 null）。
+- 面板「记忆」页每行在 kind Pill 后加 `源:<kind>` Pill（无来源不显示）；`lib/client.js` 重建（3886 行）。
+- `test/routes.test.mjs` 加 1 例：`/memory` save → `/memories` 的 `origin=ui`。
+
+### 验证
+
+- `node --test test/routes.test.mjs` → 3/3
 ## [1.15.0] - 2026-12-16
 
 ### Added — 破甲请求级帧轮换（8 帧，按连续拒答数派生）

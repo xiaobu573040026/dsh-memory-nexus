@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.16.0（2026-12-16）**：provenance 面板可见 —— `/memories` 每行加 `origin`（source.kind），记忆页每行显示 `源:<kind>` Pill。
+>
 > 🆕 **v1.15.0（2026-12-16）**：破甲请求级帧轮换 —— 新模块 `armor/frames.js`（8 帧，帧号按连续拒答数派生、8 帧循环），`staticTrace` 带 `本轮换帧 #N` 行；补上 Minglink 拆解报告「请求级帧轮换」差距。
 >
 > 🆕 **v1.14.0（2026-12-16）**：LLM 流时延观测 —— `perf/stream-timing.js`（透明包装 llm/stream：ms / ttftMs / chunks → perf-events.jsonl `kind:llm-stream`）。
