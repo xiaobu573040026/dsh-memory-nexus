@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.17.0] - 2026-12-16
+
+### Fixed — 字段链路最后缺口 salienceSource（check-field-chain 16/16 全绿）
+
+- `/memories` 路由每行补 `salienceSource` 出口（manual/feedback/decay/default）。
+- `scripts/check-field-chain.mjs`：把 `salienceSource` 归入 OUTPUT 只读元数据 —— 它是三写入方（manual 手动 / feedback 使用证据 / decay 清理）的溯源标记，**模型不该伪造**（伪造 manual 会绕过 decay 保护），但接口必须出口让人看见。这是「通用三段检查」上的类型修正，不是给字段硬加工具入口。
+- 面板「记忆」页展开详情加 `salienceSource=` 显示（不污染主列表）；`lib/client.js` 重建（3887 行）。
+- `test/routes.test.mjs` 加 1 例：`/memory` update 写 manual → `/memories` 返回 `salienceSource=manual`、`salience=0.9`。
+
+### 验证
+
+- `node scripts/check-field-chain.mjs` → ✓ 16/16 全绿（此前 1/16 缺）
+- `node --test test/routes.test.mjs` → 4/4
 ## [1.16.0] - 2026-12-16
 
 ### Added — provenance 面板可见（记忆列表显示来源）

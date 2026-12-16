@@ -39,7 +39,9 @@ const ROOT = path.dirname(HERE);
  *   （其余）  —— 输入字段：三段都要（默认值 / 工具入口 / 接口出口）
  */
 const INTERNAL = new Set(["id", "hash", "deleted", "createdAt", "updatedAt", "source", "palace", "lastUsedAt", "supersededBy", "supersedes"]);
-const OUTPUT = new Set(["useCount", "usefulCount", "unusefulCount", "lastFeedbackAt", "feedbackLog", "layer"]);
+/* v1.17.0：salienceSource 归 OUTPUT —— 它是三写入方（manual/feedback/decay）的溯源标记，
+ * 模型不该伪造（伪造 manual 会绕过 decay 保护），但接口必须出口让人看见。 */
+const OUTPUT = new Set(["useCount", "usefulCount", "unusefulCount", "lastFeedbackAt", "feedbackLog", "layer", "salienceSource"]);
 
 const memSrc = fs.readFileSync(path.join(ROOT, "lib", "core", "memory.js"), "utf8");
 /* 2026-12-14 模块化：工具定义拆到 lib/tools/ 目录，拼接后统一检查。 */

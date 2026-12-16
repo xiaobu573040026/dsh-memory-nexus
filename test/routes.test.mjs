@@ -75,3 +75,22 @@ test("/memories 的 origin 字段：/memory 保存 → origin=ui", async functio
     await h.close();
   }
 });
+
+test("/memories 出口 salienceSource：update 写 manual → 接口返回 manual", async function () {
+  const h = await createHarness({ dataDir: undefined, recall: { minCoverage: 0 } });
+  try {
+    const P = "/dsh-toolbox/api";
+    const saved = await h.call(P + "/memory", { method: "POST", body: { action: "save", text: "salience 溯源测试记忆", kind: "fact", trust: "stated", scope: "global" } });
+    assert.ok(saved.json && saved.json.ok, "save 应成功");
+    const id = saved.json.memory.id;
+    const upd = await h.call(P + "/memory", { method: "POST", body: { action: "update", id: id, patch: { salience: 0.9, salienceSource: "manual" } } });
+    assert.ok(upd.json && upd.json.ok, "update 应成功");
+    const r = await h.call(P + "/memories");
+    const hit = ((r.json && r.json.memories) || []).find((m) => m.id === id);
+    assert.ok(hit, "应取到这条记忆");
+    assert.equal(hit.salienceSource, "manual", "salienceSource 应出口");
+    assert.equal(hit.salience, 0.9);
+  } finally {
+    await h.close();
+  }
+});
