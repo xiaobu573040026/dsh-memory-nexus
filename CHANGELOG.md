@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.33.0] - 2026-12-16
+
+### Fixed — 审计链校验从死代码变成可达入口
+
+- 审计发现：v1.32.0 新增的 `verifyAuditChain` 只有定义、零调用点 —— 用户与模型都无法触发，等于「证明了却拿不出证据」。
+- `lib/tools/meta.js`：`toolbox_audit` 加 `verify` 布尔参数；true 时调 `verifyAuditChain`，健康报「链完整：N 条」，断裂报 `reason` + `brokenAt`。不新增工具数（保持 21），不动隔离检查期望。
+- 测试修正（A2 先怀疑观察方法）：初版测试把 `execute()` 返回值当 `{content:[...]}`，而 `ok()` 实际返回纯字符串（output.render 才包装）——改为 `String(r)` 后红点正确落回「未声明 verify 参数」。
+- `test/audit-verify-tool.test.mjs` 3 例（健康/篡改/装配层 buildToolDefinitions 可达）；npm test 75→76 项。
+
+### 验证
+
+- `node --test test/audit-verify-tool.test.mjs` → 3/3；check-plugin-isolation ✓ 21 工具期望不变
 ## [1.32.0] - 2026-12-16
 
 ### Added — 审计链完整性（machine-checked 对照点）

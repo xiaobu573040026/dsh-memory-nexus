@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.33.0 | 2026-12-16 | PATCH | 审计链校验可达：toolbox_audit.verify + 装配层可达性测试（75→76） | 待回填 | v1.33.0 | 1.32.0 |
 | 1.32.0 | 2026-12-16 | MINOR | 审计链完整性：seq/prev/hash + verifyAuditChain + readJsonl(maxLines) 尾行修复 + 4 测试（74→75） | 06fc7d2 | v1.32.0 | 1.31.0 |
 | 1.31.0 | 2026-12-16 | MINOR | 记忆风险分级联动来源权威 origin-bound authority：低权威来源指令性文本 verified 不降级 + 边界测试 | 5c53f1e | v1.31.0 | 1.30.0 |
 | 1.30.0 | 2026-12-16 | PATCH | 上下文折叠模块隔离：surfaceFoldEnabled(onCtx) 门控 contextObserve 关闭不折 + 清 CHANGELOG 占位符 + 2 测试 | b75ef9c | v1.30.0 | 1.29.0 |
