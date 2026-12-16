@@ -11,7 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
-| 1.24.0 | 2026-12-16 | PATCH | 订正过期断言 G13：llm/stream 每轮触发（实机证据）+ 静态层/面板/台账/zh-monitor 四处订正 + zh-order 文案锁 | 待回填 | v1.24.0 | 1.23.0 |
+| 1.24.0 | 2026-12-16 | PATCH | 订正过期断言 G13：llm/stream 每轮触发（实机证据）+ 静态层/面板/台账/zh-monitor 四处订正 + zh-order 文案锁 | 938838e | v1.24.0 | 1.23.0 |
 | 1.23.0 | 2026-12-16 | PATCH | skipPurposes 不再是死键：purposeFromOptions（显式 purpose + [[PURPOSE:x]] 标签）+ 命中不重采样 + zh.test 51 例 | 66f4cc2 | v1.23.0 | 1.22.0 |
 | 1.22.0 | 2026-12-16 | PATCH | 上下文压缩保护：fold 拒绝已折叠（already-folded）+ 错误输出不折（error-output）+ test/fold-guard.test.mjs 3 例（68→69） | e435a21 | v1.22.0 | 1.21.0 |
 | 1.21.0 | 2026-12-16 | PATCH | zh-gate 命中窗口可核对：judgeReasoningDetail {verdict,window} + probeStream/retry 事件带 window + zh.test 49 例 | a68cc1f | v1.21.0 | 1.20.0 |
