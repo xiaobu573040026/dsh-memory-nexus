@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.35.0] - 2026-12-16
+
+### Added — 全方位审查第二批：内核能力接线到内嵌面板
+
+- 破甲「查看完整文本」此前写死占位说明、从不发请求；现展开时 fetch `/armor/policy`，渲染真实政策段全文（含读取失败提示）。
+- 记忆库内嵌页新增「导出 JSON」与「矛盾检查」入口：`/export?format=json`（同源下载）与 `/conflicts?limit=20` 两条路由内核早已有、独立面板也用，但内嵌面板此前无入口。矛盾对按 why + a/b 文本摘要展示。
+- `test/ui-hardening.test.mjs` 扩到 7 例（先红后绿：政策段真实内容、导出/矛盾入口）；npm test 77→78 项。
+- 架构修正（A3）：两次插入 JSX 时括号/三元分支写错致 client.js 语法错，均被 check-syntax 抓出并修正（build-client 只拼接不校验，必须单独跑语法检查）。
+
+### 验证
+
+- `node --test test/ui-hardening.test.mjs` → 7/7；check-ui-wiring/client-build/ui-colors/lint/namespaces/syntax ✓
 ## [1.34.0] - 2026-12-16
 
 ### Added — 全方位审查：控制页面与子插件功能强化（第一批）

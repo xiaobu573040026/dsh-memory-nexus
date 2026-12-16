@@ -47,3 +47,15 @@ test("概览 KPI 读 metrics.total（不被 recent limit=40 封顶）", function
   const src = fs.readFileSync(path.join(root, "lib", "client", "05-page-overview.js"), "utf8");
   assert.ok(/metrics\.total/.test(src), "概览 KPI 应优先读 metrics.total");
 });
+
+test("破甲政策段展开读 /armor/policy 真实内容（不再是占位文本）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "11-page-settings.js"), "utf8");
+  assert.ok(/\/armor\/policy/.test(src), "PageArmor 应请求 /armor/policy");
+  assert.ok(!/此处只显示字节数/.test(src), "占位文本应移除");
+});
+
+test("记忆页内嵌入口：导出 JSON 与矛盾检查（内核路由已存在）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "07-page-memories.js"), "utf8");
+  assert.ok(/\/export\?format=json/.test(src), "应有导出 JSON 入口");
+  assert.ok(/\/conflicts/.test(src), "应有矛盾检查入口");
+});
