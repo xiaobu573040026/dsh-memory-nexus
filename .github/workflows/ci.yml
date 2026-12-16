@@ -170,6 +170,8 @@ jobs:
         run: node --test test/perf-trace.test.mjs
       - name: 帧轮换循环轮次标记
         run: node --test test/armor-frames-cycle.test.mjs
+      - name: 折叠子插件隔离门控
+        run: node --test test/context-fold-isolation.test.mjs
       - name: assistant 文本尾部读取
         run: node --test test/assistant-tail.test.mjs
       - name: 拒答文本补算

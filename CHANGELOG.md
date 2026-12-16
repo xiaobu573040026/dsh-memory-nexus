@@ -2,13 +2,26 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.30.0] - 2026-12-16
+
+### Fixed — 上下文折叠模块隔离泄漏（先红后绿）
+
+- 审计发现：`applySurfaceFoldOnStep` 只看 `config.context.surfaceFold.enabled`，不看子插件总开关 —— 用户关闭「上下文观测」（contextObserve）后 surface 折叠仍在执行，属模块隔离泄漏（v1.15 修过 zh 关闭仍跑 armor 的同类）。
+- `lib/core/fold-surface.js` 新增纯函数 `surfaceFoldEnabled(onCtx, config)`：`onCtx("contextObserve")===false` 时一律不折；`lib/index.js` 折叠入口改用它并传 `on`。
+- `test/context-fold-isolation.test.mjs` 2 例（先红后绿：门控逻辑 / 接线源码断言）；fold 相关 13 项全绿。
+- 架构级修正（A3）：初版纯函数在 core 层读了 config.context（owner=contextObserve），被 check-config-namespaces 拦下（全量 npm test exit 1）。改为纯函数只收两个布尔、config 读取留在装配层 index.js —— 用结构消除跨读，而非往白名单加条目。
+- 顺带清理 v1.29.0 CHANGELOG 里误留的占位符 `______`。
+
+### 验证
+
+- `node --test test/context-fold-isolation.test.mjs test/fold-surface.test.mjs test/fold-guard.test.mjs test/fold-archive-prune.test.mjs` → 13/13
 ## [1.29.0] - 2026-12-16
 
 ### Fixed — 破甲帧轮换兑现「循环后同帧微扰」（先红后绿）
 
 - 审计发现：frames.js 头部注释承诺「8 帧循环后同帧微扰」，但 `frameForStreak(0)` 与 `frameForStreak(8)` 经 `frameLine` 产出完全相同文本——第 9 次注入和第 1 次一样，模型看不出已在轮换。属 G13 同类「注释承诺与实现不符」。
 - `frameLine(frame, streak)` 增第二参：从第 2 轮（streak≥8）起给帧提示加「（第 N 轮）」标记；`hcot.js` 调用传入 `o.streak`。单参调用保持兼容（armor-frames.test.mjs 回归通过）。
-- 破甲三项（三路判分 v1.9 / 请求级帧轮换 v1.15 / 多轮树 v1.19）经本轮审计确认已完整吸收；______仅探针树剪枝 / Wilson CI 仍未做（需独立裁判样本数据，保持诚实阻塞）。
+- 破甲三项（三路判分 v1.9 / 请求级帧轮换 v1.15 / 多轮树 v1.19）经本轮审计确认已完整吸收；仅探针树剪枝 / Wilson CI 仍未做（需独立裁判样本数据，保持诚实阻塞）。
 - `test/armor-frames-cycle.test.mjs` 2 例（先红后绿：帧号循环 / 循环轮次标记）；npm test 72→73 项。
 
 ### 验证
