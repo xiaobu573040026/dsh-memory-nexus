@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.18.0（2026-12-16）**：来源不可变（origin-bound authority 第三步）—— `store.update` 不再允许 patch 覆盖 `source` / `hash`（先写红测试证明漏洞再修）；溯源字段落盘后不可伪造/改写。
+>
 > 🆕 **v1.17.0（2026-12-16）**：字段链路收口 —— `salienceSource` 补 `/memories` 出口 + 面板展开详情可见（归 OUTPUT 只读元数据，不给模型伪造入口）；`check-field-chain` 16/16 全绿。
 >
 > 🆕 **v1.16.0（2026-12-16）**：provenance 面板可见 —— `/memories` 每行加 `origin`（source.kind），记忆页每行显示 `源:<kind>` Pill。

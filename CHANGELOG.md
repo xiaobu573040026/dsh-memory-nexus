@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.18.0] - 2026-12-16
+
+### Fixed — 来源不可变：store.update 不再允许覆盖 source / hash（origin-bound authority 第三步）
+
+- **先红后绿**：新增 `test/immutable-origin.test.mjs` 先证明漏洞 —— `store.update(id, { source: {kind:'tool', tool:'fake'} })` 能把一条 `verified/ui` 记忆的来源改成任意值（测试 RED：actual kind='tool'）。
+- 修法：`store.update` 的 patch 合并在 `...cur, ...patch` 之后显式恢复 `source: cur.source`；`hash` 无条件恢复 `cur.hash`（带 text 时再由下面重算，没带 text 保留原值）。
+- 覆盖全部写路径：`toolbox_update`（memory.js:375）、近重复合并（:269）、link supersede（:440-441）、面板 mutate 都走 `store.update`，统一受保护。合法字段（salience/salienceSource/trust/tags…）照常更新。
+- 这是 origin-bound authority 的「不可变来源」一步：此前 v1.12 打标、v1.13 排序降权都建立在 source 可被随意改写的沙地上。
+- 新增 `test/immutable-origin.test.mjs` 3 例；npm test 63 → 64 项，CI 同步。
+
+### 验证
+
+- `node --test test/immutable-origin.test.mjs` → 3/3（修前 1 红 2 绿 → 修后全绿）
 ## [1.17.0] - 2026-12-16
 
 ### Fixed — 字段链路最后缺口 salienceSource（check-field-chain 16/16 全绿）
