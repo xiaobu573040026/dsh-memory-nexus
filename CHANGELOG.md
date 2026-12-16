@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.48.0] - 2026-12-17
+
+### Fixed — 全方位审查第十五批：矛盾检查扫描统计
+
+- `/conflicts` 返回 `scanned`（扫描条数）与 `comparisons`（比较对数）；v1.35.0 接入矛盾检查时只显示 pairs。现结果头部显示「扫描 N 条 · 比较 M 对」，用户能看到检查确实全量比较过。
+- `test/ui-hardening.test.mjs` 扩到 24 例；全量 npm test exit 0。
+
+### 验证
+- node --test test/ui-hardening.test.mjs → 24/24；check-syntax/ui-wiring/client-build/ui-colors/lint ✓
 ## [1.47.0] - 2026-12-17
 
 ### Fixed — 全方位审查第十四批：破甲注入对照（routes 已返回未接）

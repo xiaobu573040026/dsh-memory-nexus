@@ -151,3 +151,9 @@ test("破甲政策段显示真实注入字节与层（injectedBytes/injectedLaye
   assert.ok(/injectedBytes/.test(src), "政策段应显示 injectedBytes");
   assert.ok(/injectedLayers/.test(src), "政策段应显示 injectedLayers");
 });
+
+test("矛盾检查显示扫描条数与比较对数（/conflicts 已返回 scanned/comparisons）", function () {
+  const src = fs.readFileSync(path.join(root, "lib", "client", "07-page-memories.js"), "utf8");
+  assert.ok(/conflicts\.scanned/.test(src), "矛盾检查应显示 scanned");
+  assert.ok(/conflicts\.comparisons/.test(src), "矛盾检查应显示 comparisons");
+});
