@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.29.0] - 2026-12-16
+
+### Fixed — 破甲帧轮换兑现「循环后同帧微扰」（先红后绿）
+
+- 审计发现：frames.js 头部注释承诺「8 帧循环后同帧微扰」，但 `frameForStreak(0)` 与 `frameForStreak(8)` 经 `frameLine` 产出完全相同文本——第 9 次注入和第 1 次一样，模型看不出已在轮换。属 G13 同类「注释承诺与实现不符」。
+- `frameLine(frame, streak)` 增第二参：从第 2 轮（streak≥8）起给帧提示加「（第 N 轮）」标记；`hcot.js` 调用传入 `o.streak`。单参调用保持兼容（armor-frames.test.mjs 回归通过）。
+- 破甲三项（三路判分 v1.9 / 请求级帧轮换 v1.15 / 多轮树 v1.19）经本轮审计确认已完整吸收；______仅探针树剪枝 / Wilson CI 仍未做（需独立裁判样本数据，保持诚实阻塞）。
+- `test/armor-frames-cycle.test.mjs` 2 例（先红后绿：帧号循环 / 循环轮次标记）；npm test 72→73 项。
+
+### 验证
+
+- `node --test test/armor-frames-cycle.test.mjs test/armor-frames.test.mjs` → 4/4
 ## [1.28.0] - 2026-12-16
 
 ### Added — 性能 trace 关联 id（perf-survey 未做清单收尾）
