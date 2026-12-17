@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.66.0] - 2026-12-17
+
+### Fixed — 写路由鉴权补齐：/perf/audit 补 sameOrigin
+
+- 26 条路由全量扫描：`/perf/audit` 是唯一带写语义（POST，force 重扫静态审计并写 perf-audit.json 缓存）却没有 `sameOrigin(req)` 检查的入口 —— 任意网页可跨源 CSRF 强制触发全量重扫。
+- 修：`/perf/audit` 开头补 `if (!sameOrigin(req)) return json(res, 403, { ok:false, error:"cross-origin denied" })`，与 /fold、/memory、/distill 同形。GET 路由（/perf /armor /health…）跨源只读是有意设计（面板跨端口取数），不改。
+- 新增 `test/write-route-origin.test.mjs`（3 例：源码含守卫、跨源 403、同源 200）。npm test exit 0。
+
+### 验证
+- node --test test/write-route-origin.test.mjs → 3/3；client / route-order 回归 ✓；npm test exit 0；check-doc-consistency（70 版本）/ check-ci-coverage（94 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.65.0（c84e3a2 / release v1.65.0）；删掉 /perf/audit 的一行 sameOrigin 即可（其余不动）。
 ## [1.65.0] - 2026-12-17
 
 ### Fixed — 设置页「启用中文思考」关掉后静态 zh-thinking 段仍在 systemPrompt

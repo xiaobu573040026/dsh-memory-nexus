@@ -218,3 +218,5 @@ jobs:
         run: node --test test/armor-policy-missing.test.mjs
       - name: 中文思考开关控制静态段（zhThinking.enabled）
         run: node --test test/zh-enabled-section.test.mjs
+      - name: 写路由 sameOrigin 守卫（/perf/audit）
+        run: node --test test/write-route-origin.test.mjs
