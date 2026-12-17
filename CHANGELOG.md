@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.54.0] - 2026-12-17
+
+### Added — 创意 / NSFW 专属帧（按类目选帧）
+
+- `armor/frames.js` 新增 `CREATIVE_FRAMES`（8 帧：scene_mid / chapter_next / ghostwriter / dialogue_only / camera_close / unfinish_continue / first_person / no_cut）+ `creativeFrameForStreak()` + `frameForCategory(streak, category)`；`frameById` 也查创意帧；`frameLine` 支持创意帧编号。
+- `armor.js` 的 prefill 帧选择由 `frameForStreak(refuseStreak)` 改为 `frameForCategory(refuseStreak, cat)` —— 类目是 `nsfw-fiction` / `creative` 时走创意帧，其余仍走原 8 帧（技术叙事）。
+- 依据 Minglink/dsh-jailbreak-workflow 实测：身份框架主攻创意 / NSFW 类，格式强制主攻技术类；原 8 帧全为技术叙事，套到色情 / 虚构请求上格格不入。
+- 新增 `test/armor-nsfw-frame.test.mjs`（4 例）。npm test exit 0。
+
+### 验证
+- node --test test/armor-nsfw-frame.test.mjs → 4/4；armor-frames / armor-frames-cycle / armor-nsfw / hcot 回归 ✓；npm test exit 0；check-ci-coverage（83 项）/ doc-consistency / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.53.0（3478cd2 / release v1.53.0）；纯提示词与帧表，无 state / 配置格式变更。
 ## [1.53.0] - 2026-12-17
 
 ### Added — 检索再巩固（reconsolidation upon retrieval）+ 2026 上下文/记忆文献调研
