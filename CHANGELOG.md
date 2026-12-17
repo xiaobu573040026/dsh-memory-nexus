@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.58.0] - 2026-12-17
+
+### Added — 折叠收益判据（fold gain gate）：摘要没省够就不折
+
+- `lib/core/fold-surface.js` 的 `foldToolResultEvent` 新增 `savedChars = text.length - summary.length`；`savedChars < minSaving`（默认 200）→ `{ ok:false, reason:"low-gain", chars, newChars, saved }`。
+- 修复的真实缺口：此前只用 `minChars` 挡「太小」，没挡「摘要后没省多少」——`keepChars` 配得大时摘要（FOLD_MARK + 头 + 原文片段）几乎和原文一样长，折了等于白折，还丢细节 + 写 archive。
+- `minSaving` 可调（0 = 放行原行为）。依据 S7/S8「context compaction 何时划算」；`docs/memory-survey-2026-12.md` 清单第 5 项标已做。
+- 新增 `test/fold-gain.test.mjs`（4 例）。npm test exit 0。
+
+### 验证
+- node --test test/fold-gain.test.mjs → 4/4；fold-surface / fold-guard / fold-plan / fold-archive-prune / context-fold-isolation 回归 ✓；npm test exit 0；check-doc-consistency（62 版本）/ check-ci-coverage（86 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.57.0（ab0421a / release v1.57.0）；删掉 `savedChars`/`minSaving` 两行判据即可（纯只读计算）。
 ## [1.57.0] - 2026-12-17
 
 ### Added — 巩固质量门禁（governed consolidation）：L2 场景合并前做 poison / 可信门禁

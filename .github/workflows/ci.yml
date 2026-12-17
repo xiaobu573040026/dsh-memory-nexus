@@ -202,3 +202,5 @@ jobs:
         run: node --test test/decay-interference.test.mjs
       - name: 巩固质量门禁（buildScenes poison/低可信/refused）
         run: node --test test/distill-quality-gate.test.mjs
+      - name: 折叠收益判据（low-gain gate）
+        run: node --test test/fold-gain.test.mjs
