@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.52.0] - 2026-12-17
+
+### Fixed — 模块开关改后立即生效：rules / zh 段可重注册（与 v1.50.0 armor 段同根因）
+
+- `systemPrompt.section()` 的 text 是注册期快照（index.js:9）。v1.50.0 只把 armor 段做成可重注册；**rules 段（on("memory")）与 zh-thinking 段（on("zh")）仍是注册期一次性** —— 在设置页关掉记忆/中文思考模块后，对应 systemPrompt 段仍留在上下文里告诉模型「用 toolbox_recall」「必须中文思考」，要重启 DSH 才消失。
+- 提取 `applyMemoryRulesSection()` / `applyZhThinkingSection()`（与 applyArmorSections 同模式：先 dispose 旧段、再按当前 config 注册），由 `refreshCaps()` 调用（`/config` POST 走它）→ 模块开关关了当场消失、开了当场回来。`injectionLedger.zhStatic` 同步维护（关掉后置 false，重开置 true），pre-step 兜底逻辑一致。
+- 顺序保持：`baseSectionOrder` 提前到 refreshCaps 之前算；确认 sections 顺序仍为 rules → zh-thinking → armor（smoke 断言 sections[0] === rules 继续通过）。
+- 新增 `test/section-reregister.test.mjs`（2 例：关 memory 后 rules 段被 dispose、重开重新注册；关 zh 后 zh-thinking 段被 dispose、重开重新注册）。npm test exit 0。
+
+### 验证
+- node --test test/section-reregister.test.mjs → 2/2；npm test exit 0；check-ci-coverage（80 项）/ doc-consistency / check-syntax / lint / ui-wiring / plugin-isolation ✓
+
+### 回滚
+- 回退到 v1.51.0（ab27dff / release v1.51.0）；纯注册逻辑，无 state/配置格式变更。
 ## [1.51.0] - 2026-12-17
 
 ### Added — 创意 / NSFW 破甲（身份框架 + 场景定性）

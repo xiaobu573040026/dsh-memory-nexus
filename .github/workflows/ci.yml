@@ -190,3 +190,5 @@ jobs:
         run: node --test test/armor-config-live.test.mjs
       - name: 创意 / NSFW 破甲类目与身份框架
         run: node --test test/armor-nsfw.test.mjs
+      - name: rules / zh 段即时重注册（模块开关）
+        run: node --test test/section-reregister.test.mjs
