@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.67.0] - 2026-12-17
+
+### Added — 路由鉴权门禁：写路由必须有 sameOrigin（把 v1.66.0 的人工扫描固化成 CI）
+
+- 新增 `scripts/check-route-auth.mjs`：从 `lib/http/routes.js` 解析每条路由块，凡是含 POST 方法判定的写路由必须带 `sameOrigin(req)`，否则构建直接红。判据保守：GET 只读路由跨源可达是有意设计（宿主 webServer 有登录鉴权、面板要跨端口取数），门禁只盯写语义。
+- 双向验证：26 条路由全绿；临时拿掉 `/perf/audit` 守卫后门禁如实报红并点名（修复后恢复原文件）。
+- 接入 `package.json scripts.test` 与 `.github/workflows/ci.yml`（check-ci-coverage 95 项对齐）。依据：AGENTS.md A3「能进门禁的不写成文字规则」—— v1.66.0 的人工扫描不会再重复发生。
+
+### 验证
+- node scripts/check-route-auth.mjs → ✓（去守卫变体 → ✗）；npm test exit 0；check-doc-consistency（71 版本）/ check-ci-coverage（95 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.66.0（f1d8569 / release v1.66.0）；删掉脚本并从 npm test / ci.yml 移除对应行即可。
 ## [1.66.0] - 2026-12-17
 
 ### Fixed — 写路由鉴权补齐：/perf/audit 补 sameOrigin
