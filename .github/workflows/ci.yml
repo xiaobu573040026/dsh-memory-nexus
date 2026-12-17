@@ -214,3 +214,5 @@ jobs:
         run: node --test test/zh-config-refresh.test.mjs
       - name: /distill scenesRefused 暴露与治理页显示
         run: node --test test/distill-refused-ui.test.mjs
+      - name: /armor/policy missing 暴露
+        run: node --test test/armor-policy-missing.test.mjs

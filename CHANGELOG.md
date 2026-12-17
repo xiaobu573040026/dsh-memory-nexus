@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.64.0] - 2026-12-17
+
+### Fixed — /armor/policy 暴露 missing（层缺失挂在数组属性上，JSON 里丢失）
+
+- `buildArmorLayers` 在层文件缺失时把 `missing` 挂在返回数组上（`layers.js:70 out.missing = missing`），`/armor/policy` 此前只返回 `injectedBytes`/`injectedLayers`（v1.47.0），`missing` 没带出 —— 层文件缺失时界面看不到。与 v1.63.0 的 `scenesRefused` 同根因（数组属性进不了 JSON）。
+- 修：`/armor/policy` 返回 `missing: Array.isArray(layered.missing) ? layered.missing : []`；设置页展开政策段时显示「· 层缺失：…」。
+- `lib/client.js` 已重建。新增 `test/armor-policy-missing.test.mjs`（2 例）。npm test exit 0。
+
+### 验证
+- node --test test/armor-policy-missing.test.mjs → 2/2；armor-save-hint 回归 ✓；npm test exit 0；check-doc-consistency（68 版本）/ check-ci-coverage（92 项）/ check-client-build / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.63.0（e720c34 / release v1.63.0）；删掉 missing 字段与页面提示即可。
 ## [1.63.0] - 2026-12-17
 
 ### Fixed — /distill 的 scenesRefused 在 JSON 序列化里丢失（治理页看不到质量门禁结果）
