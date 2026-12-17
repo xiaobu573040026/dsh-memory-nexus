@@ -34,7 +34,8 @@ export async function createHarness(rawConfig = {}) {
       section(opts) { sections.push(opts); return () => { sectionDisposals.push(String((opts && opts.name) || "?")); }; },
     },
     tools: {
-      register(def) { toolDefs.push(def); return () => {}; },
+      /* 与真宿主签名一致（dsh-tools lib/index.js:474）：disposer 调用即注销。2026-12-18 v1.73.0 改，原来返回空函数，测不出「关掉后工具是否真的消失」。 */
+      register(def) { toolDefs.push(def); return () => { const i = toolDefs.indexOf(def); if (i >= 0) toolDefs.splice(i, 1); }; },
       on(ev, h) { handlers.set(ev, h); return () => {}; },
     },
     webServer: {

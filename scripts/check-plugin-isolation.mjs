@@ -307,6 +307,9 @@ for (const c of CASES) {
     const onInject = await injectOf("hot-1");
     const onRows = rowsOf();
     const onSave = await h.call(P + "/memory", { method: "POST", body: { action: "save", text: "热开关探针 A", kind: "note" } });
+    /* 关之前留一份工具定义引用：模拟「关闭前宿主已解析到旧定义」的在途调用（③ 用）。 */
+    const rmBefore = h.toolDefs.find((d) => d.name === "toolbox_remember");
+    if (!rmBefore) problems.push("热开关: 全开时 toolbox_remember 没注册（本组断言会变成假阳性）");
     if (!(onInject > 0)) problems.push("热开关: 全开时注入应 >0，实际 " + onInject + "（本组断言会变成假阳性）");
     if (!(onSave.status === 200)) problems.push("热开关: 全开时 /memory 应 200，实际 " + onSave.status);
 
@@ -322,13 +325,26 @@ for (const c of CASES) {
     const offGraph = await h.call(P + "/graph");
     if (offGraph.status === 404) problems.push("热开关: graph 没关，/graph 却 404（误伤别的模块）");
 
-    /* ③ 工具执行被拒，且库里不多一行 —— 「拒绝」必须是真拒绝，不是嘴上拒绝 */
+    /*
+     * ③ 工具面：关掉后壳应从工具表**消失**，且库里不多一行。
+     *
+     * 2026-12-18（v1.73.0）有意改了设计 —— 原断言是「注册是一次性的，关掉应只拒执行、不该反注册」，
+     * 那是因为当时没有可靠的注销手段。现已核实宿主 tools.register 返回精确 disposer
+     * （@deepseek-ai/dsh-tools lib/index.js:474），所以关掉即反注册：模型看不见也就不会去调，
+     * 更符合本文件开头的纪律（关掉的子插件，其 toolbox_* 工具必须消失）。
+     *
+     * 但安全性质一点没放松，反而两条都断言：
+     *   (a) 壳必须不在表里（留着 = 模型仍看得见、还会去调，白占上下文）；
+     *   (b) 「在途调用」—— 关闭前宿主已解析到旧定义的那次执行 —— 必须仍被执行期 guard 拒绝，
+     *       且不写库。反注册与在途调用之间有竞态窗口，guard 是这段时间里唯一的防线。
+     */
     const before3 = rowsOf();
-    const rm = h.toolDefs.find((d) => d.name === "toolbox_remember");
+    const rmLive = h.toolDefs.find((d) => d.name === "toolbox_remember");
+    if (rmLive) problems.push("热开关: 关掉后 toolbox_remember 仍在工具表里（应反注册，否则模型仍看得见、还会去调）");
     let refusal = "";
-    if (!rm) problems.push("热开关: 工具壳没了（注册是一次性的，关掉应只拒执行、不该反注册）—— 若这是有意设计请改断言");
-    else { try { refusal = String(await rm.execute({ text: "热开关探针 C", kind: "note" }, {})); } catch (e) { refusal = "ERR " + String(e.message || e); } }
-    if (!/关闭/.test(refusal)) problems.push("热开关: 关掉后 toolbox_remember 没有拒绝，返回：" + refusal.slice(0, 60));
+    if (!rmBefore) refusal = "（关闭前未取到定义引用，见前面的告警）";
+    else { try { refusal = String(await rmBefore.execute({ text: "热开关探针 C", kind: "note" }, {})); } catch (e) { refusal = "ERR " + String(e.message || e); } }
+    if (!/关闭/.test(refusal)) problems.push("热开关: 关掉后在途调用 toolbox_remember 没有被拒，返回：" + refusal.slice(0, 60));
     if (rowsOf() !== before3) problems.push("热开关: 工具被拒了却仍写进了库（" + before3 + " → " + rowsOf() + "）");
 
     /* ④⑤ 再打开 —— 面板必须能把它开回来，否则用户被锁在门外 */
@@ -341,7 +357,7 @@ for (const c of CASES) {
 
     facts.push("热开关           inject " + onInject + "→" + offInject + "→" + backInject +
       " · /memory " + onSave.status + "→" + offSave.status + "→" + backSave.status +
-      " · 库行 " + onRows + "→" + before3 + "→" + rowsOf() + "（关掉后工具被拒且不写库）");
+      " · 库行 " + onRows + "→" + before3 + "→" + rowsOf() + "（关掉后工具反注册，在途调用被拒且不写库）");
   } catch (e) {
     problems.push("热开关: 抛错 — " + String((e && e.message) || e).slice(0, 160));
   } finally {

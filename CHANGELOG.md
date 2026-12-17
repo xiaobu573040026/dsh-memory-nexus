@@ -2,6 +2,34 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.73.0] - 2026-12-18
+
+### Changed — 工具随模块开关即时装卸（启动时关着的模块，打开后工具立即出现，不再需要重启 DSH）
+
+- 缺口：工具注册只在 tools 服务就绪那一刻按 `on(owner)` 过滤一次。启动时某个模块是关的，它的工具就被 `continue` 跳过、根本没有注册；用户之后在面板打开这个模块，工具也不会出现，必须重启 DSH。这是「设置不立即生效 / 要重启」这一类问题里用户最容易撞到的一种。（反方向「开着启动 → 关掉后仍能调用」在 2026-12-14 已用执行期 guard 堵住，数据不会被写坏。）
+- 依据（已核实，读了宿主源码）：`@deepseek-ai/dsh-tools` 的 `tools.register(tool)` 返回「the exact disposer that unregisters the tool and its guidance」（lib/index.js:474）；底层的 `NamedEntries.insert` 在 disposer 调用后删除该名字，且 disposer 幂等（dsh-scope lib/index.js:27-38）。因此可以按开关安全地卸载再注册，不会撞上重名错误。
+- 修：新增 `lib/core/tool-registry.js`（纯逻辑，`register` 由调用方注入），保存每个工具的 disposer，`sync()` 按当前开关「先卸后装」，且幂等（状态没变就不调宿主）。`lib/index.js` 新增 `applyToolRegistrationSection()`（由 `refreshCaps()` 调用，已被热生效门禁自动纳入，现为 6 个 `apply*Section`）；`onReady` 不再按开关过滤，而是保存全部定义后交给它。
+- 执行期 guard **保留**为第二道防线：反注册与「关闭前宿主已解析到旧定义」的在途调用之间有竞态窗口，这段时间里关着的模块仍靠 guard 拒绝、不写数据。
+- 声明台账只在每个工具**首次**注册时登记一次（`onFirstRegister`）。原因：`claims.claim` 对同一 `(kind,id)` 重复登记会记成「两个子插件抢同一位置」的假冲突；这与 `rulesClaimed` / `zhSecClaimed` 的既有写法一致。
+- 修掉接线时踩到的一个坑：工具注册表最初声明在 `registration` 附近，而 systemPrompt 服务的 `onReady` 会同步触发 `refreshCaps()`，于是撞上 `let` 的暂时性死区（`Cannot access 'toolDefinitions' before initialization`，被 catch 成一条 WARN）。现已把声明移到 `injectState` 之后、任何 inject 回调之前。
+- `scripts/check-plugin-isolation.mjs` 的热开关断言**有意更新**：原断言是「注册是一次性的，关掉应只拒执行、不该反注册」，那是没有注销手段时的折中，与该文件开头「关掉的子插件，其工具必须消失」的纪律并不一致。新断言两条都查：关掉后壳必须不在工具表里；关闭前取得的旧定义（模拟在途调用）必须仍被 guard 拒绝且库行数不变。安全性质没有放松。
+- `test/harness.mjs` 的假 `tools.register` 改为与真宿主同语义（disposer 调用即从工具表移除），原来返回空函数，测不出「关掉后工具是否真的消失」。
+- 新增 `test/tool-registry-switch.test.mjs`（8 例：6 例假宿主行为 + 1 例接线结构 + 1 例走真实 `apply()` 与 HTTP `/config` 的集成）。
+
+### 验证
+- `node --test test/tool-registry-switch.test.mjs` → 8/8。集成例：以 `modules.memory=false` 启动 → 工具表无 memory 工具 → `POST /config {patch:{modules:{memory:true}}}` → `toolbox_remember` 立即出现 → 再关 → 立即消失，其它工具前后不变。
+- `node scripts/check-plugin-isolation.mjs` → 通过；热开关行：`inject 1579→0→1579 · /memory 200→404→200 · 库行 1→2→3（关掉后工具反注册，在途调用被拒且不写库）`，库行数值与改动前一致。
+- 全量 `npm test` exit 0（101 项）；check-hot-reload（6 个 apply*Section）/ check-ci-coverage / check-imports / check-syntax / lint / check-client-build ✓
+- **未在真实运行中的 DSH 上端到端验证**（验证需要重启 DSH，没有擅自重启）。重启后的验证步骤见下。
+
+### 真宿主验证步骤（重启 DSH 后）
+1. 面板里关掉「记忆」模块，发一轮对话并让模型列出可用工具：`toolbox_remember` 等 memory 工具应不再出现。
+2. 重新打开「记忆」模块，不重启，再问一次：这些工具应立即回来。
+3. 打开 `GET /api/state`（或面板总览的工具区）：`registration.failed` 应为空。若不为空且报重名，说明真宿主对「卸载后重注册」的处理与源码阅读的结论不符，此时按下面的回滚方式退回。
+
+### 回滚
+- 回退到 v1.72.0（2683eed / release v1.72.0）。
+
 ## [1.72.0] - 2026-12-18
 
 ### Added — 热生效门禁（把 v1.69–v1.71 的三次同型修复固化成 CI 检查）

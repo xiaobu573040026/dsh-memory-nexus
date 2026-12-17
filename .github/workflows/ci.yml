@@ -233,3 +233,5 @@ jobs:
         run: node --test test/perf-probe-switch.test.mjs
       - name: 请求配置探针随开关热生效
         run: node --test test/zh-req-probe-switch.test.mjs
+      - name: 工具随模块开关即时装卸
+        run: node --test test/tool-registry-switch.test.mjs
