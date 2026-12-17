@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.68.0] - 2026-12-17
+
+### Fixed — 性能页空状态不再吞宿主侧数据（「页面没有动态」）
+
+- `/perf` 始终返回 `{ host, audit, probeInstalled }`，`host`（事件速率 / 内存 RSS / uptime）从插件启动就在采样。但 `PagePerf` 在 `!audit`（还没点过体检）时直接 return「还没有体检数据」一张卡，把 host 整体吞掉 —— 新装用户的性能页永远是静的，看不到任何实时数据。
+- 修：把宿主侧卡（含「浏览器侧未移植」说明）抽成 `hostCard()`，空分支与正常分支共用；空分支文案改说「下面的宿主侧观测一直在工作，不依赖体检」。
+- 新增 `test/perf-empty-host.test.mjs`（2 例：空分支渲染 hostCard；hostCard 定义一次两处用）。npm test exit 0。
+
+### 验证
+- node --test test/perf-empty-host.test.mjs → 2/2；armor-save-hint（perf 探针「重启」提示保留）回归 ✓；npm test exit 0；check-doc-consistency（72 版本）/ check-ci-coverage（96 项）/ check-client-build / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.67.0（4a2a041 / release v1.67.0）；还原 11-page-settings.js 内联宿主侧卡即可。
 ## [1.67.0] - 2026-12-17
 
 ### Added — 路由鉴权门禁：写路由必须有 sameOrigin（把 v1.66.0 的人工扫描固化成 CI）
