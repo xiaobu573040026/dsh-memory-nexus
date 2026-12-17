@@ -229,3 +229,5 @@ jobs:
         run: node --test test/zh-monitor-switch.test.mjs
       - name: 性能探针随开关热生效
         run: node --test test/perf-probe-switch.test.mjs
+      - name: 请求配置探针随开关热生效
+        run: node --test test/zh-req-probe-switch.test.mjs

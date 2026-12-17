@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.71.0] - 2026-12-18
+
+### Fixed — 请求配置探针随开关热生效（关掉中文思考模块后钩子与 10s 定时器仍在跑）
+
+- 缺口（v1.69.0 修 zh-monitor 时的漏网）：同一段 `if (on("zh"))` 里的**请求配置探针**（`agent/request` 观察 + 10s 定时写 `zh-req.json`）仍是 apply 一次性挂载 —— 模块关掉后钩子还在观察、定时器还在写盘。
+- 修：`lib/host/hooks/request.js` 的 `mount()` 返回 `off` disposer；`lib/index.js` 新增 `applyZhReqProbeSection()`（`refreshCaps()` 调用，`want = on("zh") !== false`）：关闭分支 `clearInterval` + 退订 + `writeProbe({stage:"zh-req-detach"})`，开启分支重挂。原一次性块替换为调用。
+- 新增 `test/zh-req-probe-switch.test.mjs`（4 例）。npm test exit 0。
+
+### 验证
+- node --test test/zh-req-probe-switch.test.mjs → 4/4；zh-monitor-switch / perf-probe-switch / perf-empty-host / armor-save-hint 回归 ✓；npm test exit 0；check-doc-consistency（75 版本）/ check-ci-coverage（99 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.70.0（aa51ff8 / release v1.70.0）；删掉 `applyZhReqProbeSection` 并恢复原一次性块即可。
 ## [1.70.0] - 2026-12-18
 
 ### Fixed — 性能探针随开关热生效（关掉 perf 模块后仍在订阅与采样）
