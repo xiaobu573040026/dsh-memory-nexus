@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.55.0（2026-12-17）**：记忆成熟度 — `maturityOf`（new/used/mature）纯派生，`/state` 与记忆页可见（engram maturation）。
+>
 > 🆕 **v1.54.0（2026-12-17）**：创意 / NSFW 专属帧 — `frameForCategory` 按类目选帧；`armor.js` 的 prefill 帧对 nsfw-fiction / creative 走 `CREATIVE_FRAMES`（8 帧），其余仍走原 8 帧。
 >
 > 🆕 **v1.53.0（2026-12-17）**：检索再巩固 — `markUsed` 对非 manual 记忆 salience 微增（+0.02，cap 0.85，source=use）；新增 2026 上下文/记忆文献调研报告（8 篇来源 + 6 条可落地清单）。

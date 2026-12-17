@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.55.0] - 2026-12-17
+
+### Added — 记忆成熟度 engram maturation（纯派生 + state/记忆页可见）
+
+- `lib/core/memory.js` 导出 `maturityOf(mem, now)`：`new`（useCount=0）/ `used`（useCount≥1）/ `mature`（useCount≥3 且 createdAt 满 7 天）—— 纯派生，不改存储字段（无需迁移）。
+- `/state` 的 memories 映射新增 `maturity`（`state.js` 调 `maturityOf(m)`）；记忆页显示「成熟度=…」（`07-page-memories.js`，client 已重建）。
+- 依据 arXiv 2605.08538「engram maturation」；`docs/memory-survey-2026-12.md` 可落地清单第 2 项标记为已做。
+- 新增 `test/memory-maturity.test.mjs`（3 例）。npm test exit 0。
+
+### 验证
+- node --test test/memory-maturity.test.mjs → 3/3；npm test exit 0；check-ci-coverage（83 项）/ check-syntax / lint / client-build / ui-wiring ✓
+
+### 回滚
+- 回退到 v1.54.0（fdf3965 / release v1.54.0）；删 `maturityOf` 与 state/UI 两处接线即可（纯派生，无存储迁移）。
 ## [1.54.0] - 2026-12-17
 
 ### Added — 创意 / NSFW 专属帧（按类目选帧）
