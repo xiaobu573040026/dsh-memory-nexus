@@ -204,3 +204,5 @@ jobs:
         run: node --test test/distill-quality-gate.test.mjs
       - name: 折叠收益判据（low-gain gate）
         run: node --test test/fold-gain.test.mjs
+      - name: λ-prevalence 防护（decay 低流行度跳过）
+        run: node --test test/decay-prevalence.test.mjs

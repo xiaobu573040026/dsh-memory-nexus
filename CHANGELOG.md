@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.59.0] - 2026-12-17
+
+### Added — λ-prevalence 防护（lambda prevalence guard）：冷门主题不轻易判遗忘
+
+- `lib/core/decay.js` 的 `findDecayCandidates` 新增流行度防护：候选记忆的 tag 在库内出现次数 ≤ `minPrevalence`（默认 1，即孤儿 tag）且年龄 ≥ `lowPrevalenceMinAge`（默认 30 天）→ 从候选剔除，计入 `stats.skippedLowPrevalence`。
+- 依据 arXiv 2609.33013 Phase 2 的失败模式「lambda-prevalence coupling」（decay 阈值随流行度漂移，旧主题被系统性误判）。`minPrevalence=0` 关闭防护；无 tag 记忆视为未知流行度、不参与。
+- `docs/memory-survey-2026-12.md` 可落地清单 6/6 全部完成。
+- 新增 `test/decay-prevalence.test.mjs`（4 例）。npm test exit 0。
+
+### 验证
+- node --test test/decay-prevalence.test.mjs → 4/4；decay-interference / decay-soften / command 回归 ✓；npm test exit 0；check-doc-consistency（63 版本）/ check-ci-coverage（87 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.58.0（1086ed0 / release v1.58.0）；删掉 λ-prevalence 过滤块与两个参数即可（纯只读计算）。
 ## [1.58.0] - 2026-12-17
 
 ### Added — 折叠收益判据（fold gain gate）：摘要没省够就不折

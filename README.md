@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。5 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.59.0（2026-12-17）**：λ-prevalence 防护 — decay 候选对「孤儿 tag + 老旧」的低流行度记忆跳过（`minPrevalence` 默认 1 / `lowPrevalenceMinAge` 默认 30），冷门主题不再被系统性误判遗忘。
+>
 > 🆕 **v1.58.0（2026-12-17）**：折叠收益判据 — `foldToolResultEvent` 新增 `low-gain`（savedChars < minSaving 默认 200 则不折），不再出现「摘要几乎和原文一样长」的白折。
 >
 > 🆕 **v1.57.0（2026-12-17）**：巩固质量门禁 — `buildScenes` 场景卡生成前做 poison/可信门禁（指令性文本不合并、合格不足 minHits 拒绝并挂 `created.refused`）。
