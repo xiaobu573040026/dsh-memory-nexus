@@ -212,3 +212,5 @@ jobs:
         run: node --test test/armor-save-hint.test.mjs
       - name: /zh/config 保存后 refreshCaps
         run: node --test test/zh-config-refresh.test.mjs
+      - name: /distill scenesRefused 暴露与治理页显示
+        run: node --test test/distill-refused-ui.test.mjs

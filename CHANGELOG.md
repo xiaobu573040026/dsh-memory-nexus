@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.63.0] - 2026-12-17
+
+### Fixed — /distill 的 scenesRefused 在 JSON 序列化里丢失（治理页看不到质量门禁结果）
+
+- v1.57.0 的 `buildScenes` 质量门禁把 `refused` 挂在返回数组上（`created.refused`），但 JSON 序列化丢掉数组的非索引属性 → `/distill` 路由 `json(res, { ok, ...out })` 里 `refused` 消失，治理页只看 `scenes.length`。
+- 修：`/distill` 响应显式带 `scenesRefused`（`Array.isArray(out.scenes.refused) ? out.scenes.refused : []`）；治理页 distill 的 flash 追加「质量门禁跳过 N 个标签（…）」。
+- `lib/client.js` 已重建。新增 `test/distill-refused-ui.test.mjs`（2 例）。npm test exit 0。
+
+### 验证
+- node --test test/distill-refused-ui.test.mjs → 2/2；distill-quality-gate 回归 ✓；npm test exit 0；check-doc-consistency（67 版本）/ check-ci-coverage（91 项）/ check-client-build / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.62.0（e51bc8b / release v1.62.0）；删掉 scenesRefused 与治理页拼接即可。
 ## [1.62.0] - 2026-12-17
 
 ### Fixed — /zh/config 保存后补 refreshCaps（与 /config 一致）
