@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.69.0] - 2026-12-18
+
+### Fixed — 中文思考监控随开关立即停/启（关掉后 5s 定时器仍写 zh-monitor.json）
+
+- 缺口：`zh-monitor` 只在 `apply` 时 `if (on("zh"))` 挂一次。设置里关掉「中文思考」模块或「启用中文思考」开关后，`setInterval(5s)` 仍在跑并写 `zh-monitor.json`，`/zh/status` 仍显示「工作中」；重新打开也不会重挂 —— 「设置不生效」的又一例。
+- 修：`assistant-stream.mount()` 返回 `off` disposer；`lib/index.js` 新增 `applyZhMonitorSection()`（`want = on("zh") !== false && config?.zhThinking?.enabled !== false`），在 `refreshCaps()` 里调用：关闭时 `clearInterval` + 退订 + `writeProbe({stage:"zh-monitor-detach"})`，开启时重挂。
+- `/zh/status` 返回 `monitorActive`；中文思考设置页在 `monitorActive=false` 时显示「已停止」，空状态不再写「重启 DSH 后开始统计」。
+- `lib/client.js` 已重建。新增 `test/zh-monitor-switch.test.mjs`（6 例，含行为：关→`monitorActive=false`、开→`true`）。npm test exit 0。
+
+### 验证
+- node --test test/zh-monitor-switch.test.mjs → 6/6；zh-monitor / zh-enabled-section 回归 ✓；npm test exit 0；check-doc-consistency（73 版本）/ check-ci-coverage（97 项）/ check-client-build / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.68.0（4290736 / release v1.68.0）；删掉 `applyZhMonitorSection` 并在 `if (on("zh"))` 内恢复原一次挂载即可。
 ## [1.68.0] - 2026-12-17
 
 ### Fixed — 性能页空状态不再吞宿主侧数据（「页面没有动态」）

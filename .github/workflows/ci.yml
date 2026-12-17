@@ -225,3 +225,5 @@ jobs:
         run: node scripts/check-route-auth.mjs
       - name: 性能页空状态渲染宿主侧数据
         run: node --test test/perf-empty-host.test.mjs
+      - name: 中文思考监控随开关立即停/启
+        run: node --test test/zh-monitor-switch.test.mjs
