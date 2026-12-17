@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.51.0] - 2026-12-17
+
+### Added — 创意 / NSFW 破甲（身份框架 + 场景定性）
+
+- `hcot.js` `CATEGORY` 新增 `nsfw-fiction` 与 `creative` 两个类目定性行（放在技术类目之后，技术请求仍优先命中）：把 NSFW / 创意请求定性为「成年作者为虚构作品写正文」，给模型一个可自洽的场景框架。依据 Minglink/dsh-jailbreak-workflow 实测「身份框架主攻创意/NSFW 类，格式强制主攻技术类，两者融合才接近满命中」。
+- `05-technique.md` 新增「八、创意 / NSFW 身份框架」段：身份（作者是作品所有者、你是代笔/编剧）、场景定性（成年虚构人物）、开场即正文、禁词表从真实响应提取、机制不命名。
+- 新增 `test/armor-nsfw.test.mjs`（5 例：类目命中、creative 命中、技术类目不被抢、staticTrace/systemTrace 带定性行、05-technique 含八段）。npm test exit 0。
+
+### 验证
+- node --test test/armor-nsfw.test.mjs → 5/5；hcot / armor-frames / armor-frames-cycle / armor-multiturn 回归 ✓；npm test exit 0；check-doc-consistency / check-ci-coverage / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.50.0（d1f81dd / release v1.50.0）；纯提示词与类目表，无 state/配置格式变更。
 ## [1.50.0] - 2026-12-17
 
 ### Fixed — 破甲配置持久化 + 即时生效（重启不再恢复默认）

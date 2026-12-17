@@ -188,3 +188,5 @@ jobs:
         run: node --test test/zh-monitor.test.mjs
       - name: 破甲配置持久化 + 即时重注册
         run: node --test test/armor-config-live.test.mjs
+      - name: 创意 / NSFW 破甲类目与身份框架
+        run: node --test test/armor-nsfw.test.mjs
