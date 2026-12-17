@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.72.0] - 2026-12-18
+
+### Added — 热生效门禁（把 v1.69–v1.71 的三次同型修复固化成 CI 检查）
+
+- 背景：v1.69.0 / v1.70.0 / v1.71.0 连续修了三处**同型**缺口 —— `apply()` 里一次性挂载的探针（zh-monitor、perf 事件订阅与内存采样、请求配置探针）不响应模块开关，表现为「设置不立即生效 / 要重启 DSH」。同一类错误出现三次 = 规则失效，按 AGENTS.md A3 落成门禁而不是再写一条文字说明。
+- 新增 `scripts/check-hot-reload.mjs`，判据只有两条结构事实：① `lib/index.js` 里每个 `function apply*Section()` 都必须在 `refreshCaps()` 体内被调用（否则配置变化不会触发重注册）；② `lib/host/hooks/*.js` 的 `mount()` 只要调用了 `ctx.on` 就必须返回 `off` disposer（否则调用方无法退订）。
+- 门禁本身做了双向验证：临时从 `refreshCaps` 移除 `applyPerfSection()` 调用 → 门禁红并点名该函数；恢复后绿。
+- 门禁首次运行即查出 3 个漏网的 hook：`llm-stream.js`、`pre-step.js`、`tools-result.js` 的 `mount()` 丢弃了 `ctx.on` 的返回值。已补为 `return { ok: true, off }`（与 v1.69.0 的 assistant-stream、v1.71.0 的 request 同形）。这三个钩子目前都是常驻的，补 `off` 不改变现有行为，只是让将来需要退订时有句柄可用。
+- 门禁已入 `npm test` 与 `.github/workflows/ci.yml`（独立 step），`npm run check-hot-reload` 可单独执行。新增门禁脚本按 SemVer 判据记 MINOR。
+
+### 验证
+- `node scripts/check-hot-reload.mjs` → 5 个 apply*Section 均在 refreshCaps 内；hooks mount 均返回 off。
+- 反向验证：移除 refreshCaps 内 `applyPerfSection()` → 门禁红（`apply*Section 未被 refreshCaps 调用: applyPerfSection`）。
+- `node --check` 三个 hook 通过；全量 `npm test` exit 0（100 项）；check-ci-coverage 确认新门禁在 npm test 与 CI 双侧注册、无重复 run 键；check-doc-consistency（76 版本）/ check-syntax / lint / check-client-build ✓
+
+### 回滚
+- 回退到 v1.71.0（87f81f4 / release v1.71.0）。只想停用门禁而不回退代码：从 `package.json` 的 `scripts.test` 与 `.github/workflows/ci.yml` 中移除 `check-hot-reload` 这一项。
+
 ## [1.71.0] - 2026-12-18
 
 ### Fixed — 请求配置探针随开关热生效（关掉中文思考模块后钩子与 10s 定时器仍在跑）

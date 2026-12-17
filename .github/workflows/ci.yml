@@ -221,6 +221,8 @@ jobs:
       - name: 写路由 sameOrigin 守卫（/perf/audit）
         run: node --test test/write-route-origin.test.mjs
 
+      - name: 热生效门禁（apply*Section ⊆ refreshCaps；hooks 返回 off）
+          run: node scripts/check-hot-reload.mjs
       - name: 路由鉴权门禁（写路由 sameOrigin）
         run: node scripts/check-route-auth.mjs
       - name: 性能页空状态渲染宿主侧数据
