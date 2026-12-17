@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.50.0] - 2026-12-17
+
+### Fixed — 破甲配置持久化 + 即时生效（重启不再恢复默认）
+
+- **重启 DSH 后设置被按回默认**：`persistConfig()` 一直写 `<dataDir>/config.json`，但启动只 `normalizeConfig(rawConfig)`（cordis.patch.yml 的默认值）—— 全库没有一处读取 `config.json`。而 `config.js:4` 与 `cordis.patch.yml` 自己写着「面板写的 config.json 优先于 patch，否则每次重启都会把用户的设置按回去」。现按该优先级启动读回并深合并；读失败只 warn 不阻启动。
+- **破甲设置改动不立即生效**：`systemPrompt.section()` 的 text 是注册期快照（index.js:9 注释），armor 段原先只在 onReady 按当时 config 注册一次 —— 开关/档位/profile 改了要重启 DSH 才生效（设置页 save 提示的「下一轮生效」也不成立）。现抽出 `applyArmorSections()`（先 dispose 旧段、再按当前 config 重注册），由 `refreshCaps()` 触发（`/config` POST 走它）；配置签名去重 + `armorReady` 门控保证只随真实变化重注册，首次仍在 rules/zh 之后注册（段顺序不变）。
+- 重注册会重复 `claims.claim` 同 key → `check-plugin-isolation` 判「armor / armor 声明冲突」，现 `claimArmorOnce` 每个 (kind,id) 只 claim 一次。
+- 新增 `test/armor-config-live.test.mjs`（2 例）：①重启读回 config.json（enabled=false、level=3）；②改 armor 配置立即重注册（关闭 → 旧段 dispose → 打开 → 重新注册）。npm test 79 项。
+
+### 验证
+- node --test test/armor-config-live.test.mjs → 2/2；node --test test/smoke.mjs → 通过；npm test exit 0；check-plugin-isolation / check-ci-coverage / check-syntax / lint ✓
 ## [1.49.0] - 2026-12-17
 
 ### Fixed — 全方位审查第十六批：工具箱卡片反映熔断

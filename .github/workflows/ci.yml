@@ -186,3 +186,5 @@ jobs:
         run: node --test test/armor-multiturn.test.mjs
       - name: zh-monitor 统计口径
         run: node --test test/zh-monitor.test.mjs
+      - name: 破甲配置持久化 + 即时重注册
+        run: node --test test/armor-config-live.test.mjs
