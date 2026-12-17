@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.61.0] - 2026-12-17
+
+### Fixed — 破甲设置页文案与实现对齐：改完「立即生效」而非「下一轮生效」
+
+- v1.50.0 起 armor 段已可重注册（`refreshCaps` → `applyArmorSections`），改 enabled/level/profile 当场生效；但 `11-page-settings.js` 的保存 flash 仍写「已保存（下一轮生效）」、Armor 分组 note 仍写「改完下一轮生效」—— 用户以为要等下一轮 / 要重启。现改为「已保存，立即生效」与「改完立即生效（v1.50.0 起）」。
+- 保留真正需要重启的提示：perf list 探针仍写「设置里 opened「探针」后重启生效」（probe 是注册期挂的，确实要重启）。
+- `lib/client.js` 已重建（build-client）。新增 `test/armor-save-hint.test.mjs`（3 例）。npm test exit 0。
+
+### 验证
+- node --test test/armor-save-hint.test.mjs → 3/3；npm test exit 0；check-doc-consistency（65 版本）/ check-ci-coverage（89 项）/ check-client-build / check-ui-wiring / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.60.0（433635d / release v1.60.0）；纯文案，无逻辑变更。
 ## [1.60.0] - 2026-12-17
 
 ### Added — 成熟度参与排序（maturity boost）：mature 记忆轻微加成

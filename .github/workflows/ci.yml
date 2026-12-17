@@ -208,3 +208,5 @@ jobs:
         run: node --test test/decay-prevalence.test.mjs
       - name: 成熟度参与排序（maturity boost）
         run: node --test test/memory-maturity-rank.test.mjs
+      - name: 破甲保存提示文案（立即生效）
+        run: node --test test/armor-save-hint.test.mjs
