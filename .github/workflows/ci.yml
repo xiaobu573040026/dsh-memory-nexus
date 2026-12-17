@@ -206,3 +206,5 @@ jobs:
         run: node --test test/fold-gain.test.mjs
       - name: λ-prevalence 防护（decay 低流行度跳过）
         run: node --test test/decay-prevalence.test.mjs
+      - name: 成熟度参与排序（maturity boost）
+        run: node --test test/memory-maturity-rank.test.mjs

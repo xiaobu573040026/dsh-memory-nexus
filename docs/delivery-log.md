@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.60.0 | 2026-12-17 | MINOR | 成熟度参与排序：recall 对 mature 记忆 +0.05（只加不减）+ 1 测试（→106） | 433635d | v1.60.0 | 1.59.0 |
 | 1.59.0 | 2026-12-17 | MINOR | λ-prevalence 防护：decay 候选跳过低流行度（孤儿 tag + ≥30 天）+ stats.skippedLowPrevalence + 1 测试（→105） | abbf036 | v1.59.0 | 1.58.0 |
 | 1.58.0 | 2026-12-17 | MINOR | 折叠收益判据（low-gain gate）：foldToolResultEvent savedChars < minSaving 不折 + 1 测试（→104） | 1086ed0 | v1.58.0 | 1.57.0 |
 | 1.57.0 | 2026-12-17 | MINOR | 巩固质量门禁（governed consolidation）：buildScenes poison/低可信门禁 + refused 记录 + toolbox_distill 显示 + 1 测试（→103） | ab0421a | v1.57.0 | 1.56.0 |

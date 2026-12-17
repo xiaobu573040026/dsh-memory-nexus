@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.60.0] - 2026-12-17
+
+### Added — 成熟度参与排序（maturity boost）：mature 记忆轻微加成
+
+- `lib/core/retrieve.js`：`recall` 的两条打分路径（BM25 主路径 + 语义补全路径）新增 `maturityOf(mem, now) === "mature" ? 0.05 : 0` —— mature 记忆轻微加成，**只加不减**（new 不扣分，避免「没用过 = 不好」的误伤）。
+- 补上 v1.55.0 留的口子（maturity 只做了可见、未参与打分）；`docs/memory-survey-2026-12.md` 清单 #2 的「未按等级调权」已闭环。
+- 新增 `test/memory-maturity-rank.test.mjs`（2 例）。npm test exit 0。
+
+### 验证
+- node --test test/memory-maturity-rank.test.mjs → 2/2；memory-maturity / memory-p1 回归 ✓；npm test exit 0；check-doc-consistency（64 版本）/ check-ci-coverage（88 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.59.0（abbf036 / release v1.59.0）；删掉 retrieve.js 的两处 `maturityOf(...)` 加成与 import 即可（纯打分项，无 state 变更）。
 ## [1.59.0] - 2026-12-17
 
 ### Added — λ-prevalence 防护（lambda prevalence guard）：冷门主题不轻易判遗忘
