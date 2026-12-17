@@ -200,3 +200,5 @@ jobs:
         run: node --test test/memory-maturity.test.mjs
       - name: 干扰式遗忘（decay 候选 interference 标注）
         run: node --test test/decay-interference.test.mjs
+      - name: 巩固质量门禁（buildScenes poison/低可信/refused）
+        run: node --test test/distill-quality-gate.test.mjs

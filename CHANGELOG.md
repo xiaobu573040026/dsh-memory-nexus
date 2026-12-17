@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.57.0] - 2026-12-17
+
+### Added — 巩固质量门禁（governed consolidation）：L2 场景合并前做 poison / 可信门禁
+
+- `lib/core/distill.js` 的 `buildScenes` 在生成 L2 场景卡前对同 tag 的 L1 条目做质量门：
+  - poison-resistance：`sniffInstructional(text).flagged` 的条目不复制进场景卡；
+  - quality gate：合格项（`trust` 为 verified/stated，或有 `evidence`）数量 ≥ `minHits` 才生成；
+  - auditability：被拒标签挂 `created.refused = [{tag,total,eligible,poisonSkipped,lowTrust,reason}]`。
+- `toolbox_distill` 输出显示「质量门禁跳过 N 个标签：…」。依据 arXiv 2609.33013 Phase 4「governed consolidation」；`docs/memory-survey-2026-12.md` 清单第 4 项标已做。
+- 新增 `test/distill-quality-gate.test.mjs`（4 例）。npm test exit 0。
+
+### 验证
+- node --test test/distill-quality-gate.test.mjs → 4/4；npm test exit 0；check-doc-consistency（61 版本）/ check-ci-coverage（85 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.56.0（869b799 / release v1.56.0）；删掉 `buildScenes` 的 eligible/refused 过滤与 import 即可。
 ## [1.56.0] - 2026-12-17
 
 ### Added — 干扰式遗忘（interference-based forgetting）：decay 候选标注「被更新相似记忆干扰」
