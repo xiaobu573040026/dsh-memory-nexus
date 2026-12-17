@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.65.0] - 2026-12-17
+
+### Fixed — 设置页「启用中文思考」关掉后静态 zh-thinking 段仍在 systemPrompt
+
+- `applyZhThinkingSection` 的 `want` 此前只看 `on("zh")`（模块开关），不看 `zhThinking.enabled` —— 设置页的「启用中文思考」开关（文案：关掉后闸门不再介入）关掉后，静态段 `ZH_THINKING_RULES`（要求思考用中文）仍留在 systemPrompt，与设置页/头部 pill 的「已关」显示矛盾。
+- 修：`want = on("zh") !== false && config?.zhThinking?.enabled !== false`。v1.62.0 已让 `/zh/config` 保存后调用 `refreshCaps()`，故 `applyZhThinkingSection` 会在开关变化时立即重注册（关闭→段被释放，打开→重新注册）。
+- 新增 `test/zh-enabled-section.test.mjs`（2 例）。npm test exit 0。
+
+### 验证
+- node --test test/zh-enabled-section.test.mjs → 2/2；section-reregister / section-order 回归 ✓；npm test exit 0；check-doc-consistency（69 版本）/ check-ci-coverage（93 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.64.0（c49d89f / release v1.64.0）；把 `want` 改回 `on("zh") !== false` 即可。
 ## [1.64.0] - 2026-12-17
 
 ### Fixed — /armor/policy 暴露 missing（层缺失挂在数组属性上，JSON 里丢失）

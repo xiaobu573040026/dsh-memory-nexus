@@ -216,3 +216,5 @@ jobs:
         run: node --test test/distill-refused-ui.test.mjs
       - name: /armor/policy missing 暴露
         run: node --test test/armor-policy-missing.test.mjs
+      - name: 中文思考开关控制静态段（zhThinking.enabled）
+        run: node --test test/zh-enabled-section.test.mjs
