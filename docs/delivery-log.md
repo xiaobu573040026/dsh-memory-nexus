@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.53.0 | 2026-12-17 | MINOR | 检索再巩固（markUsed salience +0.02 cap 0.85 source=use）+ 2026 上下文/记忆文献调研 docs/memory-survey-2026-12.md + 1 测试（→99） | 3478cd2 | v1.53.0 | 1.52.0 |
 | 1.52.0 | 2026-12-17 | PATCH | 模块开关立即生效：rules / zh 段可重注册（提取 applyMemoryRulesSection / applyZhThinkingSection）+ 1 测试（→98） | 1b90697 | v1.52.0 | 1.51.0 |
 | 1.51.0 | 2026-12-17 | MINOR | 创意/NSFW 破甲：hcot 类目 nsfw-fiction/creative + 05-technique 八段身份框架 + 1 测试（→97） | ab27dff | v1.51.0 | 1.50.0 |
 | 1.50.0 | 2026-12-17 | PATCH | 破甲配置持久化 + 即时生效：启动读回 config.json、armor 段可重注册 + 1 测试（→96） | d1f81dd | v1.50.0 | 1.49.0 |

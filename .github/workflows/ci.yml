@@ -192,3 +192,5 @@ jobs:
         run: node --test test/armor-nsfw.test.mjs
       - name: rules / zh 段即时重注册（模块开关）
         run: node --test test/section-reregister.test.mjs
+      - name: 检索再巩固（markUsed salience 微增）
+        run: node --test test/memory-reconsolidation.test.mjs

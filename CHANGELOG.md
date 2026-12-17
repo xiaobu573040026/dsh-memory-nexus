@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.53.0] - 2026-12-17
+
+### Added — 检索再巩固（reconsolidation upon retrieval）+ 2026 上下文/记忆文献调研
+
+- 文献调研 `docs/memory-survey-2026-12.md`：8 篇 2025–2026 上下文/记忆来源（S1–S8，摘要级，含链接），逐项对照本插件机制（distill/decay/dedup/entity/graph/retrieval/poison/provenance…）并给出 6 项可落地清单。
+- 落地第 1 项：`lib/core/memory.js` —— `SALIENCE_SOURCES` 新增 `use`；`markUsed` 对非 `manual` 记忆的 salience 微增 0.02（cap 0.85）、`salienceSource = "use"`（manual 受保护，`useCount`/`lastUsedAt` 语义不变）。依据 S4 arXiv 2605.08538「reconsolidation upon retrieval」。
+- 新增 `test/memory-reconsolidation.test.mjs`（4 例：来源白名单/微增与上限/manual 保护/反复使用不越界）。npm test exit 0。
+
+### 验证
+- node --test test/memory-reconsolidation.test.mjs → 4/4；npm test exit 0；check-ci-coverage（81 项）/ doc-consistency / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.52.0（1b90697 / release v1.52.0）；改回 `SALIENCE_SOURCES` 与 `markUsed` 两段即可（无 state/配置格式变更）。
 ## [1.52.0] - 2026-12-17
 
 ### Fixed — 模块开关改后立即生效：rules / zh 段可重注册（与 v1.50.0 armor 段同根因）
