@@ -198,3 +198,5 @@ jobs:
         run: node --test test/armor-nsfw-frame.test.mjs
       - name: 记忆成熟度（engram maturation）
         run: node --test test/memory-maturity.test.mjs
+      - name: 干扰式遗忘（decay 候选 interference 标注）
+        run: node --test test/decay-interference.test.mjs

@@ -62,7 +62,7 @@
 |---|---|---|---|
 | 1 | **检索再巩固**：`markUsed` 对非 manual 的 salience 微增（+0.02/次，cap 0.85，source=use）；manual 受保护 | S4 | ✅ **v1.53.0 已做**（`test/memory-reconsolidation.test.mjs` 4 例） |
 | 2 | engram maturation：派生 maturity 等级（基于 useCount/年龄）| S4 | ✅ **v1.55.0 已做**（`maturityOf` + /state + 记忆页；未按等级调权） |
-| 3 | 干扰式遗忘：同主题高相似但不重复的旧记忆在 decay 候选中标「被干扰」 | S4 | ⬜ 未做 |
+| 3 | 干扰式遗忘：同主题高相似但不重复的旧记忆在 decay 候选中标「被干扰」 | S4 | ✅ **v1.56.0 已做**（`findDecayCandidates` → `interference={by,sim}`，idfSim≥0.25） |
 | 4 | 巩固质量门禁：合并/蒸馏前检查证据、来源、可回退性（governed consolidation） | S1 | ⬜ 未做 |
 | 5 | 折叠收益判据：fold 前算「节省 token vs 摘要成本」，收益不足不折 | S7/S8 | ⬜ 未做（需读全文） |
 | 6 | λ-prevalence 防护：decay 阈值随新主题流行度自适应 | S1 | ⬜ 未做 |

@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.56.0] - 2026-12-17
+
+### Added — 干扰式遗忘（interference-based forgetting）：decay 候选标注「被更新相似记忆干扰」
+
+- `lib/core/decay.js`：`findDecayCandidates` 对每条候选计算 `interference = { by, sim }` —— 找「比它更新的、语义相近（`idfSim` ≥ `interferenceMinSim`，默认 0.25）的记忆」；`reason` 追加「被更新相似记忆干扰：<id>（相似度 x.xx）」。只标注，不删除、不改 salience。
+- 阈值可调：`interferenceMinSim`（>1 关闭标注）。依据 arXiv 2605.08538「interference-based forgetting」。
+- 新增 `test/decay-interference.test.mjs`（4 例：标注/无相似不标/更旧不算干扰/阈值可调）。npm test exit 0。
+- `docs/memory-survey-2026-12.md` 清单第 3 项状态更新为已做。
+
+### 验证
+- node --test test/decay-interference.test.mjs → 4/4；decay-soften 5/5 回归 ✓；npm test exit 0；check-doc-consistency（60 版本）/ check-ci-coverage（84 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.55.0（1a9e2df / release v1.55.0）；删掉 interference 标注块与 import 即可（纯只读计算）。
 ## [1.55.0] - 2026-12-17
 
 ### Added — 记忆成熟度 engram maturation（纯派生 + state/记忆页可见）
