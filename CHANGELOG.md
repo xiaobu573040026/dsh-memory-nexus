@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.62.0] - 2026-12-17
+
+### Fixed — /zh/config 保存后补 refreshCaps（与 /config 一致）
+
+- 发现：`/config` POST 改完配置会调 `refreshCaps()`（重算能力表 / 审计开关 / scope 限制），但 `/zh/config` POST 只 `persistConfig()`、不刷新 —— 同类入口行为不一致。
+- 修：`/zh/config` 的 `persistConfig()` 后补 `try { if (typeof d.refreshCaps === "function") d.refreshCaps(); } catch { }`（与 /config 同形，失败不影响保存成功）。
+- 新增 `test/zh-config-refresh.test.mjs`（2 例）。npm test exit 0。
+
+### 验证
+- node --test test/zh-config-refresh.test.mjs → 2/2；npm test exit 0；check-doc-consistency（66 版本）/ check-ci-coverage（90 项）/ check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.61.0（f5dacf4 / release v1.61.0）；删掉 /zh/config 里新增的一行 refreshCaps 即可。
 ## [1.61.0] - 2026-12-17
 
 ### Fixed — 破甲设置页文案与实现对齐：改完「立即生效」而非「下一轮生效」
