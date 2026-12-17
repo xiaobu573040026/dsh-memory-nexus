@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.70.0] - 2026-12-18
+
+### Fixed — 性能探针随开关热生效（关掉 perf 模块后仍在订阅与采样）
+
+- 缺口（与 v1.69.0 的 zh-monitor 同型）：① perf 的 `session/event`、`session/created`、`session/disposed` 订阅与 30s 内存采样只在 apply 时 `if (on("perf"))` 挂一次 —— 关掉性能模块后仍在订阅、仍在采样；② 设置页「list 探针」(`config.perf.probe`) 只在 `sessionController` 就绪那一刻判一次 —— 勾选/取消必须重启 DSH，界面还写着「重启生效」。
+- 修：`lib/index.js` 新增 `applyPerfSection()`（`refreshCaps()` 调用）：`want = on("perf")`，关闭时遍历 `offs` 退订 + `clearInterval`，开启时重挂；list 探针 `want = want && config.perf.probe === true`，安装/`restore()` 都在同一函数里（monkey-patch 可还原）。`onReady` 只记录 controller 再调它。
+- 设置页文案：「未安装（设置里打开「探针」后立即生效，无需重启）」。`test/armor-save-hint.test.mjs` 的过期断言（「perf 探针确实要重启」）同步更新为「设置页不再出现『重启生效』类文案」。
+- `lib/client.js` 已重建。新增 `test/perf-probe-switch.test.mjs`（4 例）。npm test exit 0。
+
+### 验证
+- node --test test/perf-probe-switch.test.mjs → 4/4；zh-monitor-switch / perf-empty-host / armor-save-hint 回归 ✓；npm test exit 0；check-doc-consistency（74 版本）/ check-ci-coverage（98 项）/ check-client-build / check-syntax / lint ✓
+
+### 回滚
+- 回退到 v1.69.0（6ee8636 / release v1.69.0）；删掉 `applyPerfSection` 并在原两处恢复一次性挂载即可。
 ## [1.69.0] - 2026-12-18
 
 ### Fixed — 中文思考监控随开关立即停/启（关掉后 5s 定时器仍写 zh-monitor.json）
