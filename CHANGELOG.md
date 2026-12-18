@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.95.0] - 2026-12-19
+
+> Top-5 从「最大 tool 消息」扩到「最大消息」（全角色 + role）：大头是谁、什么角色一眼看到。
+
+### Added
+- `compressRequestMessages` 的 `top` 覆盖所有角色（不再只看 tool）+ 每项带 `role` 字段；<200 字符的小消息不占位。roleChars 给比例，top 给具体哪条消息。
+- 面板 renderTokenSaver：「最大 tool 消息」→「最大消息（Top 5）」，显示 `role before→after 字符`。
+
+### Tests
+- 73 → 74（top 全角色 / role / ≥200 过滤）。
+
+### 回滚
+- 回到 v1.94.0（commit bcca8e2 / release v1.94.0）。
+
 ## [1.94.0] - 2026-12-19
 
 > 省 Token 建议从「开关层」提到「内容层」：谁是大头、压缩是否饱和。

@@ -812,3 +812,17 @@ test("v1.94.0：roleChars 大头 → tokenSaver.role-top 建议；savedPct<2 →
   const rep3 = buildTokenReport({ config: { tokenSaver: { enabled: true } }, auditRows: [] });
   assert.ok(!rep3.suggestions.map((x) => x.id).includes("tokenSaver.role-top"), "没有 requestCompress 不应有 role-top");
 });
+
+/* ===== v1.95.0：top 覆盖所有角色并带 role 字段 ===== */
+test("v1.95.0：top 覆盖所有角色（≥200 字符）并带 role", () => {
+  const big = Array.from({ length: 60 }, (_, i) => "step " + i + " loading chunk " + i + " ... ok (cache warm)").join("\n");
+  const r = compressRequestMessages([
+    { role: "system", content: big },
+    { role: "assistant", content: big },
+    { role: "user", content: "small" },
+    { role: "tool", content: big },
+  ], { minChars: 400 });
+  assert.equal(r.top.length, 3, "small 被过滤，system/assistant/tool 应入榜：" + r.top.length);
+  assert.deepEqual(r.top.map((x) => x.role).sort(), ["assistant", "system", "tool"]);
+  assert.ok(r.top.every((x) => x.before >= 200));
+});
