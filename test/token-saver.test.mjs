@@ -571,3 +571,15 @@ test("报告：始终带 compaction 只读建议，且不改请求/不降智", (
   assert.ok(rep.compaction, "报告应带 compaction：" + JSON.stringify(rep.compaction));
   assert.ok(/不改|只读/.test(rep.compaction.note), "必须声明只读不干预");
 });
+
+/* ===== 保真度验收门禁：独立脚本 + 证伪自检，接入 npm test/CI ===== */
+test("验收脚本：verify-compression-fidelity.mjs 存在、有证伪自检、已接入 npm test/CI", () => {
+  const src = fs.readFileSync(new URL("../scripts/verify-compression-fidelity.mjs", import.meta.url), "utf8");
+  assert.ok(/verifyEntities/.test(src), "应校验 critical 实体");
+  assert.ok(/反自我确认|自检/.test(src), "必须有证伪自检（防止门禁永远绿）");
+  assert.ok(/readFoldArchive/.test(src), "应验收可逆回读");
+  const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"))
+  assert.ok(String(pkg.scripts.test).includes("verify-compression-fidelity.mjs"), "须接入 npm test");
+  const ci = fs.readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  assert.ok(ci.includes("scripts/verify-compression-fidelity.mjs"), "须接入 CI");
+});

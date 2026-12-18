@@ -241,3 +241,5 @@ jobs:
         run: node --test test/token-saver.test.mjs
       - name: 省 Token 压缩效果基准（关键行保留 + JSON 不动）
         run: node scripts/bench-token-saver.mjs
+      - name: 省 Token 压缩保真度验收（critical 实体 100% + 自检）
+        run: node scripts/verify-compression-fidelity.mjs

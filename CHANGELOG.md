@@ -2,6 +2,27 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.83.0] - 2026-12-18
+
+### Added — 压缩保真度验收门禁（文献 P0 验收口径落地，可复现 + 可证伪）
+
+战略复检发现真实缺口：文献 P0 验收口径「抽压缩输出回读原文，实体/关键事实保留率 100%」此前只在单测里零散覆盖，没有独立、可复现、能证伪的端到端脚本。本版补齐。
+
+- 新增 `scripts/verify-compression-fidelity.mjs`：15 项判据，样本全部确定性构造（不依赖 git log / 时间戳，可重复运行）：
+  - critical 实体（UUID / ERR_* / 带行号路径 / URL）压缩后保留率 100%（夹在噪声中间，真正考验白名单）；
+  - 关键事实行不丢（错误码、堆栈、请求 ID、diff +/- 变更行与 @@ 头）；
+  - JSON 原样不动且仍可解析；有效压缩确实省字符（省 token 不看假象）；
+  - 折叠原文可用 archiveId 从 events.jsonl 逐字回读（可逆）；
+  - **判据自检（反自我确认）**：故意删掉 UUID / diff 变更行，确认 `verifyEntities` 与事实检查会 FAIL —— 证明门禁不是「永远绿的摆设」。
+- 实测发现并确认设计内行为：diff 中间行的历史日期会随行丢弃 —— 符合「日期/普通路径高频、只抽取展示、不强制保留」的两级实体设计，critical 实体仍 100%。
+- 接入 `package.json scripts.test` 与 `.github/workflows/ci.yml`（独立 step，单 run 键）；`test/token-saver.test.mjs` 加接线断言（脚本存在、有证伪自检、已进 npm test/CI）→ 54 例。
+
+### 验证
+- `node scripts/verify-compression-fidelity.mjs` → 15/15（含 2 项反事实自检）；全量 `npm test` exit 0（8+14+54 + 验收脚本）；lint（314 文件）/ check-ci-coverage（105 项）/ config-coverage / namespaces / ui-wiring / client-build / syntax / plugin-isolation 全过。
+
+### 回滚
+- 回退到 v1.82.0（767db0c / release v1.82.0）。本版纯验收门禁，不改压缩逻辑/配置/请求。
+
 ## [1.82.0] - 2026-12-18
 
 ### Added — 压缩边界与成本诚实建议（round6 增量调研；只读不降智）
