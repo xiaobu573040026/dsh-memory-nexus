@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.75.0] - 2026-12-18
+
+### Fixed — 破甲子插件**所有页面**的灰色系全部换掉（v1.74.0 只换了卡片图标和外层背景）
+
+- 用户原话：「破甲子插件的所有页面的灰色系 所有都要更换」。v1.74.0 只改了模块卡 grad、PageArmor 外层容器、register 主题、conv-tabs 胶囊——页面内部仍是宿主灰色（`T.label1/2/3` 文字、`T.bg1/2/3` 卡片底、`T.line1/2` 边框、按钮、pill、空态），以及独立控制台 `lib/panel` 的破甲页（`--nx-accent: var(--dsw-alias-label-primary)` 等一批「刻意无色」的灰阶定义）。
+- 客户端：`13-shell.js` 根容器加 `data-nx-scope`（当前子插件 id）；`18-register.js` 注入 `[data-nx-scope="armor"]` 规则，在破甲 scope 内重绑 8 个宿主灰色令牌（`--dsw-alias-label-primary/secondary/tertiary`、`--dsw-alias-bg-layer-1/2/3`、`--dsw-alias-border-l1/l2`）为暖色，并另有一套深色主题（`body[data-ds-dark-theme] [data-nx-scope="armor"]`）。一处重绑，破甲的状态页、设置页、顶栏、侧栏内所有 `T.*` 引用自动变暖；其它子插件不受影响（选择器只在破甲 scope 匹配）。
+- 独立控制台 `lib/panel/theme.css`：破甲页 `[data-nx-plugin="armor"]` 的 accent / accent-soft / accent-glow / surface / border / grad / grad-soft / accent-color / nav dot / badge 全部从灰阶换成熔岩橙红；并把 `--text`、`--text-2`、`--text-3`、`--bg`、`--bg-2`、`--surface-2`、`--surface-3`、`--line`、`--line-2`、`--line-3` 重绑为暖色（浅色 + 深色两套）。
+- `02-tokens.js`：`navBtnOn` 的激活态背景与 `brandMark` 的阴影原来写死紫色（`rgba(124,92,255,...)`），改为跟随 `--nx-accent` / `--nx-accent-2` 派生 —— 破甲 scope 下也变暖。
+- `test/armor-color.test.mjs` 扩到 12 例（新增：13-shell data-nx-scope、18-register 浅/深色两套重绑、panel 破甲灰块全换、panel 灰变量重绑、tokens 去硬编码紫）。`lib/client.js` 已重建。
+
+### 验证
+- `node --test test/armor-color.test.mjs` → 12/12。全量 `npm test` exit 0（102 项）；check-ui-colors / ui-wiring / client-build / doc-consistency（79 版本）/ hot-reload / ci-coverage / syntax / lint / plugin-isolation / route-auth ✓
+- 控制台（`lib/panel`）是独立 HTML，重启 DSH 或重新打开 `/api/panel` 即生效；客户端控制页需重启 DSH / 重载客户端。
+
+### 回滚
+- 回退到 v1.74.0（37cac2f / release v1.74.0）。仅回退本轮：撤掉 `[data-nx-scope="armor"]` 规则、`data-nx-scope` 属性、panel 破甲块重绑、tokens 两处派生。
+
 ## [1.74.0] - 2026-12-18
 
 ### Fixed — 破甲子插件去灰，统一为熔岩橙红品牌色

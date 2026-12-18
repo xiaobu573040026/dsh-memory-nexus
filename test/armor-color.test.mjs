@@ -79,3 +79,55 @@ test('会话标签胶囊 14-conv-tabs 的破甲色非灰', () => {
   assert.ok(m, 'conv-tabs 应有破甲胶囊色');
   assert.ok(hexToHsl(m[1]).s > 30, '破甲胶囊仍是灰（饱和度 ' + hexToHsl(m[1]).s.toFixed(0) + '）');
 });
+
+/* ===== 第二轮（2026-12-18）：破甲子插件**所有页面**的灰色系全部换掉 ===== */
+/* 用户原话：「破甲子插件的所有页面的灰色系 所有都要更换」。上次只换了卡片图标和外层背景，*/
+/* 页面里的文字/卡片/边框/按钮仍走 T.label/T.bg/T.line 宿主灰 —— 这次在破甲容器上重绑这些令牌。*/
+
+test('13-shell：根容器带 data-nx-scope（供破甲主题规则挂载）', () => {
+  assert.ok(/data-nx-scope/.test(SHELL), '13-shell 应有 data-nx-scope 属性');
+  assert.ok(/"data-nx-scope"\s*:\s*scope/.test(SHELL) || /"data-nx-scope"\s*:\s*scope\b/.test(SHELL), 'data-nx-scope 应绑定当前 scope');
+});
+
+test('18-register：破甲 scope 重绑灰色令牌（浅色主题）', () => {
+  const src = fs.readFileSync(new URL('../lib/client/18-register.js', import.meta.url), 'utf8');
+  assert.ok(/\[data-nx-scope="armor"\]/.test(src), '应有 [data-nx-scope="armor"] 规则');
+  const i = src.indexOf('[data-nx-scope="armor"]');
+  const seg = src.slice(i, i + 700);
+  for (const v of ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-layer-3', '--dsw-alias-border-l1', '--dsw-alias-border-l2']) {
+    assert.ok(seg.includes(v), '破甲 scope 应重绑 ' + v);
+  }
+});
+
+test('18-register：破甲 scope 深色主题另有一套', () => {
+  const src = fs.readFileSync(new URL('../lib/client/18-register.js', import.meta.url), 'utf8');
+  assert.ok(/body\[data-ds-dark-theme\]\s+\[data-nx-scope="armor"\]/.test(src), '应有深色主题的破甲 scope 规则');
+});
+
+test('panel/theme.css：破甲页不再用灰作 accent / grad / accent-color / nav / badge', () => {
+  const css = fs.readFileSync(new URL('../lib/panel/theme.css', import.meta.url), 'utf8');
+  /* accent 必须是暖色，不是 label-primary 灰 */
+  const m = css.match(/\[data-nx-plugin="armor"\]\s*\{([\s\S]*?)\}/);
+  assert.ok(m, '应找到 [data-nx-plugin="armor"] 块');
+  assert.ok(/--nx-accent:\s*#ff6b35/i.test(m[1]), '破甲 --nx-accent 应为暖色 #ff6b35');
+  assert.ok(!/--nx-accent:\s*var\(--dsw-alias-label-primary\)/.test(m[1]), '破甲 accent 不应再用 label-primary 灰');
+  assert.ok(!/--dsw-alias-label-secondary\)\s*0%,\s*var\(--dsw-alias-label-tertiary\)/.test(css), '破甲 --grad 不应再用灰阶渐变');
+  assert.ok(!/\[data-nx-plugin="armor"\][^{]*input[^{]*\{[^}]*accent-color:\s*var\(--dsw-alias-label-secondary\)/.test(css), '破甲 accent-color 不应再用灰');
+  assert.ok(!/\.nav-group\[data-nx-plugin="armor"\]\s+\.nav-label\s*>\s*i\s*\{[^}]*background:\s*var\(--dsw-alias-label-tertiary\)/.test(css), '破甲 nav dot 不应再用灰');
+  assert.ok(!/\.nav-group\[data-nx-plugin="armor"\]\s+button\[aria-current="page"\]\s+\.badge\s*\{[^}]*background:\s*var\(--dsw-alias-label-secondary\)/.test(css), '破甲 badge 不应再用灰');
+});
+
+test('panel/theme.css：破甲页重绑文字/边框/底色灰变量为暖色', () => {
+  const css = fs.readFileSync(new URL('../lib/panel/theme.css', import.meta.url), 'utf8');
+  const m = css.match(/\[data-nx-plugin="armor"\]\s*\{([\s\S]*?)\}/);
+  assert.ok(m, '应找到 armor 块');
+  for (const v of ['--text', '--text-2', '--text-3', '--bg', '--bg-2', '--surface-2', '--surface-3', '--line', '--line-2', '--line-3', '--surface']) {
+    assert.ok(m[1].includes(v + ':'), '破甲页应重绑 ' + v);
+  }
+});
+
+test('02-tokens：激活态/品牌阴影不再写死紫色（跟随 --nx-accent）', () => {
+  const t = fs.readFileSync(new URL('../lib/client/02-tokens.js', import.meta.url), 'utf8');
+  assert.ok(!/rgba\(124,92,255,\.45\)/.test(t), 'brandMark 阴影不应写死紫');
+  assert.ok(!/rgba\(124,92,255,\.22\)/.test(t), 'navBtnOn 背景不应写死紫');
+});

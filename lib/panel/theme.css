@@ -172,18 +172,48 @@ body[data-ds-dark-theme] {
   --nx-serif: "Songti SC", "SimSun", "Noto Serif SC", serif;
 }
 
-/* 🛡️ 破甲 —— 极简黑白。 */
+/* 🛡️ 破甲 —— 熔岩橙红（2026-12-18 用户要求：所有页面不要灰）。 */
 /*
- * 刻意不给颜色。这一页的核心是「如实告诉你现在能做到哪一档」，
- * 彩色会让人误以为「有颜色 = 已生效」，而 3 个档位里有 2 个在 0.3.0-rc.1 上不可用。
- * 用 ✓ / ○ / ✗ + 灰度表达，反而更诚实。
+ * 2026-12-18 起破甲有自己的品牌色（#ff6b35/#ffb020/#ff9166），不再「刻意无色」。
+ * 原注释写「灰度更诚实」，但用户明确要求破甲所有页面去掉灰色系 —— 以用户为准。
+ * 该页所有文字/边框/底色变量一并重绑为暖色，避免残留宿主灰。
  */
 [data-nx-plugin="armor"] {
-  --nx-accent: var(--dsw-alias-label-primary);
-  --nx-accent-soft: var(--dsw-alias-bg-layer-2);
-  --nx-accent-glow: transparent;
-  --nx-surface: var(--dsw-alias-bg-base);
-  --nx-border: var(--dsw-alias-border-l2);
+  --nx-accent: #ff6b35;
+  --nx-accent-soft: color-mix(in srgb, #ff6b35 14%, transparent);
+  --nx-accent-glow: color-mix(in srgb, #ff6b35 32%, transparent);
+  --nx-surface: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 92%, #ff6b35);
+  --nx-border: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, #ff6b35 20%);
+  /* 页面内灰变量全部换暖色 */
+  --text: #3d1c0a;
+  --text-2: #8a4a24;
+  --text-3: #b06a3c;
+  --bg: #fff8f2;
+  --bg-2: #fff1e4;
+  --surface: #fff4ec;
+  --surface-2: #ffeadb;
+  --surface-3: #ffe0cc;
+  --line: #f3c9ae;
+  --line-2: #eab392;
+  --line-3: #e0a886;
+}
+body[data-ds-dark-theme] [data-nx-plugin="armor"] {
+  --nx-accent: color-mix(in srgb, #ff6b35 86%, white);
+  --nx-accent-soft: color-mix(in srgb, #ff6b35 18%, transparent);
+  --nx-accent-glow: color-mix(in srgb, #ff6b35 36%, transparent);
+  --nx-surface: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 90%, #ff6b35);
+  --nx-border: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, #ff6b35 24%);
+  --text: #ffe9dc;
+  --text-2: #ffc9a3;
+  --text-3: #e8a87c;
+  --bg: #1f130d;
+  --bg-2: #291810;
+  --surface: #2a1a12;
+  --surface-2: #33201a;
+  --surface-3: #3d271e;
+  --line: #5a3828;
+  --line-2: #6e4632;
+  --line-3: #7a4e38;
 }
 
 /* ⚡ 性能 —— 琥珀。横向条形图，颜色按「开销冷热」映射。 */
@@ -370,13 +400,12 @@ body[data-ds-dark-theme] {
     color-mix(in srgb, var(--nx-accent) 8%, transparent));
 }
 
-/* 破甲页是刻意的无色页：不给渐变，用中性灰阶（否则「有颜色 = 已生效」的错觉） */
+/* 破甲页渐变：暖色（2026-12-18 去灰） */
 [data-nx-plugin="armor"] {
-  --grad: linear-gradient(135deg,
-    var(--dsw-alias-label-secondary) 0%, var(--dsw-alias-label-tertiary) 100%);
+  --grad: linear-gradient(135deg, #ff6b35 0%, #ffb020 100%);
   --grad-soft: linear-gradient(135deg,
-    color-mix(in srgb, var(--dsw-alias-label-secondary) 14%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-tertiary) 8%, transparent));
+    color-mix(in srgb, #ff6b35 22%, transparent),
+    color-mix(in srgb, #ffb020 12%, transparent));
 }
 
 /* 子插件的视觉标记：左侧一道 2px 主题色竖线，进页面就知道在哪 */
@@ -421,11 +450,11 @@ body[data-ds-dark-theme] {
   accent-color: var(--nx-accent);
 }
 
-/* 破甲页例外：滑块用中性灰阶，不要任何色相 */
+/* 破甲页滑块/开关：暖色（去灰） */
 [data-nx-plugin="armor"] input[type="range"],
 [data-nx-plugin="armor"] input[type="checkbox"],
 [data-nx-plugin="armor"] input[type="radio"] {
-  accent-color: var(--dsw-alias-label-secondary);
+  accent-color: #ff6b35;
 }
 
 /* 开关（.sw）已用变量，这里确保 track 也跟随 */
@@ -549,9 +578,9 @@ body[data-ds-dark-theme] {
   flex: 0 0 auto;
 }
 
-/* 破甲组刻意无色：小圆点用中性色 */
+/* 破甲组小圆点：暖色（去灰） */
 .nav-group[data-nx-plugin="armor"] .nav-label > i {
-  background: var(--dsw-alias-label-tertiary);
+  background: #ff6b35;
 }
 
 /* 分组前的分隔线 */
@@ -584,7 +613,7 @@ body[data-ds-dark-theme] {
   color: #fff;
 }
 
-/* 破甲组：徽标用中性深色，不要白字压在浅灰上 */
+/* 破甲组徽标：暖色（去灰） */
 .nav-group[data-nx-plugin="armor"] button[aria-current="page"] .badge {
-  background: var(--dsw-alias-label-secondary);
+  background: #ff6b35;
 }

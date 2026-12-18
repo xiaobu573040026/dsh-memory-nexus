@@ -1,6 +1,6 @@
 {
   "name": "dsh-toolbox",
-  "version": "1.74.0",
+  "version": "1.75.0",
   "type": "module",
   "description": "DSH 插件工具箱（dsh-toolbox）：5 个子插件一体（记忆宫殿 / 上下文观测 / 中文思考 / 破甲 / 性能体检）。21 个 toolbox_* 工具、25 条 HTTP 路由、89 个配置键、7 页面板；零运行时依赖。",
   "main": "lib/index.js",
