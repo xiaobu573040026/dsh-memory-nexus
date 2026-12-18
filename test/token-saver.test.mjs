@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, TS_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -473,4 +473,51 @@ test("配置：tokenSaver.alertThreshold 存在且 normalizeConfig 带出", asyn
   const { DEFAULT_CONFIG, normalizeConfig } = await import("../lib/core/config.js");
   assert.equal(DEFAULT_CONFIG.tokenSaver.alertThreshold, 1000);
   assert.equal(normalizeConfig({ tokenSaver: { alertThreshold: 500 } }).tokenSaver.alertThreshold, 500);
+});
+
+/* ===== TTL/成本感知（文献 P2：5min 写 1.25x / 1h 写 2x / 读 0.1x；只读建议不改请求） ===== */
+test("ttlAdvice：短停顿（<1h）推荐默认 5min，不推荐 1h", () => {
+  const r = ttlAdvice({ inputTokens: 40000, cacheReadTokens: 30000, idleHours: 0.02, provider: "anthropic" });
+  assert.equal(r.shortTtlMinutes, 5);
+  assert.equal(r.longTtlHours, 1);
+  assert.equal(r.recommend, "short", "短停顿应推荐 5min TTL：" + JSON.stringify(r));
+  assert.ok(/0\.1/.test(r.reason) || /读/.test(r.reason), "应说明读 0.1x 的依据");
+});
+
+test("ttlAdvice：长停顿（>=1h）推荐 1h TTL（避免 5min 反复重写）", () => {
+  const r = ttlAdvice({ inputTokens: 40000, cacheReadTokens: 30000, idleHours: 0.5, provider: "anthropic" });
+  assert.equal(r.recommend, "long", "长停顿应推荐 1h TTL：" + JSON.stringify(r));
+  assert.ok(r.netCost.long < r.netCost.short, "1h 净成本应低于 5min：" + JSON.stringify(r.netCost));
+});
+
+test("ttlAdvice：净成本模型随命中率变化（命中高更省钱）", () => {
+  const low = ttlAdvice({ inputTokens: 100000, cacheReadTokens: 1000, idleHours: 0.02 });
+  const high = ttlAdvice({ inputTokens: 100000, cacheReadTokens: 90000, idleHours: 0.02 });
+  assert.ok(high.netCost.short < low.netCost.short, "高命中率净成本应更低");
+  assert.ok(high.cacheHitRatio > low.cacheHitRatio);
+});
+
+test("ttlAdvice：无 usage 时返回 null（不编造），且 OpenAI 默认 30min", () => {
+  assert.equal(ttlAdvice({}), null, "无 inputTokens 应返回 null");
+  const oa = ttlAdvice({ inputTokens: 40000, cacheReadTokens: 30000, idleHours: 0.2, provider: "openai" });
+  assert.equal(oa.shortTtlMinutes, 30, "OpenAI 默认 30min");
+  assert.equal(oa.recommend, "short");
+});
+
+/* ===== 报告接入：usage 带 time + idleHours 时在报告里出 ttl 建议 ===== */
+test("报告：带 usage + idleHours 时出 ttl 字段", () => {
+  const rep = buildTokenReport({
+    config: { tokenSaver: { enabled: true } }, auditRows: [],
+    usage: { inputTokens: 40000, cacheReadTokens: 30000, totalTokens: 42000, time: "2026-12-18T12:00:00Z" },
+    idleHours: 0.5,
+  });
+  assert.ok(rep.ttl, "报告应带 ttl 建议：" + JSON.stringify(rep.ttl));
+  assert.ok(["short", "long"].includes(rep.ttl.recommend));
+  assert.ok(rep.ttl.reason);
+  assert.ok(rep.ttl.note.includes("不改请求"), "必须声明只读不干预");
+});
+
+test("报告：无 usage 时 ttl=null（不编造）", () => {
+  const rep = buildTokenReport({ config: {}, auditRows: [] });
+  assert.equal(rep.ttl, null);
 });

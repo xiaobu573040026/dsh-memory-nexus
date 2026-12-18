@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.80.0] - 2026-12-18
+
+### Added — TTL/成本感知（文献 P2 最后一项；只读建议，不改请求）
+
+依据 `work/token-saver-research-papers.md`：Anthropic 写 5min=1.25x / 1h=2x、读=0.1x，默认 5min；OpenAI 写 1.25x、读=0.1x，默认 30min；1h TTL 只在净成本更低时选，不做「每轮重写摘要」。
+
+- `lib/core/token-saver.js` 新增 `ttlAdvice(facts)`：净成本模型（命中走读价 0.1x、未命中走写价；停顿 > shortTTL 则短缓存过期需重写），返回 `{ shortTtlMinutes, longTtlHours, cacheHitRatio, idleHours, shortExpires, netCost:{short,long}, recommend, reason, note }`。踩坑：初版把命中当额外成本，导致「命中率高反而更贵」——已纠正为命中走读价。
+- `buildTokenReport` 接入：有 usage + provider + idleHours 时出 `ttl` 字段（无 usage 时 null，不编造）。`index.js` 把 `lastUsage.time` 推成 idleHours 并传 provider。
+- 配置：`tokenSaver.provider`（`anthropic` | `openai`，默认 anthropic），进 `normalizeConfig` 与设置页 CFG_GROUPS；配置键总数 101 → 102。
+- 客户端 `PageTokenSaver` 与控制台 `page-tokensaver` 加「缓存 TTL」展示（推荐 + 理由 + 「只读建议不改请求」声明）。
+- `test/token-saver.test.mjs` 46 例（新增：短/长停顿推荐、净成本随命中率变化、OpenAI 30min、无 usage 为 null、报告接入）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 46/46；全量 `npm test` exit 0（104 项）；check-config-coverage（102 键 · CFG_GROUPS 13 组 / 89 字段）、check-config-namespaces（tokenSaver 12 键）、ui-wiring、client-build（4235 行）、lint、syntax 全过。
+
+### 回滚
+- 回退到 v1.79.0（8bc2257 / release v1.79.0）。本版纯只读建议，不改任何请求/缓存前缀；停用只需切回旧 provider 配置。
+
 ## [1.79.0] - 2026-12-18
 
 ### Added — 分账告警：top-3 token 大户 + 可配置阈值（文献 P2，对标 Claude Code /usage Share 行）
