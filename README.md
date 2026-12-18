@@ -8,6 +8,8 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。6 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.88.0（2026-12-19）**：请求层压缩离线回放 — 真实会话 693 条 tool 消息里 362 条被压、省 62.1%（1,137,585 字符 ≈379,193 token），幂等/非 tool 不变/critical 丢失 0；回放脚本 + 3 条测试。
+>
 > 🆕 **v1.87.0（2026-12-19）**：请求层压缩记账 — `summarizeTokenSaverEvents` 汇总 request-compress 事件，`totals.saving` / `byOwner.tokenSaver` / `/state` / 面板都看得到请求层省了多少；63 测试。
 >
 > 🆕 **v1.86.0（2026-12-19）**：请求层压缩（opt-in `tokenSaver.compressRequest`）— 在 `llm/stream` 里压 tool 消息（完整请求消息），实机 folds=0 也能省；幂等、可逆回读、fail-open。

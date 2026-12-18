@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.88.0] - 2026-12-19
+
+### Added — 请求层压缩离线回放（把「能省多少」跑在真实会话上）
+
+v1.86.0 加了请求层压缩、v1.87.0 加了记账，但「真实会话里到底省多少、会不会摘要套摘要、会不会动到 system/user」没有可复现的证据。本轮补离线回放的验收脚本与测试。
+
+- `scripts/replay-request-compress.mjs`：读 `~/.dsh/sessions` 里的 tool/result 文本，拼成 messages 批跑 `compressRequestMessages`；输出 sessions / messages / toolMessages / compressed / savedChars / savedTokens / savedPct / idempotent / nonToolIntact / criticalLost / archives；`--json` 给机器读，默认给人读；任一判据不满足时 exit 1。只读，不写会话内容。
+- `test/replay-request-compress.test.mjs`：3 条用例（构造会话日志 → 断言有压缩/省字符/幂等/非 tool 不变/critical 不丢；空目录 → 0 会话不报错；npm test 接入断言）。接入 `npm test`（105 → 106 条）与 `.github/workflows/ci.yml`。
+- 实测（本机真实会话，只读回放）：8 批 / 709 条消息 / 693 条 tool 消息 / 362 条被压 / 省 1,137,585 字符（约 379,193 token，占消息内容 62.1%）/ 幂等 ✓ / 非 tool 消息不变 ✓ / critical 实体丢失 0。
+- 调研（work/token-saver-research-2026-12-19.md，不入库）：LLMLingua（小模型逐 token 删，不采纳：改写代码/JSON 语义）、leanctx「loss-tolerance routing」（按段分类定压缩强度，与本项目 classify+POLICY 同思路，佐证）。本轮无新配置键。
+
+### 验证
+- `node --test test/replay-request-compress.test.mjs` → 3/3；全量 `npm test` exit 0；`check-ci-coverage` 106 条全部在 CI 里；lint（317 文件）/ imports / eol 全过。
+
+### 回滚
+- 回退到 v1.87.0（commit 042e5e8 / release v1.87.0）。仅移除回放：删 `scripts/replay-request-compress.mjs` 与 `test/replay-request-compress.test.mjs`，并从 npm test / ci.yml 去掉对应行。
+
 ## [1.87.0] - 2026-12-19
 
 ### Added — 请求层压缩记账：压缩了就要能看见省了多少（分账诚实性接上 v1.86.0）
