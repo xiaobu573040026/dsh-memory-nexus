@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.74.0] - 2026-12-18
+
+### Fixed — 破甲子插件去灰，统一为熔岩橙红品牌色
+
+- 用户反馈：破甲的图标和控制页面是灰色系，要求换成不同的好看颜色。破甲此前在五处用中性灰（其它子插件都有彩色，唯独破甲灰，视觉突兀且正是本仓库反复出现的「还是灰」同源问题）：① 工具箱模块卡徽标/顶部彩条/边框（`13-shell.js` `grad:["#71767f","#a9aeb9"]`）；② 控制页 `PageArmor` 整片走全局中性 token、无品牌色背景；③ 注册表主题变量 `--nx-accent`（`18-register.js` `armor:["#71767f",...]`）；④ 会话标签胶囊「破甲」（`14-conv-tabs.js` `c:"#71767f"`）。
+- 选色：色环上避开中文思考的玫红 `#e11d48`（345°）与性能的琥珀黄 `#f59e0b`（40°），落到二者之间的 **熔岩橙红 `#ff6b35 / #ffb020 / #ff9166`（15°）** —— 既贴「破甲/火焰」语义，又与其它模块明显不同（上一稿的珊瑚红 `#ff4d6d` 与玫红几乎同色，已废弃）。
+- 修：`PageArmor` 外层容器重绑 `--nx-accent*` 为破甲色（页内数字渐变/滑块/flash 自动跟随）+ 顶部一层极淡暖色晕染背景 + 卡片描边 + 标题「破甲 / Armor」渐变文字；`13-shell` 的 `grad`、`18-register` 的 `armor` 三值、`14-conv-tabs` 的破甲胶囊 `c` 全部换成同一套熔岩色。bundle 重建。
+- `18-register.js` 原注释写「破甲刻意无色，避免有颜色=已生效的误读」，属旧的自我克制；按用户明确要求改彩色，注释同步更新（该误读由页面各自开/关文案承载，不靠画灰）。
+- 新增 `test/armor-color.test.mjs`（6 例：grad 饱和度、PageArmor 重绑、着色背景、bundle 同步、register 三值、conv-tabs 胶囊）。
+
+### 验证
+- `node --test test/armor-color.test.mjs` → 6/6。全量 `npm test` exit 0（102 项）；check-ui-colors / check-ui-wiring / check-client-build / check-doc-consistency（78 版本）/ check-hot-reload / ci-coverage / syntax / lint ✓
+- 控制页换色需重启 DSH 或重载客户端后在面板可见（React 内联样式随 bundle 更新）。
+
+### 回滚
+- 回退到 v1.73.0（2d50449 / release v1.73.0）。仅想去灰：把上述五处的 `#ff6b35/#ffb020/#ff9166` 还原即可。
+
 ## [1.73.0] - 2026-12-18
 
 ### Changed — 工具随模块开关即时装卸（启动时关着的模块，打开后工具立即出现，不再需要重启 DSH）

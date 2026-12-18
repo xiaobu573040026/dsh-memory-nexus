@@ -235,3 +235,5 @@ jobs:
         run: node --test test/zh-req-probe-switch.test.mjs
       - name: 工具随模块开关即时装卸
         run: node --test test/tool-registry-switch.test.mjs
+      - name: 破甲配色去灰
+        run: node --test test/armor-color.test.mjs

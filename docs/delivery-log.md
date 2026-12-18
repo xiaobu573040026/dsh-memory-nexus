@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.74.0 | 2026-12-18 | PATCH | 破甲子插件去灰→熔岩橙红（卡片图标/控制页背景/register/conv-tabs 五处统一）+ 1 测试（→119） | 37cac2f | v1.74.0 | 1.73.0 |
 | 1.73.0 | 2026-12-18 | MINOR | 工具随模块开关即时装卸（tool-registry + applyToolRegistrationSection，执行期 guard 保留）+ 隔离门禁断言更新 + harness 假宿主对齐 + 1 测试（→118） | 2d50449 | v1.73.0 | 1.72.0 |
 | 1.72.0 | 2026-12-18 | MINOR | 热生效门禁 check-hot-reload（apply*Section ⊆ refreshCaps；hooks mount 返回 off）+ 补 3 个 hook 的 off + 1 门禁脚本（→117） | 2683eed | v1.72.0 | 1.71.0 |
 | 1.71.0 | 2026-12-18 | PATCH | 请求配置探针随开关热生效（applyZhReqProbeSection）+ request hook 返回 off + 1 测试（→116） | 87f81f4 | v1.71.0 | 1.70.0 |
