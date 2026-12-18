@@ -752,3 +752,34 @@ test("报告：requestCompress 透传 totalChars / savedPct / top", () => {
   assert.equal(base.requestCompress.savedPct, 0);
   assert.ok(Array.isArray(base.requestCompress.top) && base.requestCompress.top.length === 0);
 });
+
+/* ===== v1.93.0：请求字符构成的角色分桶（system/user/assistant/tool） ===== */
+test("roleChars：按角色分桶 + summarize 累加 + report 透传", () => {
+  const out = compressRequestMessages([
+    { role: "system", content: "sys" },
+    { role: "user", content: "hello" },
+    { role: "assistant", content: "ok!" },
+    { role: "tool", content: bigLog },
+  ], { minChars: 400 });
+  assert.equal(out.roleChars.system, 3);
+  assert.equal(out.roleChars.user, 5);
+  assert.equal(out.roleChars.assistant, 3);
+  assert.ok(out.roleChars.tool > 400);
+  const sumAll = out.roleChars.system + out.roleChars.user + out.roleChars.assistant + out.roleChars.tool + out.roleChars.other;
+  assert.equal(sumAll, out.totalChars, "各角色之和应等于 totalChars");
+  const sum = summarizeTokenSaverEvents([
+    { kind: "request-compress", totalChars: 100, roleChars: { system: 10, user: 20, assistant: 30, tool: 40, other: 0 } },
+    { kind: "request-compress", totalChars: 50, roleChars: { system: 5, user: 5, assistant: 10, tool: 30, other: 0 } },
+    { kind: "loop", totalChars: 999, roleChars: { system: 999, user: 0, assistant: 0, tool: 0, other: 0 } },
+  ]);
+  assert.equal(sum.roleChars.system, 15);
+  assert.equal(sum.roleChars.user, 25);
+  assert.equal(sum.roleChars.assistant, 40);
+  assert.equal(sum.roleChars.tool, 70);
+  const rep = buildTokenReport({ config: {}, auditRows: [], requestCompress: sum });
+  assert.equal(rep.requestCompress.roleChars.tool, 70);
+  assert.equal(rep.requestCompress.roleChars.system, 15);
+  const base = buildTokenReport({ config: {}, auditRows: [] });
+  assert.equal(base.requestCompress.roleChars.tool, 0);
+  assert.equal(base.requestCompress.roleChars.other, 0);
+});

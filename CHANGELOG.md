@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.93.0] - 2026-12-19
+
+> 请求层压缩报告加「字符构成」：72 万字符的大头在哪，一眼看到。
+
+### Added
+- `compressRequestMessages` 返回新增 `roleChars`（system / user / assistant / tool / other 各角色内容字符数，合计 = totalChars）。
+- `summarizeTokenSaverEvents` 汇总新增 `roleChars`（累加）；`buildTokenReport` 的 requestCompress 透传 `roleChars`（缺省全 0）。
+- `lib/index.js`：request-compress 事件写入 `roleChars`。
+- 面板 renderTokenSaver 加「字符构成」行；设置页省 Token 卡片同。
+- 测试 71 → 72（roleChars 分桶 / 累加 / 透传）。
+
+### 实测（0.3.0-rc.4 实机，2026-12-19）
+- token-saver-events.jsonl：124 条 request-compress；`changed` 累计 255；`savedChars` 426,879 / `savedTokens` 142,303；`totalChars` 累计 101,477,372 → 全时段 savedPct 0.42%。
+- 首条（历史 tool 全量压缩）changed=49 / 省 88,980 / 17.3%；其后多数每条省约 1 千字符 —— 压缩在首次已饱和，之后只压新出现的 tool 消息。
+
+### 回滚
+- 回到 v1.92.0（commit 8b57d4b / release v1.92.0）。
+
 ## [1.92.0] - 2026-12-19
 
 > DSH 0.3.0-rc.4 兼容 + 性能修复（开两个会话不再卡）。
