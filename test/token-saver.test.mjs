@@ -719,3 +719,36 @@ test("compressRequestMessages：缓存达上限淘汰一半（不全清）", () 
   assert.ok(cache.size <= 100, "缓存有界：" + cache.size);
   assert.ok(cache.size >= 50, "淘汰一半后仍保留：" + cache.size);
 });
+
+/* ===== 请求层压缩占比与最大消息（v1.91.0）：报告里能看出「省了多少比例、哪条最占 token」 ===== */
+test("summarizeTokenSaverEvents：totalChars / savedPct / top（top 取最新一条）", () => {
+  const s = summarizeTokenSaverEvents([
+    { kind: "request-compress", changed: 1, savedChars: 100, savedTokens: 30, totalChars: 1000, top: [{ before: 500, after: 200, head: "x" }] },
+    { kind: "request-compress", changed: 1, savedChars: 100, savedTokens: 30, totalChars: 1000, top: [{ before: 600, after: 100, head: "y" }] },
+  ]);
+  assert.equal(s.totalChars, 2000);
+  assert.equal(s.savedPct, 10, "200/2000 = 10%：" + s.savedPct);
+  assert.ok(Array.isArray(s.top) && s.top.length === 1);
+  assert.equal(s.top[0].before, 600, "top 取最新一条");
+});
+
+test("compressRequestMessages：返回 totalChars 与 top（最大 tool 消息降序、首行 ≤60）", () => {
+  const big2 = bigLog + "\n" + bigLog;
+  const r = compressRequestMessages([{ role: "user", content: "hi" }, { role: "tool", content: bigLog }, { role: "tool", content: big2 }], { minChars: 400 });
+  assert.ok(r.totalChars >= bigLog.length + big2.length, "总字符应含全部消息：" + r.totalChars);
+  assert.equal(r.top.length, 2);
+  assert.equal(r.top[0].before, big2.length, "最大的排第一");
+  assert.ok(r.top[0].before >= r.top[1].before);
+  assert.ok(typeof r.top[0].head === "string" && r.top[0].head.length <= 60, "首行线索 ≤60");
+  assert.ok(r.top[0].after < r.top[0].before, "压缩后字符应更小");
+});
+
+test("报告：requestCompress 透传 totalChars / savedPct / top", () => {
+  const rep = buildTokenReport({ config: {}, auditRows: [], requestCompress: { events: 1, changed: 1, savedChars: 200, savedTokens: 60, totalChars: 1000, savedPct: 20, top: [{ before: 500, after: 100, head: "x" }] } });
+  assert.equal(rep.requestCompress.savedPct, 20);
+  assert.equal(rep.requestCompress.totalChars, 1000);
+  assert.ok(Array.isArray(rep.requestCompress.top) && rep.requestCompress.top.length === 1);
+  const base = buildTokenReport({ config: {}, auditRows: [] });
+  assert.equal(base.requestCompress.savedPct, 0);
+  assert.ok(Array.isArray(base.requestCompress.top) && base.requestCompress.top.length === 0);
+});

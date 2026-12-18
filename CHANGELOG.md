@@ -2,6 +2,25 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.91.0] - 2026-12-19
+
+### Added — 请求层压缩报告可看「省了多少比例、哪条 tool 消息最占 token」
+
+此前报告只有累计字符/token，看不出占比，也看不出是哪条消息在烧 token。
+
+- `compressRequestMessages` 返回新增 `totalChars`（本次 messages 内容总字符）与 `top`（最大的 5 条 tool 消息：`before` / `after` 字符数 + `head` 首行 ≤60 字符）。
+- `summarizeTokenSaverEvents` 汇总新增 `totalChars`、`savedPct`（saved / total × 100，保留 1 位）、`top`（取最新一条事件的 top，代表最近一次请求的最大 tool 消息）。
+- `buildTokenReport` 的 `requestCompress` 透传 `totalChars` / `savedPct` / `top`（不传时给 0 与空数组）。
+- `lib/index.js`：`request-compress` 事件写入 `totalChars` 与 `top`。
+- 展示：客户端设置页「省 Token」KPI 行加「省 X%」；面板 `renderTokenSaver` 的请求层压缩行加百分比，并新增「最大 tool 消息」行（before→after 字符）。
+- 测试 68 → **71**（汇总字段、compressRequestMessages 返回、报告透传）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 71/71；全量 `npm test` exit 0；lint（317 文件）/ client-build / ui-wiring / panel-script 全过。
+
+### 回滚
+- 回退到 v1.90.0（commit 66181c5 / release v1.90.0）。仅停用展示：去掉 top/savedPct 相关字段即可（旧事件行缺字段时按 0/空处理）。
+
 ## [1.90.0] - 2026-12-19
 
 ### Added — 实机验收看「开关 ↔ 证据」是否一致；缓存淘汰不再全清
