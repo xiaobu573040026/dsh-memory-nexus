@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.113.0] - 2026-12-19
+
+> 离线验证 1.110 的 user 重复行去重：最近 100 条 user 消息 116,982 → 省 52,178（44.6%），after.user 64,804；最近 300 条 144,106 / 321,879（44.8%）。
+
+### Verified
+- 用 session-6f155358 的真实 user/message 文本（最近 100 / 300 条）跑 compressRequestMessages：
+  - 100 条：total 116,982 → saved 52,178（44.6%），after.user 64,804，changed 85。
+  - 300 条：total 321,879 → saved 144,106（44.8%）。
+- 踩坑：Node ESM 在同一进程里对同一 file URL 复用旧模块实例 —— 重新 import 需带 `?v=N`；本次先得 0 saved 的假象，加 query 重载后正常。1.110 逻辑无误。
+
+### 回滚
+- 回到 v1.112.0（commit 5a2d000 / release v1.112.0）。
+
 ## [1.112.0] - 2026-12-19
 
 > 新增只读统计脚本 scripts/token-saver-stats.mjs：一条命令看实机 request-compress 的累计账（省字符 / 省率 / stale / afterRoleChars / 最近一条）。
