@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.75.1] - 2026-12-18
+
+### Fixed — 破甲页残留的紫色与宿主灰（v1.75.0 之后第二遍扫）
+
+- v1.75.0 已把客户端破甲页与 panel 破甲页的灰变量换暖，但 panel 还有一批**非灰但非暖**的残留：`.btn` 文字 `var(--violet-2)`（紫）、`.btn:hover` 背景 `rgba(124,92,255,.22)`、`.btn.primary` 阴影 `rgba(124,92,255,.38/.5)`、`.card::before` 顶部微光 `rgba(124,92,255,.5)`、`input:focus` / `.sw:focus-visible` / `.btn:focus-visible` 的 `var(--violet)`，以及卡片标题 `.page[data-nx-plugin] > .card > h2` 直接用的 `var(--dsw-alias-label-primary)`（宿主灰）。
+- `lib/panel/theme.css`：破甲 `[data-nx-plugin="armor"]` 块再重绑 9 个宿主令牌（`--dsw-alias-label-primary/secondary/tertiary`、`--dsw-alias-bg-base`、`--dsw-alias-bg-layer-1/2/3`、`--dsw-alias-border-l2/l4`）与 2 个旧紫变量（`--violet` / `--violet-2`）为暖色，浅色 + 深色两套；并加 4 条硬编码紫覆盖（`.card::before`、`.btn:hover`、`.btn.primary`、`.btn.primary:hover`）。
+- `test/armor-color.test.mjs` 扩到 14 例（新增：panel 宿主令牌/紫变量重绑、硬编码紫覆盖）。
+
+### 验证
+- `node --test test/armor-color.test.mjs` → 14/14；全量 `npm test` exit 0。
+
+### 回滚
+- 回退到 v1.75.0（dd65abd / release v1.75.0）。
+
 ## [1.75.0] - 2026-12-18
 
 ### Fixed — 破甲子插件**所有页面**的灰色系全部换掉（v1.74.0 只换了卡片图标和外层背景）

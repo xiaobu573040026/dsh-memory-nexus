@@ -131,3 +131,22 @@ test('02-tokens：激活态/品牌阴影不再写死紫色（跟随 --nx-accent�
   assert.ok(!/rgba\(124,92,255,\.45\)/.test(t), 'brandMark 阴影不应写死紫');
   assert.ok(!/rgba\(124,92,255,\.22\)/.test(t), 'navBtnOn 背景不应写死紫');
 });
+
+/* ===== 第三轮（2026-12-18）：panel 破甲页的紫色/宿主灰残留也清掉 ===== */
+test('panel/theme.css：破甲页重绑宿主灰令牌 + 紫色强调变量', () => {
+  const css = fs.readFileSync(new URL('../lib/panel/theme.css', import.meta.url), 'utf8');
+  const m = css.match(/\[data-nx-plugin="armor"\]\s*\{([\s\S]*?)\}/);
+  assert.ok(m, '应找到 armor 块');
+  for (const v of ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-layer-3', '--dsw-alias-border-l2']) {
+    assert.ok(m[1].includes(v + ':'), '破甲 panel 应重绑宿主令牌 ' + v);
+  }
+  assert.ok(/--violet:\s*#ff/i.test(m[1]), '破甲 --violet 应重绑暖色');
+  assert.ok(/--violet-2:\s*#ff/i.test(m[1]), '破甲 --violet-2 应重绑暖色');
+});
+
+test('panel/theme.css：破甲页覆盖硬编码紫色（卡片微光 / 按钮 hover / primary 阴影）', () => {
+  const css = fs.readFileSync(new URL('../lib/panel/theme.css', import.meta.url), 'utf8');
+  assert.ok(/\[data-nx-plugin="armor"\]\s+\.card::before\s*\{[^}]*255,\s*107,\s*53/.test(css), '破甲页 .card::before 应覆盖为暖色');
+  assert.ok(/\[data-nx-plugin="armor"\]\s+\.btn:hover\s*\{[^}]*255,\s*107,\s*53/.test(css), '破甲页 .btn:hover 应覆盖为暖色');
+  assert.ok(/\[data-nx-plugin="armor"\]\s+\.btn\.primary\s*\{[^}]*255,\s*107,\s*53/.test(css), '破甲页 .btn.primary 阴影应覆盖为暖色');
+});

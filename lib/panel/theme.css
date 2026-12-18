@@ -196,6 +196,19 @@ body[data-ds-dark-theme] {
   --line: #f3c9ae;
   --line-2: #eab392;
   --line-3: #e0a886;
+  /* 宿主令牌也重绑：卡片标题(.page[data-nx-plugin] > .card > h2)与总览卡(nxcard)直接用 --dsw-alias-*，不重绑仍是灰 */
+  --dsw-alias-label-primary: #3d1c0a;
+  --dsw-alias-label-secondary: #8a4a24;
+  --dsw-alias-label-tertiary: #b06a3c;
+  --dsw-alias-bg-base: #fff8f2;
+  --dsw-alias-bg-layer-1: #fff4ec;
+  --dsw-alias-bg-layer-2: #ffeadb;
+  --dsw-alias-bg-layer-3: #ffe0cc;
+  --dsw-alias-border-l2: #eab392;
+  --dsw-alias-border-l4: #f3c9ae;
+  /* 旧紫色强调变量（.btn 文字 / focus 环 / pill / input:focus）→ 暖色 */
+  --violet: #ff6b35;
+  --violet-2: #ff9166;
 }
 body[data-ds-dark-theme] [data-nx-plugin="armor"] {
   --nx-accent: color-mix(in srgb, #ff6b35 86%, white);
@@ -214,6 +227,17 @@ body[data-ds-dark-theme] [data-nx-plugin="armor"] {
   --line: #5a3828;
   --line-2: #6e4632;
   --line-3: #7a4e38;
+  --dsw-alias-label-primary: #ffe9dc;
+  --dsw-alias-label-secondary: #ffc9a3;
+  --dsw-alias-label-tertiary: #e8a87c;
+  --dsw-alias-bg-base: #1f130d;
+  --dsw-alias-bg-layer-1: #2a1a12;
+  --dsw-alias-bg-layer-2: #33201a;
+  --dsw-alias-bg-layer-3: #3d271e;
+  --dsw-alias-border-l2: #6e4632;
+  --dsw-alias-border-l4: #5a3828;
+  --violet: #ff6b35;
+  --violet-2: #ff9166;
 }
 
 /* ⚡ 性能 —— 琥珀。横向条形图，颜色按「开销冷热」映射。 */
@@ -406,6 +430,21 @@ body[data-ds-dark-theme] {
   --grad-soft: linear-gradient(135deg,
     color-mix(in srgb, #ff6b35 22%, transparent),
     color-mix(in srgb, #ffb020 12%, transparent));
+}
+
+/* 破甲页硬编码紫色覆盖（2026-12-18）：卡片顶部微光 / 按钮 hover / primary 阴影原本写死 rgba(124,92,255) */
+[data-nx-plugin="armor"] .card::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 107, 53, .5), transparent);
+}
+[data-nx-plugin="armor"] .btn:hover {
+  background: rgba(255, 107, 53, .22);
+  border-color: #ff6b35;
+}
+[data-nx-plugin="armor"] .btn.primary {
+  box-shadow: 0 4px 16px rgba(255, 107, 53, .38);
+}
+[data-nx-plugin="armor"] .btn.primary:hover {
+  box-shadow: 0 6px 20px rgba(255, 107, 53, .5);
 }
 
 /* 子插件的视觉标记：左侧一道 2px 主题色竖线，进页面就知道在哪 */
