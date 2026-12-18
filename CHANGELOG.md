@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.110.0] - 2026-12-19
+
+> user 消息里跨消息重复的模板行（goal 包装 / 记忆块 / 阶段树）只保留最后一份 —— 实机 session 的 user 文本 1,925,198 字符里 75.9% 是重复行。
+
+### Added
+- `compressRequestMessages`：对 role=user 的整行（trim ≥60 字符、不含 TS_MARK）做跨消息去重 —— 出现 ≥2 次的行，除最后一份（messages 中最后出现该行的消息）外改为 `[[NXTS 重复行] 与后文相同（原 N 字符；已省略）`；content 形状保持不变（shapeContent）；原文进 archives；幂等。
+- 测试 84 → 85。
+
+### 实测依据（当前会话 session-6f155358 的 user/message 1809 条）
+- user 总字符 1,925,198；重复长行（≥40）463 种，可去重 1,461,014（75.9%）。
+- 最重复：Continue working…（n=287, len 514）、This session has a fresh persistent PTC…（251, 190）、记忆块 m-7879…（178, 252）等。
+
+### 回滚
+- 回到 v1.109.0（commit 9d41518 / release v1.109.0）。
+
 ## [1.109.0] - 2026-12-19
 
 > role-top 阈值 50% → 40%：压缩后最大头不再常超一半（实机 after：user 44% / system 38%），40% 让「相对大头」也能得到提示。

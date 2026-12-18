@@ -987,3 +987,22 @@ test("v1.109.0：role-top 阈值降到 40% —— 45% 也提示，30% 不提示"
   const none = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } }, requestCompress: { events: 2, savedPct: 30, roleChars: { system: 300, user: 300, assistant: 200, tool: 200, other: 0 } } });
   assert.ok(!none.some((x) => x.id === "tokenSaver.role-top"), "30% 不报");
 });
+
+/* ===== v1.110.0：user 跨消息重复长行只保留最后一份 ===== */
+test("v1.110.0：user 消息里跨消息重复的长行只保留最后一份（标记 / 形状 / 幂等）", () => {
+  const line = "Continue working toward the objective in this same session. Treat the current workspace, tool results, and durable session state as authoritative; inspect them instead of assuming earlier narration is still current.";
+  const msgs = [
+    { role: "user", content: "第一轮开头\n" + line + "\n第一轮结尾" },
+    { role: "assistant", content: "ok" },
+    { role: "user", content: [{ type: "text", text: "第二轮开头\n" + line + "\n第二轮结尾" }] },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 400 });
+  assert.ok(!String(r.messages[0].content).includes("Continue working toward"), "旧的那份应被替换");
+  assert.ok(String(r.messages[0].content).includes("重复行"), "应带重复行标记");
+  assert.ok(Array.isArray(r.messages[2].content), "数组 content 保持数组形状");
+  const t2 = Array.isArray(r.messages[2].content) ? r.messages[2].content[0].text : r.messages[2].content;
+  assert.ok(t2.includes("Continue working toward"), "最后一份保留");
+  assert.ok(r.savedChars >= line.length - 60, "savedChars 应计入");
+  const r2 = compressRequestMessages(r.messages, { minChars: 400 });
+  assert.equal(r2.changed, 0, "幂等");
+});
