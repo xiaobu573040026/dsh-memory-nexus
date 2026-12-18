@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.81.0] - 2026-12-18
+
+### Added — 缓存友好排序建议（文献 P0 收官；只读建议，宿主前缀顺序不归本插件）
+
+依据 `work/token-saver-research-papers.md` P0：Anthropic 的 `tools → system → messages` 失效层级与最多 4 个 breakpoint / 20-block lookback；OpenAI 前缀完全匹配，改 tools/schema 顺序让缓存全失效。
+
+- `lib/core/token-saver.js` 新增 `cacheOrderAdvice()`：返回 `stableFirst`（tools 定义、system 规则、稳定历史在前）、`dynamicLast`（recall、本轮新工具输出、时间戳/随机 id 在后）、`invalidation`（失效层级）、`breakpoints`（断点上限）、`checks`（4 条可落地检查项）、`note`（只读声明）。
+- `buildTokenReport` 始终带 `cacheOrder` 字段（不依赖 usage；因为排序建议与 token 使用量无关）。
+- 边界：前缀顺序与缓存断点由宿主 provider 配置；本插件只给建议、不改任何请求、不降智。
+- `test/token-saver.test.mjs` 49 例（新增：stableFirst/dynamicLast、失效层级、断点上限、checks、报告接入）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 49/49；全量 `npm test` exit 0；check-config-coverage（102 键）、check-config-namespaces、ui-wiring、client-build、lint、syntax 全过。
+
+### 回滚
+- 回退到 v1.80.0（c1bfd2b / release v1.80.0）。本版纯只读建议，不改请求/前缀。
+
 ## [1.80.0] - 2026-12-18
 
 ### Added — TTL/成本感知（文献 P2 最后一项；只读建议，不改请求）

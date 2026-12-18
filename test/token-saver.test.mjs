@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, TS_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -520,4 +520,27 @@ test("报告：带 usage + idleHours 时出 ttl 字段", () => {
 test("报告：无 usage 时 ttl=null（不编造）", () => {
   const rep = buildTokenReport({ config: {}, auditRows: [] });
   assert.equal(rep.ttl, null);
+});
+
+/* ===== 缓存友好排序建议（文献 P0 最后一项：稳定前缀在前、动态在后；只读不改请求） ===== */
+test("cacheOrderAdvice：稳定内容在前、动态在后，含失效层级与断点约束", () => {
+  const a = cacheOrderAdvice({});
+  assert.ok(a.stableFirst.length > 0 && a.dynamicLast.length > 0);
+  assert.ok(a.stableFirst[0].includes("tools"), "tools 定义应排在稳定首位：" + a.stableFirst[0]);
+  assert.ok(a.dynamicLast.some((x) => /recall|工具/.test(x)), "动态 recall/工具输出应排后面");
+  assert.ok(/tools.*system.*messages/.test(a.invalidation), "应说明 tools→system→messages 失效层级");
+  assert.ok(/4/.test(a.breakpoints), "应说明断点上限 4");
+  assert.ok(a.note.includes("不改") || a.note.includes("宿主"), "必须声明只读不改写请求");
+});
+
+test("cacheOrderAdvice：给出可落地检查项（保持 tools 顺序/schema 不变）", () => {
+  const a = cacheOrderAdvice({});
+  assert.ok(Array.isArray(a.checks) && a.checks.length >= 3);
+  assert.ok(a.checks.some((c) => /schema|顺序/.test(c)), "应含 tools 顺序/schema 检查：" + JSON.stringify(a.checks));
+});
+
+test("报告：始终带 cacheOrder 建议（只读，不依赖 usage）", () => {
+  const rep = buildTokenReport({ config: {}, auditRows: [] });
+  assert.ok(rep.cacheOrder, "报告应带 cacheOrder：" + JSON.stringify(rep.cacheOrder));
+  assert.ok(rep.cacheOrder.stableFirst.length > 0);
 });
