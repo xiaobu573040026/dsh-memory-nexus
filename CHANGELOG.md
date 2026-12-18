@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.77.1] - 2026-12-18
+
+### Added — 压缩比上限护栏（`maxRatio`，文献口径：默认安全区 2–5x，10x 仅作上限实验）
+
+- 依据 `work/token-saver-research-papers.md`：抽取式压缩 2–5x 是默认安全位，10x 只作上限实验；「>10x 贪心压缩」列入危险清单。此前 `compressToolOutput` 没有上限 —— 日志类可压到 11x+（91%），超过安全区。
+- `lib/core/token-saver.js`：`compressToolOutput(opts.maxRatio)` 默认 10（0 = 不限）。超限时**少丢一些行**（把非关键行按 `c % step === 0` 均匀回填），用**二分查找**找最大的 step 使输出长度仍 ≥ `ceil(src.length / maxRatio)`（~log2(total) 次渲染）。回填只加行、永不删关键行。
+- `lib/modules/context/step.js`：折叠时把 `tokenSaver.maxRatio` 传给压缩器。
+- 配置：`tokenSaver.maxRatio`（0–50，默认 10）；进 `normalizeConfig` 与设置页 CFG_GROUPS「省 Token / Token Saver」组。配置键总数 98 → 99（`test/settings-schema.test.mjs` 常量同步）。
+- `test/token-saver.test.mjs` 28 例（新增：maxRatio=0 最激进 vs maxRatio=3 上限生效且比率 ≤3、关键行仍保留；默认 maxRatio=10 时比率 ≤10；配置带出 + 0=不限）。
+- 基准重跑（`scripts/bench-token-saver.mjs`，默认 maxRatio=10）：测试输出 1445→492（省 66%）· diff 1425→1033（省 28%）· 日志 10093→1563（省 85%，6.5x）· JSON 原样不动 · 合计 12963→3088（省 76%）。关键行（ERROR / 堆栈）均保留。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 28/28；全量 `npm test` exit 0（104 项）；check-config-coverage（99 键 · CFG_GROUPS 13 组 / 86 字段）、check-config-namespaces（tokenSaver 9 键）、client-build、ui-wiring、lint、syntax 全过。
+
+### 回滚
+- 回退到 v1.77.0（82a2e80 / release v1.77.0）。仅放宽上限：`tokenSaver.maxRatio=0`（不限，回到 1.77.0 行为）。
+
 ## [1.77.0] - 2026-12-18
 
 ### Added — 失败循环检测（TokenEconomizer 第三机制，先只观测不改注入）

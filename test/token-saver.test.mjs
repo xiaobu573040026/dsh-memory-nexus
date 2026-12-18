@@ -330,3 +330,35 @@ test("独立：关掉 tokenSaver → 循环检测不写证据链", async () => {
     assert.ok(!fs.existsSync(path.join(h.dataDir, "token-saver-events.jsonl")), "关掉后不该写证据链");
   } finally { await h.close(); }
 });
+
+/* ===== 压缩比上限护栏（v1.77.1；文献：默认安全区 2–5x，10x 仅作上限实验） ===== */
+test("压缩比上限：maxRatio 生效（超限就少丢行，比率不超上限）", () => {
+  const log = Array.from({ length: 400 }, (_, i) => (i % 53 === 0 ? "2026-12-18T12:00:00 ERROR upstream timeout at /api/state retry " + i : "2026-12-18T12:00:00 INFO heartbeat ok seq=" + i)).join("\n");
+  const loose = compressToolOutput(log, { minChars: 400, maxLineChars: 300, maxRatio: 0 });
+  assert.equal(loose.ok, true, "不限比率时应能压：" + loose.reason);
+  const looseRatio = loose.original / loose.compressed;
+  assert.ok(looseRatio > 3, "不限比率时应压得很狠（比率 >3），实际 " + looseRatio.toFixed(1));
+  const capped = compressToolOutput(log, { minChars: 400, maxLineChars: 300, maxRatio: 3 });
+  assert.equal(capped.ok, true, "有上限时仍应能压：" + capped.reason);
+  const capRatio = capped.original / capped.compressed;
+  assert.ok(capRatio <= 3.05, "比率不应超过上限 3（实际 " + capRatio.toFixed(2) + "）");
+  assert.ok(capped.text.includes("ERROR upstream timeout"), "关键行仍要保留");
+  assert.ok(capped.compressed > loose.compressed, "有上限时应比不限时留更多");
+});
+
+test("压缩比上限：默认 maxRatio=10，极端小文本不会被压没", () => {
+  const log = Array.from({ length: 600 }, (_, i) => (i % 97 === 0 ? "ERROR boom " + i : "INFO line " + i)).join("\n");
+  const r = compressToolOutput(log, { minChars: 400, maxLineChars: 300 });
+  assert.equal(r.ok, true, r.reason);
+  const ratio = r.original / r.compressed;
+  assert.ok(ratio <= 10.05, "默认上限 10，实际 " + ratio.toFixed(2));
+  assert.ok(r.text.includes("ERROR boom"), "关键行必须保留");
+});
+
+test("配置：tokenSaver.maxRatio 存在且 normalizeConfig 带出", async () => {
+  const { DEFAULT_CONFIG, normalizeConfig } = await import("../lib/core/config.js");
+  assert.equal(DEFAULT_CONFIG.tokenSaver.maxRatio, 10);
+  const n = normalizeConfig({ tokenSaver: { maxRatio: 5 } });
+  assert.equal(n.tokenSaver.maxRatio, 5);
+  assert.equal(normalizeConfig({ tokenSaver: { maxRatio: 0 } }).tokenSaver.maxRatio, 0, "0 = 不限");
+});
