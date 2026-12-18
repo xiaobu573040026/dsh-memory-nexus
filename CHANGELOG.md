@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.109.0] - 2026-12-19
+
+> role-top 阈值 50% → 40%：压缩后最大头不再常超一半（实机 after：user 44% / system 38%），40% 让「相对大头」也能得到提示。
+
+### Changed
+- `suggestionsFor("tokenSaver")` role-top 触发阈值 topP >= 50 → >= 40。
+- 测试 83 → 84（45% 报、30% 不报）。
+
+### 回滚
+- 回到 v1.108.0（commit ec285f8 / release v1.108.0）。
+
 ## [1.108.0] - 2026-12-19
 
 > 实机已重启到 1.107.0（pid 284128）：afterRoleChars 首次有数据（9 条）。

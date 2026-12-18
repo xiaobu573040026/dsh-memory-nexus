@@ -978,3 +978,12 @@ test("v1.107.0：buildTokenReport.suggestions 按 estSaving 降序", () => {
   const sv = rep.suggestions.map((x) => Number(x.estSaving) || 0);
   for (let i = 1; i < sv.length; i += 1) assert.ok(sv[i - 1] >= sv[i], "应按 estSaving 降序：" + sv.join(","));
 });
+
+/* ===== v1.109.0：role-top 阈值 50% → 40% ===== */
+test("v1.109.0：role-top 阈值降到 40% —— 45% 也提示，30% 不提示", () => {
+  const list = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } }, requestCompress: { events: 2, savedPct: 30, roleChars: { system: 100, user: 450, assistant: 100, tool: 350, other: 0 } } });
+  const hit = list.find((x) => x.id === "tokenSaver.role-top");
+  assert.ok(hit && hit.title.includes("user") && hit.title.includes("45%"), "45% 应报：" + (hit && hit.title));
+  const none = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } }, requestCompress: { events: 2, savedPct: 30, roleChars: { system: 300, user: 300, assistant: 200, tool: 200, other: 0 } } });
+  assert.ok(!none.some((x) => x.id === "tokenSaver.role-top"), "30% 不报");
+});
