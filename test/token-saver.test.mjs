@@ -867,4 +867,12 @@ test("v1.97.0：过期 system instructions 只保留最新一条（标记、可�
   assert.ok(r.archives.some((a) => a.original === stale2), "原文应进 archives");
   const r2 = compressRequestMessages(r.messages, { minChars: 400 });
   assert.equal(r2.changed, 0, "幂等");
+  assert.equal(r.staleCount, 2, "两条过期 system 应记 staleCount");
+  assert.equal(r.staleChars, r.savedChars, "本次只有 stale 节省");
+  const sumStale = summarizeTokenSaverEvents([{ kind: "request-compress", totalChars: 100, staleCount: 2, staleChars: 500, roleChars: { system: 50 } }]);
+  assert.equal(sumStale.staleCount, 2);
+  assert.equal(sumStale.staleChars, 500);
+  const repStale = buildTokenReport({ config: {}, auditRows: [], requestCompress: sumStale });
+  assert.equal(repStale.requestCompress.staleCount, 2);
+  assert.equal(repStale.requestCompress.staleChars, 500);
 });

@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.98.0] - 2026-12-19
+
+> 过期 instructions 去重的记账：事件 / 汇总 / 报告 / 面板都能看到「去重了几条、省了多少字符」。
+
+### Added
+- `compressRequestMessages` 返回新增 `staleCount` / `staleChars`（本次过期 system instructions 去重条数与省下字符）。
+- `summarizeTokenSaverEvents` 累加 `staleCount` / `staleChars`；`buildTokenReport.requestCompress` 透传（缺省 0）。
+- `lib/index.js`：request-compress 事件写入 `staleCount` / `staleChars`。
+- 面板 renderTokenSaver 新增「过期 instructions」行（N 条 · 省 X 字符）。
+- 测试 76（v1.97 用例补 stale 断言 + summarize / report 断言）。
+
+### 回滚
+- 回到 v1.97.0（commit 8be5c1d / release v1.97.0）。
+
 ## [1.97.0] - 2026-12-19
 
 > 实机发现：请求里 71.7% 的字符是 system（一份 tools:sdk instructions 就 16 万字符）。过期 instructions 只保留最新一条。
