@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.92.0 | 2026-12-19 | MINOR | DSH 0.3.0-rc.4 兼容 + 性能修复：客户端轮询单例 + 引用比较 + 隐藏停轮询；readJsonl 尾部读；/state 合并读；perf 内置 node_modules（unresolved 5→0） | 5c050ef | v1.92.0 | 1.91.0 |
 | 1.91.0 | 2026-12-19 | MINOR | 请求层压缩报告可看占比（savedPct）+ 最大 5 条 tool 消息（top before/after/head）；事件带 totalChars/top；面板与设置页显示 + 71 测试 | 93d9ae5 | v1.91.0 | 1.90.0 |
 | 1.90.0 | 2026-12-19 | MINOR | verify-live 请求层压缩开关↔证据检查 + 缓存淘汰半批（不再 clear 全清）+ 68/8 测试；实机 config 打开 compressRequest（重启生效） | 66181c5 | v1.90.0 | 1.89.0 |
 | 1.89.0 | 2026-12-19 | MINOR | 请求层压缩缓存 + 去重记账（同一批历史 tool 不重复计省；2794 条命中 ~180ms）+ 67 测试 | af731e3 | v1.89.0 | 1.88.0 |

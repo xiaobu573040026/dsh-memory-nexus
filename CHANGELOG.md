@@ -2,6 +2,26 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.92.0] - 2026-12-19
+
+> DSH 0.3.0-rc.4 兼容 + 性能修复（开两个会话不再卡）。
+
+### Fixed（性能）
+- `lib/client/03-fetch.js`：`useToolbox` 从「每个挂载点一个 `setInterval(6000)` + 每次 tick 无条件 `setView` 新对象」改成 **共享单例轮询**（全局一个 interval + 订阅者列表）；数据引用未变时 `setView` 返回 `prev`（React bail-out）；`document.hidden` 时跳过轮询，`visibilitychange` 回前台立刻拉一次。两个会话（每会话 4 个槽位）约 8-10 个定时器 → 1 个。
+- `lib/core/store.js`：`readJsonl(maxLines)` 从文件尾按 64KB 块倒读（新增 `readTailText`），不再整份读 + parse；新增 `total`（尾读模式用快速数行 `countFileLines`）。
+- `lib/core/metrics.js`：`readMetrics(limit>0)` 走尾部读（metrics.jsonl 1.7MB 不再每 6 秒两次全量解析）。
+- `lib/core/state.js`：events 读取 3 次 → 1 次（40 行共用），metrics 读取 2 次（含一次全量 `limit:0`）→ 1 次。
+
+### Fixed（DSH 0.3.0-rc.4 兼容）
+- `lib/core/perf/scan.js`：`packageRoots` 追加安装目录内置 node_modules（`process.resourcesPath/app.asar/dsh/node_modules`）—— rc.4 把内置 `@deepseek-ai/*` 收进 asar，profile 里解析不到 → audit 报 5 个 unresolved；补 root 后实测 unresolved 0、present 10、约 306ms。
+- `package.json` `dshCompat.tested` → 0.3.0-rc.4（实测：boot-probe 27/27 路由、22/22 工具、slots 4/4）。
+
+### Tests
+- 新增 `test/log-tail-poll.test.mjs`（4 例）：readJsonl 尾部读 + total、readMetrics 尾读、perf 内置 root、客户端单例轮询静态断言。
+
+### 升级注意
+- 重启 DSH 后生效。
+
 ## [1.91.0] - 2026-12-19
 
 ### Added — 请求层压缩报告可看「省了多少比例、哪条 tool 消息最占 token」

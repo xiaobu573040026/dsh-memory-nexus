@@ -237,6 +237,8 @@ jobs:
         run: node --test test/tool-registry-switch.test.mjs
       - name: 破甲配色去灰
         run: node --test test/armor-color.test.mjs
+      - name: 尾部读 + 单例轮询 + perf 内置 root（0.3.0-rc.4 性能）
+        run: node --test test/log-tail-poll.test.mjs
       - name: 省 Token 子插件（分类/压缩/可逆回读/分账建议）
         run: node --test test/token-saver.test.mjs
       - name: 请求层压缩回放（真实会话 tool 输出：省量/幂等/实体保留）
