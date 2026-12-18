@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.76.3] - 2026-12-18
+
+### Fixed — 关键行永不截断（实体白名单：报错码 / 位置 / 断言值不能丢）
+
+- 文献调研（`work/token-saver-research-papers.md`）安全策略第 2 条：压缩不得删数值、ID、路径、报错文本、命令、测试断言。原实现里 `maxLineChars` 会把**关键行**（错误/堆栈/失败用例）也截断 —— 行尾的报错码、`file:line:col`、断言值正好被切掉。
+- `lib/core/token-saver.js`：`compressToolOutput` 里关键行（`isKeyLine` 为真）跳过 `maxLineChars` 截断，整行保留；非关键行照旧截断并标注 `…(+N 字符)`。
+- `test/token-saver.test.mjs` 18 例（新增：超长 AssertionError 行 + 堆栈在 maxLineChars=200 下仍完整保留）。基准重跑：测试输出省 45%、diff 28%、日志 91%、JSON 不动，合计 12407→2387（省 81%），关键行均保留。
+
+### 回滚
+- 回退到 v1.76.2（279351c / release v1.76.2）。
+
 ## [1.76.2] - 2026-12-18
 
 ### Added — 省 Token 报告加「真实 usage + 缓存命中率」（文献结论 P0：没有 usage 面板就不算省）

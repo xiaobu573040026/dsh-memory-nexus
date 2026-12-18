@@ -220,3 +220,13 @@ test("接入：/state 报告带 usage（tokenSaverReport 传给 buildTokenReport
   const src = fs.readFileSync(new URL("../lib/index.js", import.meta.url), "utf8");
   assert.ok(/buildTokenReport\(\{[^}]*usage: lastUsage/.test(src), "index.js 应把 lastUsage 传进报告");
 });
+
+/* ===== 关键行永不截断（实体白名单：报错码/位置/断言值不能丢） ===== */
+test("压缩：超长关键行完整保留（不被 maxLineChars 截断）", () => {
+  const longErr = "AssertionError [ERR_ASSERTION]: expected value 123456 to equal 654321 at /app/src/very/long/path/module.js:987:654 —— " + "x".repeat(600);
+  const text = ["$ node --test", longErr, "    at TestContext.<anonymous> (test/long.test.mjs:42:10)", ...Array.from({ length: 80 }, (_, i) => "  · filler line " + i)].join("\n");
+  const r = compressToolOutput(text, { minChars: 100, maxLineChars: 200 });
+  assert.equal(r.ok, true, "应能压：" + r.reason);
+  assert.ok(r.text.includes(longErr), "超长错误行必须完整保留（含行尾断言值）");
+  assert.ok(r.text.includes("test/long.test.mjs:42:10"), "堆栈必须保留");
+});
