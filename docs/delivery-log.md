@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.101.1 | 2026-12-19 | PATCH | 修 content.some：system 改写保持 content 数组形状（shapeContent）；v1.97/v1.99 用例补形状断言；79 测试 | 9eda058 | v1.101.1 | 1.101.0 |
 | 1.101.0 | 2026-12-19 | MINOR | user/assistant 大头建议：对话正文不压 + 长会话 toolbox_handoff；实机 roleChars user 285k/assistant 90k | e8e87f0 | v1.101.0 | 1.100.0 |
 | 1.100.0 | 2026-12-19 | MINOR | 离线验证 1.97+1.99（3 条 system 省 64.2%）；system 巨头建议文案更新；78 测试 | 6cb0396 | v1.100.0 | 1.99.0 |
 | 1.99.0 | 2026-12-19 | MINOR | run_code 文档块（163,505 字符）跨 system 消息去重，只保留最新一份（截到块头+标记/archives/幂等）| 64865fa | v1.99.0 | 1.98.0 |

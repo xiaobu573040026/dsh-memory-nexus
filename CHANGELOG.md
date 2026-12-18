@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.101.1] - 2026-12-19
+
+> 修 bug：1.97/1.99 把 system 消息的数组 content 改写成字符串，DSH 宿主对 content 调 .some 时报「content.some is not a function」，那一轮直接失败。
+
+### Fixed
+- `lib/core/token-saver.js`：新增 `shapeContent(orig, text)` —— 改写 system 消息文本时保持原 content 形状：数组→数组（`[{type:"text",text}, ...非 text 块]`），字符串→字符串。stale（1.97）与 run_code 重复块（1.99）两处改用 `shapeContent`。
+- 测试 79：v1.97 / v1.99 用例补形状断言（数组保持数组、字符串保持字符串）。
+
+### 回滚
+- 回到 v1.101.0（commit e8e87f0 / release v1.101.0）。
+
 ## [1.101.0] - 2026-12-19
 
 > 实机 roleChars 最新一条：user 284,999 / assistant 90,479（合计 36%）—— 建议不再一句「暂未做」，而是明确说对话正文不压 + 长会话走 toolbox_handoff。

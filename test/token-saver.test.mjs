@@ -860,8 +860,11 @@ test("v1.97.0：过期 system instructions 只保留最新一条（标记、可�
     { role: "tool", content: "small" },
   ];
   const r = compressRequestMessages(msgs, { minChars: 400 });
-  assert.ok(String(r.messages[0].content).startsWith(TS_MARK), "第一条 system 应被标记");
-  assert.ok(String(r.messages[1].content).startsWith(TS_MARK), "第二条 system 应被标记");
+  const textOf = (m) => Array.isArray(m.content) ? m.content.map((b) => (b && typeof b.text === "string" ? b.text : "")).join("") : String(m.content);
+  assert.ok(Array.isArray(r.messages[0].content), "数组 content 必须保持数组形状（DSH 宿主会调 content.some）");
+  assert.ok(textOf(r.messages[0]).startsWith(TS_MARK), "第一条 system 应被标记");
+  assert.equal(typeof r.messages[1].content, "string", "字符串 content 保持字符串");
+  assert.ok(textOf(r.messages[1]).startsWith(TS_MARK), "第二条 system 应被标记");
   assert.equal(r.messages[3].content, latest, "最新一条 system 原样保留");
   assert.ok(r.savedChars > 3000, "savedChars 应 >3000：" + r.savedChars);
   assert.ok(r.archives.some((a) => a.original === stale2), "原文应进 archives");
@@ -877,19 +880,24 @@ test("v1.97.0：过期 system instructions 只保留最新一条（标记、可�
   assert.equal(repStale.requestCompress.staleChars, 500);
 });
 
-/* ===== v1.99.0：重复的 run_code 文档块只保留最新一份 ===== */
-test("v1.99.0：重复的 run_code 文档块只保留最新一份（其余 system 截掉该块）", () => {
+/* ===== v1.99.0（v1.101.1 补形状断言）：重复的 run_code 文档块只保留最新一份 ===== */
+test("v1.101.1：数组 content 保持数组形状（content.some 修复）；重复 run_code 块仍只留最新一份", () => {
   const doc = "## Writing code for run_code\n" + "d".repeat(5000);
   const msgs = [
-    { role: "system", content: "You are an AI agent. " + doc },
+    { role: "system", content: [{ type: "text", text: "You are an AI agent. " + doc }] },
     { role: "user", content: "hi" },
+    { role: "system", content: "You are another agent. " + doc },
     { role: "system", content: [{ type: "text", text: "The following replaces the earlier instructions from tools:sdk." }, { type: "text", text: doc }] },
   ];
+  const textOf = (m) => Array.isArray(m.content) ? m.content.map((b) => (b && typeof b.text === "string" ? b.text : "")).join("") : String(m.content);
   const r = compressRequestMessages(msgs, { minChars: 400 });
-  assert.ok(!String(r.messages[0].content).includes("## Writing code for run_code"), "旧的那份应被截掉");
-  assert.ok(String(r.messages[0].content).includes("重复块"), "应带重复块标记");
-  assert.ok(JSON.stringify(r.messages[2]).includes("## Writing code for run_code"), "最新的那份保留");
-  assert.ok(r.savedChars > 3000);
+  assert.ok(Array.isArray(r.messages[0].content), "数组 content 必须保持数组形状（DSH 会调 content.some）");
+  assert.ok(!textOf(r.messages[0]).includes("## Writing code for run_code"), "数组那条的旧文档应被截掉");
+  assert.equal(typeof r.messages[2].content, "string", "字符串 content 保持字符串");
+  assert.ok(!textOf(r.messages[2]).includes("## Writing code for run_code"), "字符串那条的旧文档应被截掉");
+  assert.ok(textOf(r.messages[2]).includes("重复块"));
+  assert.ok(JSON.stringify(r.messages[3]).includes("## Writing code for run_code"), "最新的那份保留");
+  assert.ok(r.savedChars > 6000);
   const r2 = compressRequestMessages(r.messages, { minChars: 400 });
   assert.equal(r2.changed, 0, "幂等");
 });
