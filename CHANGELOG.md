@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.103.0] - 2026-12-19
+
+> afterRoleChars 接到两个展示面：toolbox_token_report 文本 + 客户端设置页；报告里能看到请求层细分（省字符 / 省率 / 过期 instructions 条数）。
+
+### Changed
+- `lib/tools/token.js`：`toolbox_token_report` 文本在「按子插件分账」后新增一行「请求层压缩（N 次）：省 X 字符 ≈ Yt · 省率 Z% · 过期 instructions N 条（M 字符）」。
+- `lib/client/11-page-settings.js`：设置页新增「压缩后构成」行（与面板「压缩后构成」一致）；重建 lib/client.js（4274 行 / 253,961 字节）。
+
+### 回滚
+- 回到 v1.102.0（commit c3fe1be / release v1.102.0）。
+
 ## [1.102.0] - 2026-12-19
 
 > 实机验证 1.101.1：崩溃修复生效（content.some 错误 0 条），1.97–1.101 的 system 去重开始大额生效；新增 afterRoleChars（压缩后角色构成）。
