@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.101.0] - 2026-12-19
+
+> 实机 roleChars 最新一条：user 284,999 / assistant 90,479（合计 36%）—— 建议不再一句「暂未做」，而是明确说对话正文不压 + 长会话走 toolbox_handoff。
+
+### Changed
+- `suggestionsFor("tokenSaver")`：role-top 为 user 或 assistant 时文案改为「user/assistant 是对话正文，不做请求层压缩（避免降智）；长会话可考虑新会话 + toolbox_handoff 交接。」
+- 测试 78 → 79。
+
+### 实机数据（1.96.0，最新一条 request-compress）
+- roleChars：system 483,157 · user 284,999 · assistant 90,479 · tool 175,504（totalChars ≈ 1,034,139）。
+- 结论：system 两层去重（1.97/1.99）待重启生效；user/assistant 合计 36% 属对话正文，不压。
+
+### 回滚
+- 回到 v1.100.0（commit 6cb0396 / release v1.100.0）。
+
 ## [1.100.0] - 2026-12-19
 
 > 离线验证 1.97+1.99 的效果 + 建议文案跟上（system 两层去重）。

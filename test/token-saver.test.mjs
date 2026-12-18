@@ -905,3 +905,14 @@ test("v1.100.0：system 占大头时建议提到过期 instructions / run_code �
   assert.ok(hit.title.includes("system") && hit.title.includes("80%"), "标题应含 system 80%：" + hit.title);
   assert.ok(hit.detail.includes("过期 instructions") && hit.detail.includes("run_code"), "详情应提到两层去重：" + hit.detail);
 });
+
+/* ===== v1.101.0：user/assistant 占大头时的建议 ===== */
+test("v1.101.0：user 占大头 → 建议不压对话正文、改走新会话交接", () => {
+  const list = suggestionsFor("tokenSaver", {
+    config: { tokenSaver: { enabled: true } },
+    requestCompress: { events: 3, savedPct: 50, roleChars: { system: 100, user: 800, assistant: 100, tool: 0, other: 0 } },
+  });
+  const hit = list.find((x) => x.id === "tokenSaver.role-top");
+  assert.ok(hit && hit.title.includes("user") && hit.title.includes("80%"));
+  assert.ok(hit.detail.includes("对话正文") && hit.detail.includes("toolbox_handoff"), hit.detail);
+});
