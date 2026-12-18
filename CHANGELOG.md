@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.107.0] - 2026-12-19
+
+> suggestions 排序：buildTokenReport 的 suggestions 按 estSaving 降序（预估收益大的在前）。
+
+### Changed
+- `buildTokenReport`：`suggestions = [...].reduce(...)` 之后加 `.sort((a, b) => (Number(b.estSaving) || 0) - (Number(a.estSaving) || 0))`。
+- 测试 82 → 83。
+
+### 回滚
+- 回到 v1.106.0（commit 5175583 / release v1.106.0）。
+
 ## [1.106.0] - 2026-12-19
 
 > suggestionsFor("tokenSaver") 新增 tokenSaver.deep-depth：tool 占比 ≥10% 且 deepDepth 未开（默认 0）时提示开深压。

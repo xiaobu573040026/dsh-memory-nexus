@@ -966,3 +966,15 @@ test("v1.106.0：deepDepth 未开且 tool 占比 ≥10% → tokenSaver.deep-dept
   const c = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } }, requestCompress: { events: 2, savedPct: 20, roleChars: { system: 900, user: 50, assistant: 0, tool: 50, other: 0 } } });
   assert.ok(!c.some((x) => x.id === "tokenSaver.deep-depth"), "tool 占比 <10% 不报");
 });
+
+/* ===== v1.107.0：suggestions 按 estSaving 降序 ===== */
+test("v1.107.0：buildTokenReport.suggestions 按 estSaving 降序", () => {
+  const rep = buildTokenReport({
+    config: { inject: { maxChars: 5000 }, tokenSaver: { enabled: true } },
+    auditRows: [],
+    requestCompress: { events: 3, savedPct: 10, roleChars: { system: 100, user: 100, assistant: 0, tool: 800, other: 0 } },
+  });
+  assert.ok(rep.suggestions.length >= 2, "应有 ≥2 条建议：" + rep.suggestions.length);
+  const sv = rep.suggestions.map((x) => Number(x.estSaving) || 0);
+  for (let i = 1; i < sv.length; i += 1) assert.ok(sv[i - 1] >= sv[i], "应按 estSaving 降序：" + sv.join(","));
+});
