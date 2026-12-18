@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.108.0] - 2026-12-19
+
+> 实机已重启到 1.107.0（pid 284128）：afterRoleChars 首次有数据（9 条）。
+
+### Verified
+- 1.107.0 进程 pid 284128（2026-12-18T23:13:39Z 启动）；request-compress 518 条，带 afterRoleChars 9 条。
+- 例（无 stale）：total 620,375 → saved 147,676（23.8%）；after：system 174,195 / user 202,907 / assistant 53,635 / tool 29,666。
+- 例（stale 2）：total 929,474 → saved 559,398（60.2%）；after：system 179,186 / user 90,033 / assistant 12,967 / tool 87,932。
+- 观察：压缩后最大头变为 user（202,907，约 44%）→ 对话正文，按设计不压；system 174,195（其中最新 instructions 的 run_code 文档 ~16 万是必要内容）。
+- 无 content.some 错误。
+
+### 回滚
+- 回到 v1.107.0（commit f82eea8 / release v1.107.0）。
+
 ## [1.107.0] - 2026-12-19
 
 > suggestions 排序：buildTokenReport 的 suggestions 按 estSaving 降序（预估收益大的在前）。

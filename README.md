@@ -8,6 +8,7 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。6 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.108.0（2026-12-19）**：实机 1.107.0 验证 —— afterRoleChars 首次有数据；压缩后最大头变成 user（对话正文，不压），system 降到 ~174k。
 > 🆕 **v1.107.0（2026-12-19）**：buildTokenReport 的 suggestions 按 estSaving 降序（大收益在前）；83 测试。
 > 🆕 **v1.106.0（2026-12-19）**：新增 tokenSaver.deep-depth 建议（tool 占比 ≥10% 且 deepDepth 未开 → 提示开深压 24）；82 测试。
 > 🆕 **v1.105.0（2026-12-19）**：2026 文献跟进（Recoverable Context Compression / FOCUS / StateComp 等）+ 实机收官：最新一条 873,446 → 省 482,772（55.3%），请求层到合理瓶颈。
