@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.94.0] - 2026-12-19
+
+> 省 Token 建议从「开关层」提到「内容层」：谁是大头、压缩是否饱和。
+
+### Added
+- `suggestionsFor("tokenSaver")`：基于 `requestCompress.roleChars` 给出「请求字符构成里 X 占 N%」建议（占比 ≥50% 才报），并按角色给下一步（tool → 压缩已开，靠减少大输出/自动折叠；其它角色 → 先确认是否值得压、避免降智）。
+- `savedPct < 2` 时给出「请求层压缩已饱和」提醒（存量已压过一轮，新增收益只来自新 tool 消息）。
+- `buildTokenReport`：facts 注入 requestCompress，建议并入 report.suggestions。
+- 测试 72 → 73。
+
+### 回滚
+- 回到 v1.93.0（commit 88794be / release v1.93.0）。
+
 ## [1.93.0] - 2026-12-19
 
 > 请求层压缩报告加「字符构成」：72 万字符的大头在哪，一眼看到。

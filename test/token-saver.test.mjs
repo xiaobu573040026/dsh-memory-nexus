@@ -783,3 +783,32 @@ test("roleChars：按角色分桶 + summarize 累加 + report 透传", () => {
   assert.equal(base.requestCompress.roleChars.tool, 0);
   assert.equal(base.requestCompress.roleChars.other, 0);
 });
+
+/* ===== v1.94.0：roleChars 大头 → 建议；savedPct 低 → 饱和提醒 ===== */
+test("v1.94.0：roleChars 大头 → tokenSaver.role-top 建议；savedPct<2 → 饱和建议", () => {
+  const rep = buildTokenReport({
+    config: { tokenSaver: { enabled: true } },
+    auditRows: [],
+    requestCompress: {
+      events: 3, changed: 2, savedChars: 100, savedTokens: 30,
+      totalChars: 1000, savedPct: 0.4,
+      roleChars: { system: 100, user: 50, assistant: 150, tool: 650, other: 50 },
+      top: [],
+    },
+  });
+  const ids = rep.suggestions.map((x) => x.id);
+  assert.ok(ids.includes("tokenSaver.role-top"), "应有 role-top 建议：" + ids.join(","));
+  assert.ok(ids.includes("tokenSaver.saturated"), "应有 saturated 建议");
+  const rt = rep.suggestions.find((x) => x.id === "tokenSaver.role-top");
+  assert.ok(rt.title.includes("tool") && rt.title.includes("65%"), "标题应含 tool 65%：" + rt.title);
+  const rep2 = buildTokenReport({
+    config: { tokenSaver: { enabled: true } },
+    auditRows: [],
+    requestCompress: { events: 3, changed: 2, savedChars: 500, savedTokens: 150, totalChars: 5000, savedPct: 10, roleChars: { system: 5000, user: 0, assistant: 0, tool: 0, other: 0 }, top: [] },
+  });
+  const ids2 = rep2.suggestions.map((x) => x.id);
+  assert.ok(ids2.includes("tokenSaver.role-top"));
+  assert.ok(!ids2.includes("tokenSaver.saturated"), "savedPct 10 不应报饱和");
+  const rep3 = buildTokenReport({ config: { tokenSaver: { enabled: true } }, auditRows: [] });
+  assert.ok(!rep3.suggestions.map((x) => x.id).includes("tokenSaver.role-top"), "没有 requestCompress 不应有 role-top");
+});
