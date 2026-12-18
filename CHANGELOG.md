@@ -2,6 +2,25 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.84.0] - 2026-12-18
+
+### Added — 真实样本离线回放（文献 P0 验收口径从合成样本升级到真实会话）
+
+v1.83.0 的验收门禁用合成样本；本轮补「真实样本」：读本机 `~/.dsh/sessions/**/*.jsonl` 的 tool/result 文本，跑 `compressToolOutput` 并统计保留率。
+
+- 新增 `scripts/replay-token-saver.mjs`（只读、只统计，不写会话、不输出原文；无样本时优雅退出 0）。
+- 实测（本机 9 个会话日志、43467 KB）：691 条 tool 输出（>200 字符），362 条压缩 / 329 条不动；**1,831,686 → 694,101 字符，省 62%**；**critical 实体 938/938 零丢失**；错误行 44/44、栈帧 76/76、diff 变更行 90/90 全部保留。
+- 两次「观察方法误报」已修正并写进报告（`work/token-saver-replay-report.md`）：① Windows 行尾 `\r\n` 导致 `includes(行)` 全判丢失 → 判据先 `trim()`；② `git log` commit message 里的 markdown 列表 `- xxx`（带缩进）被当成 diff 变更行 → diff 变更行必须行首无缩进。
+- 边界（未做，不声称）：只测保留率，不测「压缩后任务成功率」——后者需要真实 LLM 端到端任务，本地无法复现。
+- `test/token-saver.test.mjs` 55 例（新增：回放脚本存在、只读、无样本优雅退出、含 verifyEntities）。
+
+### 验证
+- `node scripts/replay-token-saver.mjs` → 省 62%、critical 938/938、错误 44/44、栈帧 76/76、diff 90/90，exit 0。
+- `node --test test/token-saver.test.mjs` → 55/55；lint（315 文件）通过；全量 `npm test` exit 0。
+
+### 回滚
+- 回退到 v1.83.0（eae724b / release v1.83.0）。本版只加只读回放脚本与报告，不改压缩逻辑/配置/请求。
+
 ## [1.83.0] - 2026-12-18
 
 ### Added — 压缩保真度验收门禁（文献 P0 验收口径落地，可复现 + 可证伪）

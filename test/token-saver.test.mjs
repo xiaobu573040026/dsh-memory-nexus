@@ -583,3 +583,11 @@ test("验收脚本：verify-compression-fidelity.mjs 存在、有证伪自检、
   const ci = fs.readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
   assert.ok(ci.includes("scripts/verify-compression-fidelity.mjs"), "须接入 CI");
 });
+
+/* ===== 真实样本离线回放脚本：存在、只读、无样本优雅退出 ===== */
+test("回放脚本：replay-token-saver.mjs 存在且只读（不改会话、有 verifyEntities）", () => {
+  const src = fs.readFileSync(new URL("../scripts/replay-token-saver.mjs", import.meta.url), "utf8");
+  assert.ok(/verifyEntities/.test(src), "应校验 critical 实体");
+  assert.ok(/process\.exit\(0\)/.test(src), "无样本时应优雅退出 0");
+  assert.ok(!/writeFileSync|appendFileSync|rmSync/.test(src), "回放脚本必须只读、不写会话");
+});
