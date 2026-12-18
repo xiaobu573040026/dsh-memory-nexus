@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, TS_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -333,7 +333,7 @@ test("独立：关掉 tokenSaver → 循环检测不写证据链", async () => {
 
 /* ===== 压缩比上限护栏（v1.77.1；文献：默认安全区 2–5x，10x 仅作上限实验） ===== */
 test("压缩比上限：maxRatio 生效（超限就少丢行，比率不超上限）", () => {
-  const log = Array.from({ length: 400 }, (_, i) => (i % 53 === 0 ? "2026-12-18T12:00:00 ERROR upstream timeout at /api/state retry " + i : "2026-12-18T12:00:00 INFO heartbeat ok seq=" + i)).join("\n");
+  const log = Array.from({ length: 400 }, (_, i) => (i % 53 === 0 ? "ERROR upstream timeout retry " + i : "INFO heartbeat ok seq=" + i)).join("\n");
   const loose = compressToolOutput(log, { minChars: 400, maxLineChars: 300, maxRatio: 0 });
   assert.equal(loose.ok, true, "不限比率时应能压：" + loose.reason);
   const looseRatio = loose.original / loose.compressed;
@@ -361,4 +361,64 @@ test("配置：tokenSaver.maxRatio 存在且 normalizeConfig 带出", async () =
   const n = normalizeConfig({ tokenSaver: { maxRatio: 5 } });
   assert.equal(n.tokenSaver.maxRatio, 5);
   assert.equal(normalizeConfig({ tokenSaver: { maxRatio: 0 } }).tokenSaver.maxRatio, 0, "0 = 不限");
+});
+
+/* ===== 实体白名单（文献安全策略第 2 条：压缩不得删数值/ID/路径/报错/命令/断言/日期） ===== */
+test("extractEntities：抽出路径 / 行号 / 错误码 / 日期 / UUID / 命令", () => {
+  const s = [
+    "2026-12-18T12:00:00 ERROR upstream timeout",
+    "    at fetchState (/app/src/lib/routes.js:123:45)",
+    "AssertionError [ERR_ASSERTION]: expected 2 to equal 3",
+    "config from C:\\\\app\\\\config.yaml uuid=550e8400-e29b-41d4-a716-446655440000",
+    "$ npm test -- --filter=foo",
+  ].join("\n");
+  const e = extractEntities(s);
+  assert.ok(e.includes("2026-12-18T12:00:00"), "应抽日期：" + JSON.stringify(e));
+  assert.ok(e.includes("/app/src/lib/routes.js:123:45"), "应抽路径行号");
+  assert.ok(e.includes("ERR_ASSERTION"), "应抽错误码");
+  assert.ok(e.includes("550e8400-e29b-41d4-a716-446655440000"), "应抽 UUID");
+  assert.ok(e.includes("npm test"), "应抽命令");
+});
+
+test("verifyEntities：原文实体全部保留 → ok=true，missing 为空", () => {
+  const src = "2026-12-18T12:00:00 ERROR boom at /app/x.js:9:2\n" + Array.from({ length: 100 }, (_, i) => "INFO filler " + i).join("\n");
+  const r = compressToolOutput(src, { minChars: 200, maxLineChars: 300 });
+  assert.equal(r.ok, true, r.reason);
+  const v = verifyEntities(src, r.text);
+  assert.equal(v.ok, true, "实体应全保留：" + JSON.stringify(v.missing));
+  assert.equal(v.missing.length, 0);
+  assert.ok(v.total > 0 && v.kept === v.total);
+  assert.ok(r.verify, "压缩结果应带 verify 字段");
+  assert.equal(r.verify.ok, true);
+});
+
+test("实体白名单：含路径/日期的非 ERROR 行也被保留（压缩后仍能回读配置来源）", () => {
+  const entityLine = "INFO config loaded from /etc/app/config.yaml at 2026-12-18T08:30:00Z";
+  const src = ["$ node server", entityLine, ...Array.from({ length: 120 }, (_, i) => "INFO heartbeat seq=" + i)].join("\n");
+  const r = compressToolOutput(src, { minChars: 200, maxLineChars: 300 });
+  assert.equal(r.ok, true, r.reason);
+  assert.ok(r.text.includes("/etc/app/config.yaml"), "配置路径必须保留");
+  assert.ok(r.text.includes("2026-12-18T08:30:00Z"), "日期必须保留");
+  const v = verifyEntities(src, r.text);
+  assert.equal(v.ok, true, "实体应全保留：" + JSON.stringify(v.missing));
+});
+
+test("entityGuard=false 时允许实体随行丢弃（显式实验开关）", () => {
+  const entityLine = "INFO config from /etc/app/config.yaml at 2026-12-18T08:30:00Z";
+  /* 实体行放中间（不在 keepHead=3 / keepTail=8 内），关掉白名单后可被丢。 */
+  const src = [...Array.from({ length: 20 }, (_, i) => "INFO head " + i), entityLine, ...Array.from({ length: 120 }, (_, i) => "INFO filler " + i)].join("\n");
+  const r = compressToolOutput(src, { minChars: 200, maxLineChars: 300, entityGuard: false });
+  assert.equal(r.ok, true, r.reason);
+  assert.ok(!r.text.includes("/etc/app/config.yaml"), "关掉白名单后该行可被丢");
+});
+
+test("配置：tokenSaver.entityGuard 存在且 normalizeConfig 带出", async () => {
+  const { DEFAULT_CONFIG, normalizeConfig } = await import("../lib/core/config.js");
+  assert.equal(DEFAULT_CONFIG.tokenSaver.entityGuard, true);
+  assert.equal(normalizeConfig({ tokenSaver: { entityGuard: false } }).tokenSaver.entityGuard, false);
+});
+
+test("接入：step.js 折叠传 entityGuard", () => {
+  const src = fs.readFileSync(new URL("../lib/modules/context/step.js", import.meta.url), "utf8");
+  assert.ok(/entityGuard: config\?\.tokenSaver\?\.entityGuard/.test(src), "step.js 应传 entityGuard");
 });

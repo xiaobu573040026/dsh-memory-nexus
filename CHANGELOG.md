@@ -2,6 +2,26 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.78.0] - 2026-12-18
+
+### Added — 实体白名单（文献安全策略第 2 条：压缩不得删数值/ID/路径/报错/命令/日期）
+
+依据 `work/token-saver-research-papers.md` 与 EMNLP 2025 Findings：LLMLingua 失败案例多为关键信息丢失；安全做法是「先抽实体再压缩，再对白名单逐项校验」。
+
+- `lib/core/token-saver.js` 新增 `extractEntities(text, { critical })`（UUID / 日期时间 / Windows 与 POSIX 路径(含行号) / ERR_* 错误码 / URL / `$ 命令` 前两 token）与 `verifyEntities(original, compressed)`（逐项子串校验，返回 `{ok,total,kept,missing}`）。
+- **两级实体**（关键设计）：全量实体用于抽取展示；`critical` 稀有高价值实体（UUID / ERR_* / 带行号路径 / URL）才做行级保留与压缩后校验。原因：日期时间戳、普通路径在日志/diff 里每行都有，全当 mustKeep 会导致压缩失效（实测 no-gain）—— 这是本轮踩的坑，已用「抽 20 条回读原文，实体保留率 100%」的验收口径纠正。
+- `compressToolOutput(opts.entityGuard)` 默认 true：含 critical 实体的行与关键行一样永不截断、不合并、不丢；压缩返回带 `verify` + `keptEntity`；`entityGuard=false` 是显式实验开关（测试验证关掉后中间实体行可被丢）。
+- 配置：`tokenSaver.entityGuard`（默认 true），进 `normalizeConfig`、CFG_GROUPS；配置键总数 99 → 100。
+- `step.js` 折叠时传 `entityGuard`。
+- `test/token-saver.test.mjs` 34 例（新增：实体抽取、verify 全保留、非 ERROR 行的配置路径/日期保留、entityGuard=false 实验、配置与 step 接入）。
+- 基准：测试输出 71% / diff 28% / 日志 84% / JSON 不动，合计 13248→3064（省 77%），关键行与实体均保留。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 34/34；全量 `npm test` exit 0（104 项）；check-config-coverage（100 键 · CFG_GROUPS 13 组 / 87 字段）、check-config-namespaces（tokenSaver 10 键）、client-build、ui-wiring、lint、syntax 全过。
+
+### 回滚
+- 回退到 v1.77.1（42d28b5 / release v1.77.1）。仅停用：`tokenSaver.entityGuard=false`（回到「只保关键行」行为）。
+
 ## [1.77.1] - 2026-12-18
 
 ### Added — 压缩比上限护栏（`maxRatio`，文献口径：默认安全区 2–5x，10x 仅作上限实验）
