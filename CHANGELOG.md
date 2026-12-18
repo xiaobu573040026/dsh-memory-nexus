@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.76.2] - 2026-12-18
+
+### Added — 省 Token 报告加「真实 usage + 缓存命中率」（文献结论 P0：没有 usage 面板就不算省）
+
+- 文献调研（`work/token-saver-research-papers.md`，2026-12-18）结论：Anthropic 缓存读 0.1x / 写 1.25x–2x、OpenAI 缓存读 0.1x、`tools → system → messages` 前缀失效层级 —— 「只按自报字节数宣称省 token」不算数，必须有真实 usage 与缓存命中字段。
+- `lib/core/token-saver.js`：`buildTokenReport({ usage })` 新增 `usage` 段 —— `{ at, totalTokens, inputTokens, outputTokens, cacheReadTokens, cacheHitRatio }`（命中率 = cacheReadTokens / inputTokens；分母 0 或字段缺失 → `null`，不编造）。无 usage 时 `usage: null`。
+- `lib/index.js` 的 `tokenSaverReport` 把 `lastUsage`（会话日志尾部的真实 usage，与 perf/step 同一份）传进报告。
+- `lib/tools/token.js` 的 `toolbox_token_report` 报告加「真实 usage」一行（含缓存命中%）。
+- 客户端 `PageTokenSaver` 加「真实 usage」KPI 卡；控制台 `page-tokensaver` 的 kv 加「真实 usage」行（未观测到就写「未观测到」，不显示 0）。
+- `test/token-saver.test.mjs` 17 例（新增：usage 无/有、命中率 0.75、输入为 0 时 null、index 传参静态断言）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 17/17；全量 `npm test` exit 0（104 项）；门禁全过。
+- 控制台重开 `/api/panel` 生效；客户端页面需重启 DSH / 重载客户端。
+
+### 回滚
+- 回退到 v1.76.1（c41e98a / release v1.76.1）。
+
 ## [1.76.1] - 2026-12-18
 
 ### Added — 省 Token 压缩效果基准（可复现的数字，不是「大概能省」）

@@ -202,3 +202,21 @@ test("接入：foldMessages 优先用 target.summary", async () => {
   const out = res.messages[0].content[0].text;
   assert.ok(out.includes("摘要正文"), "应使用 target.summary：" + out.slice(0, 200));
 });
+
+/* ===== 真实 usage + 缓存命中率（2026-12-18 文献结论 P0：没有 usage 面板就不算省） ===== */
+test("报告：真实 usage 与缓存命中率（无 usage 时为 null，不编造）", () => {
+  const none = buildTokenReport({ config: {}, auditRows: [] });
+  assert.equal(none.usage, null, "没有 usage 时应为 null");
+  const rep = buildTokenReport({ config: {}, auditRows: [], usage: { totalTokens: 42000, inputTokens: 40000, outputTokens: 2000, cacheReadTokens: 30000, time: "2026-12-18T12:00:00Z" } });
+  assert.ok(rep.usage, "应带 usage");
+  assert.equal(rep.usage.totalTokens, 42000);
+  assert.equal(rep.usage.cacheReadTokens, 30000);
+  assert.equal(rep.usage.cacheHitRatio, 0.75, "命中率 = 30000/40000");
+  const noInput = buildTokenReport({ config: {}, auditRows: [], usage: { totalTokens: 100, inputTokens: 0, cacheReadTokens: 0 } });
+  assert.equal(noInput.usage.cacheHitRatio, null, "输入为 0 时命中率应为 null，不除零");
+});
+
+test("接入：/state 报告带 usage（tokenSaverReport 传给 buildTokenReport）", () => {
+  const src = fs.readFileSync(new URL("../lib/index.js", import.meta.url), "utf8");
+  assert.ok(/buildTokenReport\(\{[^}]*usage: lastUsage/.test(src), "index.js 应把 lastUsage 传进报告");
+});
