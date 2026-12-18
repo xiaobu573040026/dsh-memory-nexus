@@ -2,6 +2,25 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.97.0] - 2026-12-19
+
+> 实机发现：请求里 71.7% 的字符是 system（一份 tools:sdk instructions 就 16 万字符）。过期 instructions 只保留最新一条。
+
+### Added
+- `compressRequestMessages`：system 消息里被明确声明作废/替换的 instructions（含 `The following replaces the earlier instructions from …`、`The earlier instructions supplied by MCP server … no longer apply.`）只保留 messages 中最后一条；更早的整份替换为 `[[NXTS 过期 instructions] 已被后续 system 消息替换（原 N 字符；原文可回读）`，原文进 archives（fold-archive），标记带 TS_MARK 幂等。
+- 测试 75 → 76。
+
+### Changed（工具链）
+- `scripts/check-syntax.mjs`：670 个文件的 `node --check` 从逐个 `execFileSync`（≈174s）改为 8 并发 `execFile`（≈36s），语义不变（仍走子进程，避免「能 import 但有语法错」被 try/catch 掩盖）；`npm test` 全程 286s。
+
+### 实测（0.3.0-rc.4 实机，v1.96.0 起带 roleChars 的 21 条 request-compress）
+- 累计 roleChars：system 71.7% · user 8.9% · assistant 1.7% · tool 17.7% · other 0%。
+- 最新一条：system 494,892 / total 789,575 字符（62.7%）—— 三条 system 消息 181,534 + 164,914 + 148,444 字符；其中后两条以「The earlier instructions … no longer apply / The following replaces …」开头，各是一份含 163,505 字符 `## Writing code for run_code` 的 instructions 全文。后条替换前条 → 旧的整份作废。
+- 预期：每轮省 ~148k 字符（≈ 50k token）；重启后看 roleChars.system 与 savedChars。
+
+### 回滚
+- 回到 v1.96.0（commit d420fcd / release v1.96.0）。
+
 ## [1.96.0] - 2026-12-19
 
 > 请求层压缩的二级深压（deepDepth）：老 tool 消息只留头尾，可回读、幂等。

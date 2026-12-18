@@ -14,7 +14,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -41,15 +41,29 @@ function walk(dir) {
 walk(ROOT);
 
 const bad = [];
-for (const f of files) {
-  try {
-    execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
-  } catch (e) {
-    const msg = String(e.stderr ?? e.message ?? e);
-    const first = msg.split("\n").find((l) => /SyntaxError|Error:/.test(l)) ?? msg.slice(0, 120);
-    bad.push({ file: path.relative(ROOT, f).replace(/\\/g, "/"), msg: first.trim().slice(0, 160) });
+/* v1.97.0：原逐个 execFileSync 跑 670 个 node 进程 ≈ 174s（npm test 里会被外层超时杀掉）。
+ * 改成 8 并发 execFile；语义不变（仍用子进程 node --check，避免「能 import 但有语法错」被 try/catch 掩盖）。 */
+function checkOne(f) {
+  return new Promise((resolve) => {
+    execFile(process.execPath, ["--check", f], { maxBuffer: 4 * 1024 * 1024 }, (err, _stdout, stderr) => {
+      if (!err) { resolve(); return; }
+      const msg = String(stderr || (err && err.message) || "");
+      const first = msg.split("\n").find((l) => /SyntaxError|Error:/.test(l)) ?? msg.slice(0, 120);
+      bad.push({ file: path.relative(ROOT, f).replace(/\\/g, "/"), msg: first.trim().slice(0, 160) });
+      resolve();
+    });
+  });
+}
+let nextIdx = 0;
+async function worker() {
+  while (nextIdx < files.length) {
+    const f = files[nextIdx];
+    nextIdx += 1;
+    await checkOne(f);
   }
 }
+await Promise.all(Array.from({ length: 8 }, () => worker()));
+bad.sort((a, b) => a.file.localeCompare(b.file));
 
 if (bad.length) {
   console.error("✗ 语法检查失败 " + bad.length + "/" + files.length + " 个文件：");

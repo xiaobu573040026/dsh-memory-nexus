@@ -846,3 +846,25 @@ test("v1.96.0：deepDepth 深压老 tool 消息（只留头尾、archives 回读
   const r2 = compressRequestMessages(r.messages, { deepDepth: 1, minChars: 999999 });
   assert.equal(r2.changed, 0, "深压后再跑应幂等");
 });
+
+/* ===== v1.97.0：过期 system instructions 只保留最新一条 ===== */
+test("v1.97.0：过期 system instructions 只保留最新一条（标记、可回读、幂等）", () => {
+  const stale1 = "The following replaces the earlier instructions from tools:sdk.\n## Writing code for run_code\n" + "x".repeat(2000);
+  const stale2 = "The earlier instructions supplied by MCP server \"windows\" no longer apply.\n### MCP server: windows\n" + "y".repeat(2000);
+  const latest = "The following replaces the earlier instructions from tools:sdk.\n## Writing code for run_code\n" + "z".repeat(1500);
+  const msgs = [
+    { role: "system", content: [{ type: "text", text: stale1 }] },
+    { role: "system", content: stale2 },
+    { role: "user", content: "hi" },
+    { role: "system", content: latest },
+    { role: "tool", content: "small" },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 400 });
+  assert.ok(String(r.messages[0].content).startsWith(TS_MARK), "第一条 system 应被标记");
+  assert.ok(String(r.messages[1].content).startsWith(TS_MARK), "第二条 system 应被标记");
+  assert.equal(r.messages[3].content, latest, "最新一条 system 原样保留");
+  assert.ok(r.savedChars > 3000, "savedChars 应 >3000：" + r.savedChars);
+  assert.ok(r.archives.some((a) => a.original === stale2), "原文应进 archives");
+  const r2 = compressRequestMessages(r.messages, { minChars: 400 });
+  assert.equal(r2.changed, 0, "幂等");
+});
