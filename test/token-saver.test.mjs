@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, compactionAdvice, TS_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -543,4 +543,31 @@ test("报告：始终带 cacheOrder 建议（只读，不依赖 usage）", () =>
   const rep = buildTokenReport({ config: {}, auditRows: [] });
   assert.ok(rep.cacheOrder, "报告应带 cacheOrder：" + JSON.stringify(rep.cacheOrder));
   assert.ok(rep.cacheOrder.stableFirst.length > 0);
+});
+
+/* ===== 压缩边界与成本诚实建议（2026-11/12 新调研；只读不降智） ===== */
+test("compactionAdvice：exchange 边界切分规则（不拆 tool-call/result 配对）", () => {
+  const a = compactionAdvice();
+  assert.ok(/tool-call/i.test(a.exchangeBoundary.rule) && /tool-result/i.test(a.exchangeBoundary.rule));
+  assert.ok(/slice\(-n\)/.test(a.exchangeBoundary.why), "应指出盲切风险：" + a.exchangeBoundary.why);
+  assert.ok(a.exchangeBoundary.check.length > 0);
+});
+
+test("compactionAdvice：摘要幂等（重复压缩不叠加）", () => {
+  const a = compactionAdvice();
+  assert.ok(/幂等|不叠加|重复/.test(a.summaryIdempotence.rule + a.summaryIdempotence.why));
+  assert.ok(a.summaryIdempotence.check.length > 0);
+});
+
+test("compactionAdvice：成本诚实（token 少 ≠ 更快/更便宜，不把压缩率当省钱率）", () => {
+  const a = compactionAdvice();
+  assert.ok(/20.?80%|慢/.test(a.costHonesty.why), "应引用实测反例：" + a.costHonesty.why);
+  assert.ok(/不.*等于|不.*必然|别把/.test(a.costHonesty.rule));
+  assert.ok(a.costHonesty.sources.length >= 1, "必须带来源");
+});
+
+test("报告：始终带 compaction 只读建议，且不改请求/不降智", () => {
+  const rep = buildTokenReport({ config: {}, auditRows: [] });
+  assert.ok(rep.compaction, "报告应带 compaction：" + JSON.stringify(rep.compaction));
+  assert.ok(/不改|只读/.test(rep.compaction.note), "必须声明只读不干预");
 });

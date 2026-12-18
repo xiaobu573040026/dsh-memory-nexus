@@ -2,6 +2,26 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.82.0] - 2026-12-18
+
+### Added — 压缩边界与成本诚实建议（round6 增量调研；只读不降智）
+
+跟进 2026-11/12 最新技术（子代理 ts-research-scan + 主线核实），调研结论固化在 `work/token-saver-research-papers.md` §8。原文站点 ai-sdk.dev / adhikasp.id / github.com 被本机 SSRF 策略拦截（解析到 198.18.x.x），机制经 web_search 摘要核实，标为二手、未当指令执行。
+
+- `lib/core/token-saver.js` 新增 `compactionAdvice()`（三个只读建议 + 来源 + 只读声明）：
+  - `exchangeBoundary`：沿 tool-call / tool-result 的 exchange 边界切分，禁止 `messages.slice(-n)` 切断配对留下悬空调用（来自 AI SDK compaction）。
+  - `summaryIdempotence`：重复压缩同一段要幂等、摘要不套摘要，识别结构性摘要块原地替换。
+  - `costHonesty`：别把省 token 率当省钱率/省时率；引用反例——token 少约 1/3 端到端慢 20–80%（arXiv 2609.32961），另一实测压缩 11x、摘要仅占 0.8% prompt token 且无返工（adhikasp.id）；报告带来源与局限。
+- `buildTokenReport` 始终带 `compaction` 字段（不依赖 usage）。
+- 明确不做（训练/引擎层，非插件层）：Coca-Cola 潜空间压缩、CoMem 查询引导压缩、Coda KV 卸载、PowerContext 网关知识库。未发现推翻现有 7 项设计的强反例。
+- `test/token-saver.test.mjs` 53 例（新增：exchange 边界、摘要幂等、成本诚实带来源、报告只读声明）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 53/53；全量 `npm test` exit 0（8+14+53）；check-config-coverage / namespaces / ui-wiring / client-build / lint / syntax / plugin-isolation 全过。
+
+### 回滚
+- 回退到 v1.81.0（069e314 / release v1.81.0）。本版纯只读建议，不改请求/前缀/功能。
+
 ## [1.81.0] - 2026-12-18
 
 ### Added — 缓存友好排序建议（文献 P0 收官；只读建议，宿主前缀顺序不归本插件）
