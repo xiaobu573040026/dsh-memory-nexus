@@ -876,3 +876,20 @@ test("v1.97.0：过期 system instructions 只保留最新一条（标记、可�
   assert.equal(repStale.requestCompress.staleCount, 2);
   assert.equal(repStale.requestCompress.staleChars, 500);
 });
+
+/* ===== v1.99.0：重复的 run_code 文档块只保留最新一份 ===== */
+test("v1.99.0：重复的 run_code 文档块只保留最新一份（其余 system 截掉该块）", () => {
+  const doc = "## Writing code for run_code\n" + "d".repeat(5000);
+  const msgs = [
+    { role: "system", content: "You are an AI agent. " + doc },
+    { role: "user", content: "hi" },
+    { role: "system", content: [{ type: "text", text: "The following replaces the earlier instructions from tools:sdk." }, { type: "text", text: doc }] },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 400 });
+  assert.ok(!String(r.messages[0].content).includes("## Writing code for run_code"), "旧的那份应被截掉");
+  assert.ok(String(r.messages[0].content).includes("重复块"), "应带重复块标记");
+  assert.ok(JSON.stringify(r.messages[2]).includes("## Writing code for run_code"), "最新的那份保留");
+  assert.ok(r.savedChars > 3000);
+  const r2 = compressRequestMessages(r.messages, { minChars: 400 });
+  assert.equal(r2.changed, 0, "幂等");
+});

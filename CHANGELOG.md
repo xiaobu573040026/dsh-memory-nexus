@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.99.0] - 2026-12-19
+
+> 同一份 163,505 字符的 `## Writing code for run_code` 文档在多条 system 消息里反复出现 → 只保留最新一份。
+
+### Added
+- `compressRequestMessages`：对含 `## Writing code for run_code` 文档块的所有 system 消息做块级去重——保留 messages 中最后一条出现该块的 system 消息的该块，其它 system 消息截到块头前 + `[[NXTS 重复块] 与 system 消息 #N 的 run_code 文档相同（… 字符已省略）`；原文进 archives，标记带 TS_MARK 幂等。
+- 测试 76 → 77。
+
+### 实测（session 分析，6f155358 会话的 system/message 事件）
+- system/message 200 条：18 条「You are an AI agent…」全部含 run_code 文档（len 129,706–181,567）；57 条「The following replaces the earlier instructions…」中 40 条含；其它 system 消息（armor、Timeline、Agent Teams…）也各含 1 份 → 同一份 163,505 字符文档被多条 system 消息复制。
+- 预期：system 的三条（181,534 + 164,914 + 148,444）在 1.97 后仍残留 2 份该文档；1.99 再去掉一份 163,505 字符（≈54k token）。
+
+### 回滚
+- 回到 v1.98.0（commit 716dc98 / release v1.98.0）。
+
 ## [1.98.0] - 2026-12-19
 
 > 过期 instructions 去重的记账：事件 / 汇总 / 报告 / 面板都能看到「去重了几条、省了多少字符」。
