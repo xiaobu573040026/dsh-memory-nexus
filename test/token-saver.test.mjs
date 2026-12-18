@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, compactionAdvice, compressRequestMessages, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, compactionAdvice, compressRequestMessages, summarizeTokenSaverEvents, TS_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -638,4 +638,41 @@ test("接入：index.js onStream 有 TS_SKIP 守卫 + compressRequestMessages �
   assert.ok(/compressRequestMessages/.test(src), "index.js 应 import 并调用 compressRequestMessages");
   assert.ok(/TS_SKIP/.test(src), "应有重入标记（避免 llm.stream 递归）");
   assert.ok(/compressRequest === true/.test(src), "必须 opt-in（默认关，不改变现有行为）");
+});
+
+/* ===== 请求层压缩记账（v1.87.0）：压缩了就要能看见省了多少 ===== */
+test("summarizeTokenSaverEvents：汇总 request-compress（忽略 loop 等其它 kind）", () => {
+  const rows = [
+    { kind: "loop", loop: "sameFailure" },
+    { kind: "request-compress", changed: 2, savedChars: 900, savedTokens: 300 },
+    { kind: "request-compress", changed: 1, savedChars: 300, savedTokens: 100 },
+  ];
+  const s = summarizeTokenSaverEvents(rows);
+  assert.equal(s.events, 2);
+  assert.equal(s.changed, 3);
+  assert.equal(s.savedChars, 1200);
+  assert.equal(s.savedTokens, 400);
+  const none = summarizeTokenSaverEvents([{ kind: "loop" }]);
+  assert.equal(none.events, 0);
+  assert.equal(none.savedTokens, 0);
+});
+
+test("报告：请求层压缩计入 tokenSaver 分账与 totals.saving（不传则不变）", () => {
+  const base = buildTokenReport({ config: {}, auditRows: [] });
+  assert.equal(base.totals.saving, 0);
+  assert.equal(base.totals.requestSaving, 0);
+  assert.equal(base.byOwner.find((o) => o.owner === "tokenSaver").saving, 0);
+  const rep = buildTokenReport({ config: {}, auditRows: [], requestCompress: { events: 2, changed: 3, savedChars: 1200, savedTokens: 400 } });
+  assert.equal(rep.totals.requestSaving, 400);
+  assert.equal(rep.totals.saving, 400, "总省应包含请求层压缩：" + rep.totals.saving);
+  const tsOwner = rep.byOwner.find((o) => o.owner === "tokenSaver");
+  assert.equal(tsOwner.saving, 400);
+  assert.ok(rep.requestCompress && rep.requestCompress.savedTokens === 400);
+});
+
+test("接入：index.js 记 request-compress 并读回传给报告（/state 可见）", () => {
+  const src = fs.readFileSync(new URL("../lib/index.js", import.meta.url), "utf8");
+  assert.ok(/request-compress/.test(src), "应写 request-compress 事件");
+  assert.ok(/summarizeTokenSaverEvents/.test(src), "应汇总事件传给报告");
+  assert.ok(/requestCompress/.test(src), "报告调用应带 requestCompress");
 });

@@ -2,6 +2,29 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.87.0] - 2026-12-19
+
+### Added — 请求层压缩记账：压缩了就要能看见省了多少（分账诚实性接上 v1.86.0）
+
+v1.86.0 的请求层压缩（`compressRequestMessages`）压缩后只写 fold-archive 存档，**省量没有进任何统计**：tokenSaver 报告、`/state`、面板都看不到它。本轮把这条链路补全——省的 token 要能被数出来。
+
+- `lib/core/token-saver.js` 新增 `summarizeTokenSaverEvents(rows)`：汇总 `token-saver-events.jsonl` 里 `kind=request-compress` 的记录（events / changed / savedChars / savedTokens），其它 kind 忽略。
+- `buildTokenReport(d)` 新增输入 `requestCompress`：返回 `requestCompress` 字段；`totals.requestSaving`；`totals.saving` 纳入请求层省量；`byOwner.tokenSaver` 的 rows/saving 改为来自 request-compress（原来固定 0）。不传 `requestCompress` 时行为不变（totals.saving 与旧值一致）。
+- `lib/index.js`：onStream 压缩成功后写 `request-compress` 事件到 `token-saver-events.jsonl`（`changed` / `savedChars` / `savedTokens`；`tokenSaver.log !== false` 才写）；`tokenSaverReport()` 读回该文件并传 `requestCompress: summarizeTokenSaverEvents(rows)`。
+- 展示：客户端设置页「省 Token」KPI 行与面板 `renderTokenSaver` 都加「请求层压缩 N 次 · 省 Xt（M 条 tool 消息）」。
+- `scripts/verify-live.mjs` 的 tokenSaver 汇总加 `requestCompress` / `requestSaved` 字段（实机检查时能看到压缩了几次）。
+- 测试 60 → **63**（汇总函数、报告纳入分账与 totals、index 接入静态断言）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 63/63；全量 `npm test` exit 0（判据 15/15）；lint / imports / client-build / ui-wiring / panel-script / syntax 全过。
+
+### 未验证 / 边界
+- 未真机重启验证：运行中实机是旧版（请求层压缩默认关，需重启加载 v1.87.0 并在设置页打开 `tokenSaver.compressRequest`）。
+- 记账写 `token-saver-events.jsonl`，该文件与 loop 事件共用（`rotateJsonl` 2MB/2000 行上限），大量压缩记录可能把旧 loop 记录挤掉——已知边界。
+
+### 回滚
+- 回退到 v1.86.0（commit 77c986c / release v1.86.0）。仅停用记账：`tokenSaver.log=false`（不写事件）。
+
 ## [1.86.0] - 2026-12-19
 
 ### Added — 请求层压缩（opt-in）：实机 folds=0 的补位，让省 Token 真正生效

@@ -53,8 +53,10 @@ export function summarizeLive(dir) {
   /* 省 Token 实机证据（v1.85.0）：证据链 / 审计折叠 / 归档可回读 / 模块开关。 */
   const tsEvents = readLines(path.join(dir, "token-saver-events.jsonl"));
   let tsLoops = 0;
+let tsReq = 0;
+let tsReqSaved = 0;
   for (const l of tsEvents) {
-    try { if (JSON.parse(l).kind === "loop") tsLoops += 1; } catch { /* 坏行忽略 */ }
+    try { const j = JSON.parse(l); if (j.kind === "loop") tsLoops += 1; if (j.kind === "request-compress") { tsReq += 1; tsReqSaved += Number(j.savedTokens) || 0; } } catch { /* 坏行忽略 */ }
   }
   let tsFolds = 0;
   for (const l of readLines(path.join(dir, "audit.jsonl"))) {
@@ -67,6 +69,8 @@ export function summarizeLive(dir) {
   const tokenSaver = {
     events: tsEvents.length,
     loops: tsLoops,
+  requestCompress: tsReq,
+  requestSaved: tsReqSaved,
     folds: tsFolds,
     foldArchives: tsArchives,
     moduleOn: !(cfg.modules && cfg.modules.tokenSaver === false),
