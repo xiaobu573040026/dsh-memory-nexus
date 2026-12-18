@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.102.0] - 2026-12-19
+
+> 实机验证 1.101.1：崩溃修复生效（content.some 错误 0 条），1.97–1.101 的 system 去重开始大额生效；新增 afterRoleChars（压缩后角色构成）。
+
+### Added
+- `compressRequestMessages` 返回 `afterRoleChars`（对 out 再算一遍 system/user/assistant/tool/other 字符）；`summarizeTokenSaverEvents` 累加；`buildTokenReport.requestCompress` 透传（两分支）；`lib/index.js` 事件写 `afterRoleChars`。
+- 面板 renderTokenSaver 新增「压缩后构成」行（排在「字符构成」后）。
+- 测试 79 → 80。
+
+### 实机验证（1.101.1，29 条 request-compress）
+- savedChars 10,978,540 / totalChars 23,499,338 = 46.7%；staleChars 5,553,943（staleCount 36）+ 其它去重 5,424,597；savedTokens 3,659,535；28/29 条 savedChars > 100k。
+- 最新一条：total 659,230 → saved 315,758（47.9%，staleChars 148,388）。
+- content.some 错误事件 0 条 → 形状修复生效。
+
+### 回滚
+- 回到 v1.101.1（commit 9eda058 / release v1.101.1）。
+
 ## [1.101.1] - 2026-12-19
 
 > 修 bug：1.97/1.99 把 system 消息的数组 content 改写成字符串，DSH 宿主对 content 调 .some 时报「content.some is not a function」，那一轮直接失败。

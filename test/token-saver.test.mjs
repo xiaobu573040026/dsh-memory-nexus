@@ -924,3 +924,21 @@ test("v1.101.0：user 占大头 → 建议不压对话正文、改走新会话�
   assert.ok(hit && hit.title.includes("user") && hit.title.includes("80%"));
   assert.ok(hit.detail.includes("对话正文") && hit.detail.includes("toolbox_handoff"), hit.detail);
 });
+
+/* ===== v1.102.0：afterRoleChars（压缩后角色构成） ===== */
+test("v1.102.0：afterRoleChars —— 压缩后 system 字符小于压缩前，透传 summarize/report", () => {
+  const doc = "## Writing code for run_code\n" + "d".repeat(5000);
+  const msgs = [
+    { role: "system", content: [{ type: "text", text: "You are an AI agent. " + doc }] },
+    { role: "user", content: "hi" },
+    { role: "system", content: [{ type: "text", text: "The following replaces the earlier instructions from tools:sdk." }, { type: "text", text: doc }] },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 400 });
+  assert.ok(r.roleChars.system > r.afterRoleChars.system, "压缩后 system 应更小");
+  assert.equal(r.afterRoleChars.user, 2, "user 不变");
+  assert.ok(r.afterRoleChars.system > 0);
+  const sum = summarizeTokenSaverEvents([{ kind: "request-compress", totalChars: 100, roleChars: { system: 50 }, afterRoleChars: { system: 20 } }]);
+  assert.equal(sum.afterRoleChars.system, 20);
+  const rep = buildTokenReport({ config: {}, auditRows: [], requestCompress: sum });
+  assert.equal(rep.requestCompress.afterRoleChars.system, 20);
+});
