@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.105.0] - 2026-12-19
+
+> 文献跟进（2026 新论文）+ 实机收官数据记录；无代码行为改动。
+
+### Docs
+- 文献（work/token-saver-research-round29-2026-12-19.md）：Recoverable Context Compression（arXiv 2612.12493）↔ archives 回读；FOCUS（2609.37590）↔ critical 实体保留 / verifyEntities；StateComp（2609.27298）、Acon（2510.00615）、Prompt Compression in the Wild（2604.02985）、Tools Need Not Speak in Text（2611.06500）、AGORA（2605.26596）、MT-OSC（2604.08782）。
+- 实机（1.101.1，最新一条）：total 873,446 → saved 482,772（55.3%）；roleChars 压缩前 system 661,916 / user 74,637 / assistant 9,424 / tool 127,469。
+- top：You are an AI agent… 176,991→14,150；instructions 161,318 原样；stale 144,848→59；tool 11,644→6,720、9,534→6,611。
+- 判断：请求层剩余大头 = 最新 instructions 的 run_code 文档 163,505 + 主 system 14,150 + tool 127k + user 75k；run_code 文档为模型写代码所需，不压 → 请求层压缩到合理瓶颈。
+
+### 回滚
+- 回到 v1.104.0（commit f61865a / release v1.104.0）。
+
 ## [1.104.0] - 2026-12-19
 
 > 建议指向「剩余大头」：有 afterRoleChars（压缩后构成）时 role-top 改按压缩后算（title 用「压缩后字符构成里」）。
