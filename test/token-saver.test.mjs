@@ -942,3 +942,15 @@ test("v1.102.0：afterRoleChars —— 压缩后 system 字符小于压缩前，
   const rep = buildTokenReport({ config: {}, auditRows: [], requestCompress: sum });
   assert.equal(rep.requestCompress.afterRoleChars.system, 20);
 });
+
+/* ===== v1.104.0：role-top 优先按 afterRoleChars（压缩后构成） ===== */
+test("v1.104.0：有 afterRoleChars 时 role-top 按压缩后构成算", () => {
+  const list = suggestionsFor("tokenSaver", {
+    config: { tokenSaver: { enabled: true } },
+    requestCompress: { events: 3, savedPct: 50, roleChars: { system: 800, user: 200, assistant: 0, tool: 0, other: 0 }, afterRoleChars: { system: 200, user: 800, assistant: 0, tool: 0, other: 0 } },
+  });
+  const hit = list.find((x) => x.id === "tokenSaver.role-top");
+  assert.ok(hit, "应有 role-top");
+  assert.ok(hit.title.includes("压缩后字符构成里") && hit.title.includes("user") && hit.title.includes("80%"), "应按 after 算：" + hit.title);
+  assert.ok(hit.detail.includes("对话正文"), hit.detail);
+});

@@ -8,6 +8,7 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。6 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.104.0（2026-12-19）**：role-top 建议优先按 afterRoleChars（压缩后构成）算「剩余大头」；实机 151 条 savedPct 41.9%；81 测试。
 > 🆕 **v1.103.0（2026-12-19）**：afterRoleChars 接到 toolbox_token_report 文本（请求层细分：省字符/省率/过期 instructions）与设置页「压缩后构成」行。
 > 🆕 **v1.102.0（2026-12-19）**：实机验证 1.101.1 —— savedPct 46.7%（29 条，savedChars 1,097 万）、content.some 错误 0；新增 afterRoleChars（压缩后角色构成）+ 面板「压缩后构成」行；80 测试。
 > 🆕 **v1.101.1（2026-12-19）**：修 content.some 崩溃 —— system 消息改写保持 content 数组形状（`shapeContent`）；79 测试。

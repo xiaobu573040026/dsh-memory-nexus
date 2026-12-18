@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.104.0] - 2026-12-19
+
+> 建议指向「剩余大头」：有 afterRoleChars（压缩后构成）时 role-top 改按压缩后算（title 用「压缩后字符构成里」）。
+
+### Changed
+- `suggestionsFor("tokenSaver")` 的 role-top：`afterRoleChars` 总量 > 0 时用它算占比并改写 title 前缀（压缩后字符构成里…），否则回退 `roleChars`（旧行为不变）。
+- 测试 80 → 81。
+
+### 实机数据（1.101.1 进程 pid 278848）
+- 带 staleCount 151 条：savedChars 48,601,539 / totalChars 116,115,383 = 41.9%。
+- 注意：boot-probe version 1.103.0 但进程 pid 仍是 22:16 启动的那个 → 内存仍是 1.101.1 代码（afterRoleChars 事件字段尚未出现：0/396）；需再次重启才加载 1.102+。
+
+### 回滚
+- 回到 v1.103.0（commit f4c9609 / release v1.103.0）。
+
 ## [1.103.0] - 2026-12-19
 
 > afterRoleChars 接到两个展示面：toolbox_token_report 文本 + 客户端设置页；报告里能看到请求层细分（省字符 / 省率 / 过期 instructions 条数）。
