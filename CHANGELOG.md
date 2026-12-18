@@ -2,6 +2,28 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.76.0] - 2026-12-18
+
+### Added — 新子插件「省 Token」（tokenSaver）：确定性压缩 + 可逆回读 + 按子插件分账的建议
+
+依据 `work/token-saver-research-oss.md`（2026-12-18，40+ 仓库 / 18 篇论文调研）：最安全高收益是**工具输出确定性压缩**（RTK / token-saver 路线）+ **可逆折叠**（Headroom CCR）+ **稳定前缀吃缓存**；最危险是 LLMLingua 式 token 级删除（需外挂小模型、破坏代码/JSON、丢细节）—— 不做。
+
+- `lib/core/token-saver.js`（新，纯函数）：`classifyToolOutput`（JSON/diff/test/log/file/text 六类，正则+JSON.parse 确定性判断）；`compressToolOutput`（去噪、去重、截断超长行、按类型保留**关键行**：错误/堆栈/失败用例/diff hunk 与变更行；JSON 原样不动保住可解析性；不省则返回原文）；`readFoldArchive`（按 archiveId 从 events.jsonl 回读折叠原文）；`suggestionsFor(owner, facts)`（只读建议，不改配置不改行为）；`buildTokenReport`（按子插件分账 + 建议）。
+- 新模块 `tokenSaver`（`lib/core/capabilities.js`，requires 为空 → 纯本地计算，不依赖宿主能力）。新配置子树 `tokenSaver`（enabled / minChars / maxLineChars / report / log）+ `modules.tokenSaver`，全部进 `normalizeConfig` 与设置页 CFG_GROUPS「省 Token / Token Saver」组。
+- 新工具 `toolbox_token_report`（`lib/tools/token.js`，owner=tokenSaver）：`action=report` 出分账与建议；`action=archive` 按 archiveId 回读折叠原文（把折叠从有损变可逆）。
+- 新路由 `GET /token-saver`（owner=tokenSaver，只读，数据现算自 audit.jsonl / contextCache / store）；`/state` 带 `tokenSaver` 报告（`tokenSaver.report=false` 时不带）。
+- 客户端：新子插件卡片「省 Token」（翠绿 `#10b981/#34d399`）+ `PageTokenSaver` 页面（累计节省 / 水位 / 按子插件分账 / 建议）+ 设置组 + `18-register` 主题三值。独立控制台：新 `page-tokensaver` 页 + `[data-nx-plugin="tokenSaver"]` 主题 + nav 分组。
+- 接入折叠：`lib/modules/context/step.js` 折叠旧工具输出时，若 `on("tokenSaver")` 且配置开着，用 `compressToolOutput` 生成摘要（同样预算保留错误行/堆栈/diff 变更行），压缩失败退回原 keepChars 截断（fail-open）。
+- 与其它子插件独立：关掉 `modules.tokenSaver` → 工具注销、`/token-saver` 404、折叠回到原截断；关掉 memory/contextObserve/zh/armor 任一 → 省 Token 的工具与路由仍在（harness 实测）。建议只读，`buildTokenReport` 不修改传入的 config（测试断言）。
+- `test/token-saver.test.mjs` 15 例；门禁同步：`check-plugin-isolation` SURFACE 表（22 工具 / 27 路由 / ALL_MODULES 加 tokenSaver）、`check-config-namespaces`（tokenSaver owner + 4 条跨读登记）、`check-config-coverage`（tokenSaver.log 进 INTERNAL）、`settings-schema` 配置键总数 89→95、`package.json scripts.test` 与 `ci.yml` 各加一项。`lib/client.js` 已重建（4205 行）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 15/15；全量 `npm test` exit 0（103 项）；check-plugin-isolation / config-coverage / config-namespaces / ui-wiring（27 路由 · 19 应用内页面 · 11 控制台页面）/ client-build / doc-consistency / syntax / lint / route-auth / hot-reload / ci-coverage 全过。
+- 控制台（lib/panel）重开 `/api/panel` 即生效；客户端页面需重启 DSH 或重载客户端。
+
+### 回滚
+- 回退到 v1.75.1（de4ff5d / release v1.75.1）。仅停用：设置页「省 Token」或 `modules.tokenSaver=false`（工具/路由/压缩立即停，其它子插件不受影响）。
+
 ## [1.75.1] - 2026-12-18
 
 ### Fixed — 破甲页残留的紫色与宿主灰（v1.75.0 之后第二遍扫）

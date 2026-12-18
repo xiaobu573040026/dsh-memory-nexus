@@ -70,10 +70,11 @@ const SURFACE = {
   zh: { tools: [], routes: ["/zh/status", "/zh/config", "/zh/test"] },
   armor: { tools: [], routes: ["/armor", "/armor/policy"] },
   perf: { tools: [], routes: ["/perf", "/perf/audit"] },
+  tokenSaver: { tools: ["toolbox_token_report"], routes: ["/token-saver"] },
   panel: { tools: [], routes: ["/panel"] },
 };
 
-const ALL_MODULES = ["memory", "inject", "contextObserve", "zh", "armor", "perf", "graph", "panel"];
+const ALL_MODULES = ["memory", "inject", "contextObserve", "zh", "armor", "perf", "graph", "panel", "tokenSaver"];
 const TOTAL_TOOLS = Object.keys(SURFACE).reduce((s, k) => s + SURFACE[k].tools.length, 0);
 const TOTAL_ROUTES = Object.keys(SURFACE).reduce((s, k) => s + SURFACE[k].routes.length, 0);
 /* 控制面条数从实现里读，不在这里写死 —— 名单只有一份。 */
@@ -143,7 +144,7 @@ async function probe(label, off) {
      */
     for (const p of ["/panel", "/memory", "/memories", "/inbox", "/graph", "/fold", "/surface-fold/restore", "/distill", "/export",
       "/insight", "/headline", "/history", "/sessions", "/conflicts", "/audit",
-      "/zh/status", "/zh/config", "/zh/test", "/armor", "/armor/policy", "/perf", "/perf/audit"]) {
+      "/zh/status", "/zh/config", "/zh/test", "/armor", "/armor/policy", "/perf", "/perf/audit", "/token-saver"]) {
       const res = await h.call(P + p);
       out.http[p] = res.status;
     }
@@ -177,9 +178,9 @@ const CASES = [
  * 全开数字写死（21 / 25 + 控制面）：这是「不许悄悄掉」的护栏。
  * 改工具或路由时先改 SURFACE 表，再跑这里 —— 表与实现不一致会立刻红。
  */
-if (TOTAL_TOOLS !== 21) problems.push("SURFACE 表工具数与实现约定不符：表 " + TOTAL_TOOLS + "，约定 21");
-if (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length !== 26) {
-  problems.push("SURFACE 表 + 控制面 = " + (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length) + " 条路由，约定 26");
+if (TOTAL_TOOLS !== 22) problems.push("SURFACE 表工具数与实现约定不符：表 " + TOTAL_TOOLS + "，约定 22");
+if (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length !== 27) {
+  problems.push("SURFACE 表 + 控制面 = " + (TOTAL_ROUTES + CONTROL_PLANE_ROUTES.length) + " 条路由，约定 27");
 }
 
 for (const c of CASES) {

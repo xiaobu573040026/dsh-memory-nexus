@@ -48,6 +48,11 @@
       <button data-page="armor"><span class="ico">甲</span><span class="txt">破甲</span></button>
     </div>
 
+    <div class="nav-group" data-nx-plugin="tokenSaver">
+      <div class="nav-label"><i></i>省 Token</div>
+      <button data-page="tokensaver"><span class="ico">省</span><span class="txt">省 Token</span></button>
+    </div>
+
     <div class="nav-sep"></div>
     <button data-page="settings"><span class="ico">⚙</span><span class="txt">设置</span></button>
   </nav>
@@ -373,6 +378,22 @@
           <tbody></tbody>
         </table></div>
         <div class="empty" id="armorEmpty" style="display:none">还没有事件。打开开关后第一轮对话就会记录。</div>
+      </div>
+    </section>
+
+    <!-- 省 Token（2026-12-18）：报告 + 分账 + 建议 -->
+    <section class="page" id="page-tokensaver" data-nx-plugin="tokenSaver">
+      <div class="card">
+        <h2>省 Token <span class="hint">确定性压缩工具输出 + 可逆回读 + 按子插件分账的建议（只读，不改其它子插件配置）</span></h2>
+        <div class="kv" id="tsKv" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>按子插件分账</h2>
+        <div id="tsOwners" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>建议 <span class="hint">只读：不改任何子插件的配置与行为</span></h2>
+        <div id="tsSuggestions" style="margin-top:8px"></div>
       </div>
     </section>
 

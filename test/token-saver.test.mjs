@@ -1,0 +1,204 @@
+/*
+ * 省 Token 子插件用例（2026-12-18，v1.76.0 首版）。
+ *
+ * 测的是「判据」不是「实现细节」：
+ *   ① 分类确定性（JSON / diff / test / log / file / text）；
+ *   ② 压缩保留关键行（错误/堆栈/失败用例）—— 这是「不降智」的硬约束；
+ *   ③ 压缩不省时不返回假结果（ok:false）；
+ *   ④ 可逆：archiveId 能回读原文；
+ *   ⑤ 分账与建议只读（不改配置、不改行为）；
+ *   ⑥ 子插件独立：模块注册 + 配置子树 + 开关。
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, TS_MARK, ARCHIVE_KIND,
+} from "../lib/core/token-saver.js";
+
+const SAMPLE_TEST = [
+  "$ node --test",
+  "",
+  "✔ 解析参数 (1.2ms)",
+  "✔ 读配置 (0.4ms)",
+  "✖ 校验边界 (3.1ms)",
+  "  AssertionError [ERR_ASSERTION]: expected 2 to equal 3",
+  "      at TestContext.<anonymous> (test/foo.test.mjs:42:10)",
+  "      at process.processTicksAndRejections (node:internal/process/task_queues:95:5)",
+  "",
+  "ℹ tests 12",
+  "ℹ pass 11",
+  "ℹ fail 1",
+  "",
+].join("\n") + Array.from({ length: 60 }, (_, i) => "  · 重复日志行").join("\n");
+
+test("分类：JSON / diff / test / log / text", () => {
+  assert.equal(classifyToolOutput('{"a":1}').type, "json");
+  assert.equal(classifyToolOutput("diff --git a/x b/x\n@@ -1,1 +1,1 @@\n-a\n+b").type, "diff");
+  assert.equal(classifyToolOutput(SAMPLE_TEST).type, "test");
+  assert.equal(classifyToolOutput("2026-12-18T10:00:00 INFO started\n2026-12-18T10:00:01 ERROR boom").type, "log");
+  assert.equal(classifyToolOutput("hello world").type, "text");
+});
+
+test("压缩：测试输出保留失败用例与堆栈，去掉重复行，确实省", () => {
+  const r = compressToolOutput(SAMPLE_TEST, { minChars: 100 });
+  assert.equal(r.ok, true, "应该能省：" + r.reason);
+  assert.ok(r.savedChars > 0);
+  assert.ok(r.text.includes("AssertionError"), "必须保留错误行");
+  assert.ok(r.text.includes("test/foo.test.mjs:42:10"), "必须保留堆栈");
+  assert.ok(r.text.includes("ℹ fail 1"), "必须保留失败汇总");
+  assert.ok(r.text.startsWith(TS_MARK), "应带压缩标记");
+  assert.ok(r.keptKey >= 3, "关键行计数应 ≥3，实际 " + r.keptKey);
+});
+
+test("压缩：JSON 不动（保住可解析性）", () => {
+  const big = JSON.stringify({ items: Array.from({ length: 200 }, (_, i) => ({ i, s: "x".repeat(20) })) }, null, 2);
+  const r = compressToolOutput(big, { minChars: 100 });
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, "json-untouched");
+  assert.equal(r.text, big);
+  assert.doesNotThrow(() => JSON.parse(r.text));
+});
+
+test("压缩：太小或省不了就返回原文（ok:false）", () => {
+  const small = "hello\nworld";
+  const r = compressToolOutput(small, { minChars: 800 });
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, "too-small");
+  assert.equal(r.text, small);
+  const noGain = compressToolOutput("a\nb\nc\n", { minChars: 1, maxLineChars: 999 });
+  assert.equal(noGain.ok, false);
+  assert.equal(noGain.text, "a\nb\nc\n");
+});
+
+test("压缩：diff 保留 hunk 与变更行", () => {
+  const diff = ["diff --git a/x.js b/x.js", "index 111..222 100644", "--- a/x.js", "+++ b/x.js", "@@ -1,3 +1,3 @@", " context", "-old line", "+new line", " context2"].join("\n") + "\n" + Array.from({ length: 50 }, () => " ctx filler").join("\n");
+  const r = compressToolOutput(diff, { minChars: 100 });
+  assert.equal(r.ok, true, r.reason);
+  assert.ok(r.text.includes("-old line") && r.text.includes("+new line"), "必须保留变更行");
+  assert.ok(r.text.includes("@@ -1,3 +1,3 @@"), "必须保留 hunk 头");
+});
+
+test("可逆：archiveId 能回读原文", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-"));
+  const row = { at: new Date().toISOString(), kind: ARCHIVE_KIND, role: "tool", chars: 5, archiveId: "abc123", text: "原文内容" };
+  fs.writeFileSync(path.join(dir, "events.jsonl"), JSON.stringify(row) + "\n", "utf8");
+  const hit = readFoldArchive(dir, "abc123");
+  assert.equal(hit.ok, true);
+  assert.equal(hit.text, "原文内容");
+  const miss = readFoldArchive(dir, "nope");
+  assert.equal(miss.ok, false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("建议：只读、按 owner 给、基于配置事实", () => {
+  const mem = suggestionsFor("memory", { config: { inject: { maxChars: 4000, maxItems: 12 } } });
+  assert.ok(mem.length >= 1, "memory 应有建议");
+  assert.ok(mem.every((s) => s.owner === "memory"));
+  const quiet = suggestionsFor("memory", { config: { inject: { maxChars: 1800, maxItems: 6 } } });
+  assert.equal(quiet.length, 0, "配置正常时不该乱提建议：" + JSON.stringify(quiet));
+  const armor = suggestionsFor("armor", { config: { armor: { level: 2 } } });
+  assert.ok(armor.some((s) => s.id === "armor.level"));
+  assert.equal(suggestionsFor("armor", { config: { armor: { level: 1 } } }).length, 0);
+});
+
+test("报告：按 owner 分账累加审计 saving", () => {
+  const auditRows = [
+    { action: "fold", detail: { saving: 300 } },
+    { action: "fold", detail: { saving: 200 } },
+    { action: "cleanup-injections", detail: { saving: 120 } },
+    { action: "archive-turns", detail: { saving: 80 } },
+  ];
+  const rep = buildTokenReport({ config: { tokenSaver: { enabled: true } }, auditRows, contextCache: { budget: { used: 1000, windowTokens: 100000, level: "ok" } }, memoryCount: 5 });
+  assert.equal(rep.ok, true);
+  assert.equal(rep.totals.foldSaving, 500);
+  assert.equal(rep.totals.cleanupSaving, 120);
+  assert.equal(rep.totals.archiveSaving, 80);
+  assert.equal(rep.totals.saving, 700);
+  const ctx = rep.byOwner.find((o) => o.owner === "contextObserve");
+  assert.equal(ctx.saving, 580);
+  assert.ok(Array.isArray(rep.suggestions), "suggestions 必须是数组");
+  /* 配置全正常时不该硬凑建议（只读建议不是骚扰）。 */
+  assert.equal(rep.suggestions.length, 0, "配置全正常时应无建议：" + JSON.stringify(rep.suggestions));
+  const noisy = buildTokenReport({ config: { inject: { maxChars: 4000 }, armor: { level: 2 } }, auditRows: [] });
+  assert.ok(noisy.suggestions.length >= 2, "配置偏大时应给建议");
+});
+
+test("能力注册表：含 tokenSaver 模块", async () => {
+  const { MODULES } = await import("../lib/core/capabilities.js");
+  const m = MODULES.find((x) => x.id === "tokenSaver");
+  assert.ok(m, "MODULES 应含 tokenSaver");
+  assert.equal(m.requires.length, 0, "省 token 不应依赖宿主能力（纯本地计算）");
+});
+
+test("配置：tokenSaver 子树 + modules.tokenSaver + normalizeConfig 带出", async () => {
+  const { DEFAULT_CONFIG, normalizeConfig } = await import("../lib/core/config.js");
+  assert.ok(DEFAULT_CONFIG.tokenSaver, "DEFAULT_CONFIG 应有 tokenSaver");
+  assert.equal(typeof DEFAULT_CONFIG.tokenSaver.enabled, "boolean");
+  assert.equal(DEFAULT_CONFIG.modules.tokenSaver, true, "模块默认开");
+  const n = normalizeConfig({ tokenSaver: { enabled: true, minChars: 1200, maxLineChars: 600 } });
+  assert.equal(n.tokenSaver.enabled, true);
+  assert.equal(n.tokenSaver.minChars, 1200);
+  assert.equal(n.tokenSaver.maxLineChars, 600);
+  assert.equal(n.tokenSaver.log, true, "未给的键应回落到默认");
+  assert.equal(n.modules.tokenSaver, true);
+});
+
+/* ===== 独立性：关掉本子插件不影响别人，关掉别人也不影响本子插件（2026-12-18） ===== */
+test("独立：关掉 tokenSaver → 工具与路由消失，其它照常", async () => {
+  const { createHarness } = await import("./harness.mjs");
+  const { HTTP_PREFIX } = await import("../lib/core/config.js");
+  const h = await createHarness({ modules: { tokenSaver: false } });
+  try {
+    const names = h.toolDefs.map((d) => d.name);
+    assert.ok(!names.includes("toolbox_token_report"), "关掉后工具必须消失");
+    assert.ok(names.includes("toolbox_context"), "其它子插件的工具不受影响");
+    assert.ok(!h.routes.has(HTTP_PREFIX + "/token-saver"), "关掉后数据面路由必须 404（不存在）");
+    const res = await h.call(HTTP_PREFIX + "/token-saver");
+    assert.equal(res.status, 404, "关掉后请求应 404，实际 " + res.status);
+  } finally { await h.close(); }
+});
+
+test("独立：关掉 memory → tokenSaver 的工具与路由仍在", async () => {
+  const { createHarness } = await import("./harness.mjs");
+  const { HTTP_PREFIX } = await import("../lib/core/config.js");
+  const h = await createHarness({ modules: { memory: false } });
+  try {
+    const names = h.toolDefs.map((d) => d.name);
+    assert.ok(names.includes("toolbox_token_report"), "关 memory 不该牵连 tokenSaver");
+    assert.ok(h.routes.has(HTTP_PREFIX + "/token-saver"), "tokenSaver 路由应仍在");
+    const res = await h.call(HTTP_PREFIX + "/token-saver");
+    assert.equal(res.status, 200);
+    assert.equal(res.json.ok, true);
+    assert.ok(res.json.totals && typeof res.json.totals.saving === "number");
+  } finally { await h.close(); }
+});
+
+test("只读：buildTokenReport 不修改传入的 config（建议不是改配置）", () => {
+  const cfg = { inject: { maxChars: 4000, maxItems: 12, alwaysProfile: true }, armor: { level: 3 }, zhThinking: { remindEveryTurn: true }, context: { autoFold: { enabled: false } }, tokenSaver: { enabled: true } };
+  const before = JSON.stringify(cfg);
+  const rep = buildTokenReport({ config: cfg, auditRows: [], memoryCount: 3 });
+  assert.equal(JSON.stringify(cfg), before, "config 不得被报告修改");
+  assert.ok(rep.suggestions.length >= 4, "这些偏大的配置应给出建议：" + rep.suggestions.length);
+});
+
+/* ===== 接入：折叠摘要用类型感知压缩（step.js + foldMessages） ===== */
+test("接入：step.js 折叠时用 compressToolOutput，且带模块开关守卫", () => {
+  const src = fs.readFileSync(new URL("../lib/modules/context/step.js", import.meta.url), "utf8");
+  assert.ok(/import \{ compressToolOutput \}/.test(src), "step.js 应导入 compressToolOutput");
+  const i = src.indexOf("compressToolOutput(original");
+  assert.ok(i > 0, "step.js 应调用 compressToolOutput(original, ...)");
+  const seg = src.slice(Math.max(0, i - 500), i + 300);
+  assert.ok(/on\("tokenSaver"\)/.test(seg), "调用处应有 on(\"tokenSaver\") 守卫");
+  assert.ok(/pick\.summary\s*=/.test(seg), "应把压缩结果写进 pick.summary");
+});
+
+test("接入：foldMessages 优先用 target.summary", async () => {
+  const { foldMessages } = await import("../lib/core/policy.js");
+  const msgs = [{ role: "tool", content: [{ type: "text", text: "原始输出" }] }];
+  const res = foldMessages(msgs, [{ index: 0, archiveId: "a1", summary: "[[NXTS 压缩 test]] 摘要正文" }], { keepChars: 40 });
+  const out = res.messages[0].content[0].text;
+  assert.ok(out.includes("摘要正文"), "应使用 target.summary：" + out.slice(0, 200));
+});

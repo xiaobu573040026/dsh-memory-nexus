@@ -252,6 +252,18 @@ body[data-ds-dark-theme] [data-nx-plugin="armor"] {
   --nx-cool: #10b981;
 }
 
+/* 🍃 省 Token —— 翠绿（节省/效率）。2026-12-18 新增子插件。 */
+[data-nx-plugin="tokenSaver"] {
+  --nx-accent: #10b981;
+  --nx-accent-soft: color-mix(in srgb, #10b981 14%, transparent);
+  --nx-accent-glow: color-mix(in srgb, #10b981 32%, transparent);
+  --nx-surface: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 92%, #10b981);
+  --nx-border: color-mix(in srgb, var(--dsw-alias-border-l2) 100%, #10b981 20%);
+}
+body[data-ds-dark-theme] [data-nx-plugin="tokenSaver"] {
+  --nx-accent: color-mix(in srgb, #10b981 86%, white);
+}
+
 /* 深色下主色提亮：同样的紫在深背景上会显暗，不提亮就没有「亮眼」感 */
 body[data-ds-dark-theme] [data-nx-plugin="memory"] {
   --nx-accent: color-mix(in srgb, #7c5cff 86%, white);

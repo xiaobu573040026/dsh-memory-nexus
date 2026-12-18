@@ -39,6 +39,7 @@ const POLICY = {
       ["lib/core/state.js", "注入预览（面板展示）"],
       ["lib/modules/context/step.js", "每轮组装注入包"],
       ["lib/tools/context.js", "上下文工具的预览"],
+      ["lib/core/token-saver.js", "只读：给 memory 的省 token 建议（不改配置、不改行为）"],
     ],
   },
   recall: {
@@ -55,15 +56,16 @@ const POLICY = {
   context: {
     owner: "contextObserve",
     why: "上下文水位与自动折叠",
-    readers: [["lib/core/policy.js", "按窗口算注入预算（跨读，已登记）"]],
+    readers: [["lib/core/policy.js", "按窗口算注入预算（跨读，已登记）"], ["lib/core/token-saver.js", "只读：给 contextObserve 的省 token 建议"]],
   },
   zhThinking: {
     owner: "zh",
     why: "中文思考约束",
-    readers: [["lib/modules/context/step.js", "pre-step 兜底注入"]],
+    readers: [["lib/modules/context/step.js", "pre-step 兜底注入"], ["lib/core/token-saver.js", "只读：给 zh 的省 token 建议"]],
   },
-  armor: { owner: "armor", why: "破甲档位与守护", readers: [] },
+  armor: { owner: "armor", why: "破甲档位与守护", readers: [["lib/core/token-saver.js", "只读：给 armor 的省 token 建议"]] },
   perf: { owner: "perf", why: "性能观测", readers: [] },
+  tokenSaver: { owner: "tokenSaver", why: "省 token 压缩与报告", readers: [] },
   modules: { owner: "core", why: "总开关", readers: [], shared: true },
 };
 
@@ -87,6 +89,7 @@ const OWNER_FILES = {
   zh: ["lib/core/zh.js", "lib/core/zh-prompt.js", "lib/core/zh-monitor.js", "lib/zh-gate.js"],
   armor: ["lib/core/armor.js", "lib/core/armor/"],
   perf: ["lib/core/perf.js", "lib/core/perf/"],
+  tokenSaver: ["lib/core/token-saver.js", "lib/tools/token.js"],
   core: ["lib/core/config.js", "lib/core/capabilities.js", "lib/core/claims.js", "lib/host/"],
 };
 

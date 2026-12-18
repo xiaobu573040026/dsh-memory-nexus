@@ -43,6 +43,7 @@ export const INTERNAL = new Map([
   ["recall.vectorPrefilter", "纯性能开关，默认开且没有关掉的理由"],
   ["perf.profileDir", "空 = 自动探测 ~/.dsh/profiles/desktop；手填只在多 profile 环境有意义"],
   ["perf.log", "证据链开关，默认开；关掉只省磁盘"],
+  ["tokenSaver.log", "证据链开关，默认开；关掉只省磁盘，不影响压缩与报告"],
   ["armor.adaptiveMaxLevel", "进阶：自适应封顶档，跟 armor.level 联动，破甲页显示生效值即可"],
   ["armor.injectSideCalls", "旁路调用（标题生成等）不需要政策段，默认关就是正确答案"],
   ["armor.guardSalvage", "降级收尾时抢救思考尾段，默认开且没有关掉的合理场景"],
