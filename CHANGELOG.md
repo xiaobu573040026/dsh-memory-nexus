@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.78.1] - 2026-12-18
+
+### Fixed — 分账诚实性：折叠 saving 用实际压缩量，审计归 tokenSaver
+
+- 问题：`step.js` 折叠工具输出时，tokenSaver 压缩生效后 `pick.summary` 被换成压缩文本，但 `saving` 仍是 `planFold` 的估算（`tokens-80`）—— 面板分账会显示「省了 X」，实际省的不是 X。这是本项目反复踩的「诊断说谎」同类问题。
+- `lib/modules/context/step.js`：压缩成功分支加 `pick.saving = Math.max(0, cr.savedTokens || 0)`（cr.savedTokens = 原文字符-压缩字符 的 token 估算），覆盖 planFold 的估算。
+- 审计 `foldBy`：若这轮任一 pick 带 `tokenSaver=true`，`detail.by = "tokenSaver"` —— 省 token 分账能正确归到本子插件。
+- `test/token-saver.test.mjs` 36 例（新增：saving 用 cr.savedTokens、审计 by=tokenSaver 静态断言）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 36/36；全量 `npm test` exit 0（104 项）；门禁全过。
+
+### 回滚
+- 回退到 v1.78.0（ba839ae / release v1.78.0）。
+
 ## [1.78.0] - 2026-12-18
 
 ### Added — 实体白名单（文献安全策略第 2 条：压缩不得删数值/ID/路径/报错/命令/日期）

@@ -422,3 +422,17 @@ test("接入：step.js 折叠传 entityGuard", () => {
   const src = fs.readFileSync(new URL("../lib/modules/context/step.js", import.meta.url), "utf8");
   assert.ok(/entityGuard: config\?\.tokenSaver\?\.entityGuard/.test(src), "step.js 应传 entityGuard");
 });
+
+/* ===== 分账诚实性：压缩生效时 saving 用实际压缩量，审计归 tokenSaver ===== */
+test("step.js：压缩生效时更新 pick.saving 为 cr.savedTokens（不用 planFold 估算）", () => {
+  const src = fs.readFileSync(new URL("../lib/modules/context/step.js", import.meta.url), "utf8");
+  const i = src.indexOf("if (cr.ok)");
+  assert.ok(i > 0, "应找到压缩成功分支");
+  const seg = src.slice(i, i + 420);
+  assert.ok(/pick\.saving\s*=/.test(seg) && /cr\.savedTokens/.test(seg), "压缩后应把 saving 更新为实际省下的 token：" + seg.slice(0, 240));
+});
+
+test("step.js：审计 detail 记 by=tokenSaver（压缩生效时）", () => {
+  const src = fs.readFileSync(new URL("../lib/modules/context/step.js", import.meta.url), "utf8");
+  assert.ok(/by:\s*[\"']?tokenSaver/.test(src) || /foldBy\s*=\s*[^;]*tokenSaver/.test(src), "审计应能按 tokenSaver 归账");
+});
