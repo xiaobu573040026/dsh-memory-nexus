@@ -111,7 +111,7 @@ test("报告：按 owner 分账累加审计 saving", () => {
     { action: "cleanup-injections", detail: { saving: 120 } },
     { action: "archive-turns", detail: { saving: 80 } },
   ];
-  const rep = buildTokenReport({ config: { tokenSaver: { enabled: true } }, auditRows, contextCache: { budget: { used: 1000, windowTokens: 100000, level: "ok" } }, memoryCount: 5 });
+  const rep = buildTokenReport({ config: { tokenSaver: { enabled: true, compressRequest: true } }, auditRows, contextCache: { budget: { used: 1000, windowTokens: 100000, level: "ok" } }, memoryCount: 5 });
   assert.equal(rep.ok, true);
   assert.equal(rep.totals.foldSaving, 500);
   assert.equal(rep.totals.cleanupSaving, 120);
@@ -1005,4 +1005,14 @@ test("v1.110.0：user 消息里跨消息重复的长行只保留最后一份（�
   assert.ok(r.savedChars >= line.length - 60, "savedChars 应计入");
   const r2 = compressRequestMessages(r.messages, { minChars: 400 });
   assert.equal(r2.changed, 0, "幂等");
+});
+
+/* ===== v1.111.0：compressRequest 未开 → tokenSaver.compress-off ===== */
+test("v1.111.0：enabled=true 但 compressRequest 未开 → tokenSaver.compress-off；已开或未启用不报", () => {
+  const a = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } } });
+  assert.ok(a.some((x) => x.id === "tokenSaver.compress-off"), "未开 compressRequest 应报：" + a.map((x) => x.id).join(","));
+  const b = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true, compressRequest: true } } });
+  assert.ok(!b.some((x) => x.id === "tokenSaver.compress-off"), "已开不报");
+  const c = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: false } } });
+  assert.ok(!c.some((x) => x.id === "tokenSaver.compress-off"), "enabled=false 只报 enable");
 });

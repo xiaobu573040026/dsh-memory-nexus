@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.111.0] - 2026-12-19
+
+> suggestionsFor("tokenSaver") 新增 tokenSaver.compress-off：enabled=true 但 compressRequest 未开（默认 false）时提示 —— 否则请求层压缩整条链路都不跑。
+
+### Added
+- `suggestionsFor("tokenSaver")` 新增 `tokenSaver.compress-off` 建议（`enabled === true` 且 `compressRequest !== true` 时；`enabled === false` 只报 enable）。
+- 测试 85 → 86；旧「配置全正常应无建议」用例的 config 补 `compressRequest: true`。
+
+### 回滚
+- 回到 v1.110.0（commit 603cda7 / release v1.110.0）。
+
 ## [1.110.0] - 2026-12-19
 
 > user 消息里跨消息重复的模板行（goal 包装 / 记忆块 / 阶段树）只保留最后一份 —— 实机 session 的 user 文本 1,925,198 字符里 75.9% 是重复行。
