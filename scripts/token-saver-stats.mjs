@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+/**
+ * 省 token 实机统计（只读，v1.112.0）：聚合 token-saver-events.jsonl 的 request-compress 事件。
+ * 用法：node scripts/token-saver-stats.mjs [events.jsonl] [--json]
+ * 默认路径：$TOOLBOX_DATA_DIR 或 ~/.dsh/omnimem/toolbox/token-saver-events.jsonl
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const args = process.argv.slice(2);
+const json = args.includes("--json");
+const fileArg = args.find((a) => !a.startsWith("--"));
+const dataDir = process.env.TOOLBOX_DATA_DIR || path.join(os.homedir(), ".dsh", "omnimem", "toolbox");
+const file = fileArg || path.join(dataDir, "token-saver-events.jsonl");
+
+let rows = [];
+try {
+  rows = fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+} catch (e) {
+  if (json) console.log(JSON.stringify({ ok: false, file, error: String(e && e.message || e) }));
+  else console.log("读不到 " + file + "：" + String(e && e.message || e));
+  process.exit(0);
+}
+const rc = rows.filter((r) => r && r.kind === "request-compress");
+const sum = rc.reduce((a, r) => ({
+  n: a.n + 1,
+  saved: a.saved + (Number(r.savedChars) || 0),
+  total: a.total + (Number(r.totalChars) || 0),
+  tokens: a.tokens + (Number(r.savedTokens) || 0),
+  stale: a.stale + (Number(r.staleChars) || 0),
+  staleN: a.staleN + (Number(r.staleCount) || 0),
+  afterN: a.afterN + (r.afterRoleChars ? 1 : 0),
+}), { n: 0, saved: 0, total: 0, tokens: 0, stale: 0, staleN: 0, afterN: 0 });
+const last = rc[rc.length - 1] || null;
+const out = { ok: true, file, events: rc.length, savedChars: sum.saved, totalChars: sum.total, savedPct: sum.total ? Math.round(sum.saved / sum.total * 1000) / 10 : 0, savedTokens: sum.tokens, staleCount: sum.staleN, staleChars: sum.stale, afterRoleCharsEvents: sum.afterN, last: last ? { at: last.at || null, totalChars: last.totalChars, savedChars: last.savedChars, staleChars: last.staleChars || 0, roleChars: last.roleChars || null, afterRoleChars: last.afterRoleChars || null } : null };
+if (json) {
+  console.log(JSON.stringify(out));
+} else {
+  console.log("token-saver-events: " + file);
+  console.log("request-compress " + out.events + " 条 | savedChars " + out.savedChars + " / totalChars " + out.totalChars + " = " + out.savedPct + "% | savedTokens " + out.savedTokens);
+  console.log("stale: " + out.staleCount + " 条 / " + out.staleChars + " 字符 | afterRoleChars 事件 " + out.afterRoleCharsEvents + " 条");
+  if (last) {
+    console.log("最近一条: total " + last.totalChars + " → saved " + last.savedChars + " | stale " + (last.staleChars || 0) + " | before " + JSON.stringify(last.roleChars || null) + " | after " + JSON.stringify(last.afterRoleChars || null));
+  }
+}

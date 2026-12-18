@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.112.0] - 2026-12-19
+
+> 新增只读统计脚本 scripts/token-saver-stats.mjs：一条命令看实机 request-compress 的累计账（省字符 / 省率 / stale / afterRoleChars / 最近一条）。
+
+### Added
+- `scripts/token-saver-stats.mjs`（只读；支持 `[file]` 与 `--json`；默认 `$TOOLBOX_DATA_DIR` 或 `~/.dsh/omnimem/toolbox/token-saver-events.jsonl`）：聚合 request-compress 事件。
+- 实机跑（594 条）：savedChars 124,659,907 / totalChars 500,604,497 = 24.9%；savedTokens 41,553,413；stale 453 条 / 70,869,364 字符；afterRoleChars 85 条。
+
+### 回滚
+- 回到 v1.111.0（commit 236bba6 / release v1.111.0）。
+
 ## [1.111.0] - 2026-12-19
 
 > suggestionsFor("tokenSaver") 新增 tokenSaver.compress-off：enabled=true 但 compressRequest 未开（默认 false）时提示 —— 否则请求层压缩整条链路都不跑。
