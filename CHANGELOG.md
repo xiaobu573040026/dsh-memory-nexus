@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.86.0] - 2026-12-19
+
+### Added — 请求层压缩（opt-in）：实机 folds=0 的补位，让省 Token 真正生效
+
+上轮实机验证发现：折叠依赖 pre-step 有历史消息，而宿主 pre-step 只给本轮 inbox（metrics 里 messages ≤ 3、historyTokens ~16k / 1M window），**折叠永不触发**（folds=0、archive=0）。本轮补上真正能生效的路径：在 `llm/stream` 的 `options.messages` 上压缩 tool 消息（那里才是完整请求消息）。
+
+- `lib/core/token-saver.js` 新增 `compressRequestMessages(messages, opts)`：只改 `role=tool` 消息（string 与 array content 都支持）；已压缩（含 `TS_MARK`）跳过（幂等，防摘要套摘要）；纯函数不改入参；返回 `{messages, changed, savedChars, savedTokens, archives}`（archives 带原文供写 events 可回读）。
+- `lib/index.js` 在 `onStream` 接入：`on("tokenSaver") && enabled !== false && compressRequest === true` 时压缩 tool 消息 → 写 `fold-archive` 存档（archiveId = hash(原文)）→ clone 请求（`TS_SKIP` 重入标记）→ `llm.stream(clone)`，与 zh-gate 的「克隆 + 重入」同形。**fail-open**：任何异常都退回原请求。`TS_SKIP` 只跳过压缩这一步，zh/armor 逻辑照常走（不连带跳过）。
+- 配置：`tokenSaver.compressRequest`（默认 **false**，opt-in，不改变现有行为）；进 `normalizeConfig` 与设置页 CFG_GROUPS；配置键总数 102 → 103。
+- 边界：同时开 `zhThinking.remindEveryTurn` 时，zh 提醒重入那一次不压缩（先命中 ZH_SKIP 直落 next）；与压缩同时开时该边界已知。
+- `test/token-saver.test.mjs` 60 例（新增：压缩 string/array tool 消息并跳过非 tool、已压缩幂等、小消息不压、配置默认 false、onStream 接入静态断言）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 60/60；全量 `npm test` exit 0（判据 15/15）；lint（315 文件）/ imports / config-coverage（103 键）/ client-build（4236 行）/ syntax 全过。
+
+### 回滚
+- 回退到 v1.85.0（7090ba7 / release v1.85.0）。仅停用：`tokenSaver.compressRequest=false`（默认即关，打开才压）。
+
 ## [1.85.0] - 2026-12-19
 
 ### Added — 省 Token 实机检查（真机验证，补齐 verify-live 的空白）

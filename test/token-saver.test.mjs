@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, compactionAdvice, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, compactionAdvice, compressRequestMessages, TS_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -590,4 +590,52 @@ test("回放脚本：replay-token-saver.mjs 存在且只读（不改会话、有
   assert.ok(/verifyEntities/.test(src), "应校验 critical 实体");
   assert.ok(/process\.exit\(0\)/.test(src), "无样本时应优雅退出 0");
   assert.ok(!/writeFileSync|appendFileSync|rmSync/.test(src), "回放脚本必须只读、不写会话");
+});
+
+/* ===== 请求层压缩（v1.86.0）：真机 folds=0 的补位，默认关、opt-in ===== */
+const bigLog = Array.from({ length: 60 }, (_, i) => "step " + i + " loading chunk " + i + " ... ok (cache warm)")
+  .concat(["2026-12-18T10:00:00Z ERROR ERR_CONN_REFUSED at /srv/app.js:42:7", "    at Handler.run (/srv/app.js:42:7)"])
+  .join("\n");
+test("compressRequestMessages：压缩 tool 消息（string 与 array content），跳过非 tool", () => {
+  const msgs = [
+    { role: "user", content: bigLog },
+    { role: "tool", content: bigLog },
+    { role: "tool", content: [{ type: "text", text: bigLog }] },
+    { role: "assistant", content: [{ type: "text", text: bigLog }] },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 400 });
+  assert.equal(r.changed, 2, "两条 tool 消息应被压缩：" + r.changed);
+  assert.ok(r.savedChars > 0);
+  assert.ok(r.messages[0].content === bigLog, "user 消息不动");
+  assert.ok(r.messages[3].content[0].text === bigLog, "assistant 消息不动");
+  assert.ok(String(r.messages[1].content).includes(TS_MARK), "tool string 应被压成带标记的摘要");
+  assert.ok(r.messages[2].content[0].text.includes(TS_MARK), "tool array 应被压");
+  assert.ok(r.archives.length === 2 && r.archives[0].original === bigLog, "应返回可回读的原文");
+  assert.equal(msgs[1].content, bigLog, "纯函数：不改原数组/原消息");
+});
+
+test("compressRequestMessages：已压缩（含 TS_MARK）的 tool 消息跳过（幂等）", () => {
+  const once = compressRequestMessages([{ role: "tool", content: bigLog }], { minChars: 400 });
+  const twice = compressRequestMessages(once.messages, { minChars: 400 });
+  assert.equal(twice.changed, 0, "已压缩的不能再压（防重复压/摘要套摘要）");
+  assert.equal(twice.savedChars, 0);
+});
+
+test("compressRequestMessages：小消息不压（minChars）", () => {
+  const small = "ok";
+  const r = compressRequestMessages([{ role: "tool", content: small }], { minChars: 400 });
+  assert.equal(r.changed, 0);
+});
+
+test("配置：tokenSaver.compressRequest 默认 false（opt-in），normalizeConfig 带出", async () => {
+  const { DEFAULT_CONFIG, normalizeConfig } = await import("../lib/core/config.js");
+  assert.equal(DEFAULT_CONFIG.tokenSaver.compressRequest, false);
+  assert.equal(normalizeConfig({ tokenSaver: { compressRequest: true } }).tokenSaver.compressRequest, true);
+});
+
+test("接入：index.js onStream 有 TS_SKIP 守卫 + compressRequestMessages 调用（默认关）", () => {
+  const src = fs.readFileSync(new URL("../lib/index.js", import.meta.url), "utf8");
+  assert.ok(/compressRequestMessages/.test(src), "index.js 应 import 并调用 compressRequestMessages");
+  assert.ok(/TS_SKIP/.test(src), "应有重入标记（避免 llm.stream 递归）");
+  assert.ok(/compressRequest === true/.test(src), "必须 opt-in（默认关，不改变现有行为）");
 });
