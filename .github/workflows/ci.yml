@@ -239,3 +239,5 @@ jobs:
         run: node --test test/armor-color.test.mjs
       - name: 省 Token 子插件（分类/压缩/可逆回读/分账建议）
         run: node --test test/token-saver.test.mjs
+      - name: 省 Token 压缩效果基准（关键行保留 + JSON 不动）
+        run: node scripts/bench-token-saver.mjs

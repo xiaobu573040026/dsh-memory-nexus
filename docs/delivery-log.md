@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.76.1 | 2026-12-18 | PATCH | 省 Token 压缩效果基准（真实样本省 80%，关键行保留，JSON 不动），接入 npm test（104 项） | f15251b | v1.76.1 | 1.76.0 |
 | 1.76.0 | 2026-12-18 | MINOR | 新子插件「省 Token」（tokenSaver）：确定性工具输出压缩 + 可逆回读 + 分账建议，独立开关；15 测试（→103） | 85f427f | v1.76.0 | 1.75.1 |
 | 1.75.1 | 2026-12-18 | PATCH | 破甲 panel 页残留紫色/宿主灰清掉（--violet 等重绑 + 4 条硬编码紫覆盖）+ 测试 14 例 | dc2b524 | v1.75.1 | 1.75.0 |
 | 1.75.0 | 2026-12-18 | PATCH | 破甲子插件所有页面灰色系全换（data-nx-scope 令牌重绑 + panel 破甲块全暖 + tokens 去硬编码紫）+ 测试扩到 12 例（→120） | dd65abd | v1.75.0 | 1.74.0 |

@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.76.1] - 2026-12-18
+
+### Added — 省 Token 压缩效果基准（可复现的数字，不是「大概能省」）
+
+- `scripts/bench-token-saver.mjs`：用三类真实样本（`node --test` 输出、最近一次提交 diff、200 行带 ERROR/堆栈的日志）加一类对照（JSON）跑 `compressToolOutput`，输出每类压缩比并断言「关键行保留 / JSON 仍可解析」。
+- 实测（本机 2026-12-18）：测试输出 762→509 字符（省 33%）· diff 1408→1016（省 28%）· 日志 10093→881（省 91%，ERROR 与堆栈均保留）· JSON 原样不动（json-untouched）· 合计 12263→2406（省 80%）。
+- 已接入 `npm test` 与 `.github/workflows/ci.yml`（104 项）。
+
+### 回滚
+- 回退到 v1.76.0（85f427f / release v1.76.0）。
+
 ## [1.76.0] - 2026-12-18
 
 ### Added — 新子插件「省 Token」（tokenSaver）：确定性压缩 + 可逆回读 + 按子插件分账的建议
