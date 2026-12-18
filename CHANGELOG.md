@@ -2,6 +2,32 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.89.0] - 2026-12-19
+
+### Fixed — 请求层压缩每轮重复记账（同一批历史 tool 消息被反复计为省）
+
+v1.87.0 的记账只看 `changed > 0`，但请求层压缩是「每次 llm/stream 都对完整 messages 重算」——
+历史 tool 消息内容不变，于是同一批消息每轮请求都被计入 savedTokens，totals 越滚越大（虚高）。
+本轮用缓存把「首次压缩」与「复用结果」分开：缓存命中仍改写消息（发压缩文本），但省量只记一次。
+
+### Added
+- `compressRequestMessages(messages, opts)` 支持可选 `opts.cache`（Map）与 `opts.cacheMax`（默认 2000，最小 100）：
+  key = opts 签名（minChars / maxLineChars / maxRatio / entityGuard）+ 文本长度 + FNV-1a 哈希；
+  命中直接复用压缩文本，返回新增 `fresh` / `cached` 计数，且 `savedChars` / `savedTokens` / `archives` 只含本次新压的；
+  参数变化不复用旧缓存；缓存超上限清空（有界）。
+- `lib/index.js`：`requestCompressCache = new Map()` 跨请求共享；调用传 `cache`；存档与 `request-compress` 事件只在 `cr.fresh > 0` 时写，事件 `changed` 记 `cr.fresh`。
+- 测试 63 → **67**（缓存命中不重复计省量 / opts 变化不复用 / 缓存有界 / index 接入静态断言）。
+
+### 实测（本机，2794 条 tool 消息）
+- 首次：fresh=1052、savedTokens=727833；第二次（缓存命中）：cached=1052、fresh=0、savedTokens=0，压缩结果与首次一致；第三次（已压缩消息）：changed=0。
+- 单次耗时：首次约 3.0s → 缓存命中约 180ms（约 16 倍；首次受 JIT/GC/机器负载影响，非稳定基准）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 67/67；lint（317 文件）/ imports / syntax（669 文件）/ config-coverage（103 键）/ doc-consistency 全过。
+
+### 回滚
+- 回退到 v1.88.0（commit 92424f8 / release v1.88.0）。仅关缓存：去掉 index.js 的 `cache: requestCompressCache`（回到每轮重算 + 重复记账的旧行为）。
+
 ## [1.88.0] - 2026-12-19
 
 ### Added — 请求层压缩离线回放（把「能省多少」跑在真实会话上）

@@ -676,3 +676,39 @@ test("接入：index.js 记 request-compress 并读回传给报告（/state 可�
   assert.ok(/summarizeTokenSaverEvents/.test(src), "应汇总事件传给报告");
   assert.ok(/requestCompress/.test(src), "报告调用应带 requestCompress");
 });
+
+/* ===== 请求层压缩缓存（v1.89.0）：每请求重跑 ~310ms + 每轮重复记账（同一批历史 tool 被反复计为省） ===== */
+test("compressRequestMessages：带 cache 第二次命中，不重复计省量", () => {
+  const cache = new Map();
+  const m = [{ role: "tool", content: bigLog }];
+  const a = compressRequestMessages(m, { minChars: 400, cache });
+  assert.equal(a.changed, 1);
+  assert.ok(a.savedChars > 0);
+  assert.equal(a.fresh, 1, "首次是 fresh");
+  assert.equal(a.cached, 0);
+  const b = compressRequestMessages(m, { minChars: 400, cache });
+  assert.equal(b.changed, 1, "消息仍被改写（返回压缩文本）");
+  assert.equal(b.savedChars, 0, "缓存命中不重复计省量");
+  assert.equal(b.savedTokens, 0);
+  assert.equal(b.fresh, 0);
+  assert.equal(b.cached, 1);
+  assert.equal(b.messages[0].content, a.messages[0].content, "缓存命中结果应与首次一致");
+  assert.equal(b.archives.length, 0, "缓存命中不重复写 archive");
+});
+test("compressRequestMessages：opts 变了不复用缓存（避免用错参数的结果）", () => {
+  const cache = new Map();
+  compressRequestMessages([{ role: "tool", content: bigLog }], { minChars: 400, cache });
+  const r = compressRequestMessages([{ role: "tool", content: bigLog }], { minChars: 400, maxLineChars: 120, cache });
+  assert.equal(r.fresh, 1, "参数不同应重新压缩");
+});
+test("compressRequestMessages：缓存有界（cacheMax 不无限长）", () => {
+  const cache = new Map();
+  for (let i = 0; i < 6; i += 1) compressRequestMessages([{ role: "tool", content: bigLog + "\n" + i }], { minChars: 400, cache, cacheMax: 100 });
+  assert.ok(cache.size <= 100, "缓存不应超 cacheMax：" + cache.size);
+});
+test("接入：index.js 给压缩传 cache，并按 fresh 记账（不重复累计）", () => {
+  const src = fs.readFileSync(new URL("../lib/index.js", import.meta.url), "utf8");
+  assert.ok(/requestCompressCache/.test(src), "index.js 应持有请求层压缩缓存");
+  assert.ok(/cache: requestCompressCache/.test(src), "调用应传 cache");
+  assert.ok(/cr\.fresh/.test(src), "记账应看 fresh（缓存命中不重复计）");
+});
