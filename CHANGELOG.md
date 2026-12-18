@@ -2,6 +2,25 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.79.0] - 2026-12-18
+
+### Added — 分账告警：top-3 token 大户 + 可配置阈值（文献 P2，对标 Claude Code /usage Share 行）
+
+依据 `work/token-saver-research-papers.md` P2：「分账 + 预算/告警：按子插件出 token 占比与命中率；对 token 大户设阈值告警，能指出 top-3 并给出可执行剪枝/压缩建议；告警阈值可配置」。
+
+- `lib/core/token-saver.js`：`buildTokenReport` 新增 `topConsumers`（按审计 `detail.by` 归 owner，累计 saving 排序出 top-3，每个带 owner 名与可执行 advice）与 `alerts`（saving 超阈值才告警）+ `alertThreshold`。
+- 归属规则：`detail.by`（v1.78.1 起 tokenSaver 折叠会写 `by=tokenSaver`）优先；`cleanup-injections` 归 memory；其余无 by 的 fold 归 auto。避免把 cleanup 误归 auto 导致 top-1 失真（测试覆盖）。
+- 「未启用」提示独立于阈值：top 大户里若 tokenSaver 未启用（`enabled=false` 或模块关），即使 saving 未超阈值也告警，给出「打开后即可压缩这类输出」的可执行建议。模块开关通过只读布尔 `tokenSaverModuleOn` 传入，core 文件不直接读 `modules` 子树（命名空间门禁要求）。
+- 配置：`tokenSaver.alertThreshold`（0–100000，默认 1000；0 = 关告警），进 `normalizeConfig` 与设置页 CFG_GROUPS；配置键总数 100 → 101。
+- 客户端 `PageTokenSaver` 加「token 大户（Top-3）」卡与「告警」卡；控制台 `page-tokensaver` kv 加「token 大户」「告警」行。
+- `test/token-saver.test.mjs` 40 例（新增：top-3 排序与 advice、阈值告警与可配置、未启用提示、配置带出）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 40/40；全量 `npm test` exit 0（104 项）；check-config-coverage（101 键 · CFG_GROUPS 13 组 / 88 字段）、check-config-namespaces（tokenSaver 11 键）、ui-wiring、client-build（4230 行）、lint、syntax 全过。
+
+### 回滚
+- 回退到 v1.78.1（7ff652d / release v1.78.1）。仅停告警：`tokenSaver.alertThreshold=0`。
+
 ## [1.78.1] - 2026-12-18
 
 ### Fixed — 分账诚实性：折叠 saving 用实际压缩量，审计归 tokenSaver

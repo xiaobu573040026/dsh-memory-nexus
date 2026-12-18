@@ -436,3 +436,41 @@ test("step.js：审计 detail 记 by=tokenSaver（压缩生效时）", () => {
   const src = fs.readFileSync(new URL("../lib/modules/context/step.js", import.meta.url), "utf8");
   assert.ok(/by:\s*[\"']?tokenSaver/.test(src) || /foldBy\s*=\s*[^;]*tokenSaver/.test(src), "审计应能按 tokenSaver 归账");
 });
+
+/* ===== P2 分账告警：top-N token 大户 + 可配置阈值告警（文献 P2：对标 Claude Code /usage Share 行） ===== */
+test("topConsumers：按 saving 排序出 top-3，给出可执行建议", () => {
+  const auditRows = [
+    { action: "fold", detail: { saving: 300, by: "tokenSaver" } },
+    { action: "fold", detail: { saving: 200, by: "auto" } },
+    { action: "cleanup-injections", detail: { saving: 120 } },
+  ];
+  const rep = buildTokenReport({ config: { tokenSaver: { enabled: true } }, auditRows, memoryCount: 5 });
+  assert.ok(Array.isArray(rep.topConsumers), "应有 topConsumers");
+  assert.ok(rep.topConsumers.length <= 3 && rep.topConsumers.length > 0);
+  assert.equal(rep.topConsumers[0].saving, 300, "首位应是省最多的");
+  assert.ok(rep.topConsumers[0].advice, "每个大户应有可执行建议");
+});
+
+test("alerts：saving 超阈值才告警，阈值可配置（默认 1000）", () => {
+  const rows = [{ action: "fold", detail: { saving: 1500, by: "tokenSaver" } }];
+  const rep = buildTokenReport({ config: { tokenSaver: { enabled: true } }, auditRows: rows });
+  assert.ok(Array.isArray(rep.alerts), "应有 alerts");
+  assert.ok(rep.alerts.length >= 1, "1500 > 默认 1000 应告警");
+  assert.ok(rep.alerts[0].owner === "tokenSaver");
+  const quiet = buildTokenReport({ config: { tokenSaver: { enabled: true, alertThreshold: 5000 } }, auditRows: rows });
+  assert.equal(quiet.alerts.length, 0, "阈值 5000 时 1500 不该告警");
+});
+
+test("alerts：top 大户若其 owner 关闭也给「未启用」提示（可执行）", () => {
+  const cfg = { tokenSaver: { enabled: false }, modules: { tokenSaver: false } };
+  const rows = [{ action: "fold", detail: { saving: 300, by: "tokenSaver" } }];
+  const rep = buildTokenReport({ config: cfg, auditRows: rows, tokenSaverModuleOn: false });
+  const a = rep.alerts.find((x) => x.owner === "tokenSaver");
+  assert.ok(a && /未启用|关闭|disabled/i.test(a.advice), "应提示该子插件未启用：" + JSON.stringify(a));
+});
+
+test("配置：tokenSaver.alertThreshold 存在且 normalizeConfig 带出", async () => {
+  const { DEFAULT_CONFIG, normalizeConfig } = await import("../lib/core/config.js");
+  assert.equal(DEFAULT_CONFIG.tokenSaver.alertThreshold, 1000);
+  assert.equal(normalizeConfig({ tokenSaver: { alertThreshold: 500 } }).tokenSaver.alertThreshold, 500);
+});
