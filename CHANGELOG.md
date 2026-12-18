@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.100.0] - 2026-12-19
+
+> 离线验证 1.97+1.99 的效果 + 建议文案跟上（system 两层去重）。
+
+### Changed
+- `suggestionsFor("tokenSaver")`：role-top 为 system 时文案改为「system 已做两层去重（过期 instructions 只留最新、run_code 文档块跨 system 只留一份）；剩余若仍占大头，多为主 system 提示 + 最新 instructions（必要内容）」；saturated 文案补「tool 深压 / 过期 instructions / 重复 run_code 文档块」。
+- 测试 77 → 78。
+
+### 离线验证（decoded.tmp.jsonl 最后 3 条 system/message，2026-12-14 数据）
+- 3 条 system：total 503,361 字符 → 压缩后约 186k（省 323,219 字符 = 64.2%，≈107,740 token）；staleCount=1（staleChars 152,655）；其余为 run_code 文档块去重；幂等 changed=0。
+
+### 文献（2026，只记录不落地，work/token-saver-research-round22-2026-12-19.md）
+- DAPC（arXiv 2612.08622v1）、CompactionBench（Microsoft, 2026-10）、BEAVER（arXiv 2603.19635）、Agentic Context Management（arXiv 2607.21503）、Faithful Query-Aware Compression of LLM Agent Tool Output（Zenodo）、COMI（ICLR 2026）、Context Compression for LLM Agents Survey（EMNLP 2026）、SALT。
+
+### 回滚
+- 回到 v1.99.0（commit 64865fa / release v1.99.0）。
+
 ## [1.99.0] - 2026-12-19
 
 > 同一份 163,505 字符的 `## Writing code for run_code` 文档在多条 system 消息里反复出现 → 只保留最新一份。

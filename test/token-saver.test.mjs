@@ -893,3 +893,15 @@ test("v1.99.0：重复的 run_code 文档块只保留最新一份（其余 syste
   const r2 = compressRequestMessages(r.messages, { minChars: 400 });
   assert.equal(r2.changed, 0, "幂等");
 });
+
+/* ===== v1.100.0：system 占大头时建议提到两层去重 ===== */
+test("v1.100.0：system 占大头时建议提到过期 instructions / run_code 去重", () => {
+  const list = suggestionsFor("tokenSaver", {
+    config: { tokenSaver: { enabled: true } },
+    requestCompress: { events: 3, savedPct: 50, roleChars: { system: 800, user: 0, assistant: 0, tool: 200, other: 0 } },
+  });
+  const hit = list.find((x) => x.id === "tokenSaver.role-top");
+  assert.ok(hit, "应有 role-top 建议");
+  assert.ok(hit.title.includes("system") && hit.title.includes("80%"), "标题应含 system 80%：" + hit.title);
+  assert.ok(hit.detail.includes("过期 instructions") && hit.detail.includes("run_code"), "详情应提到两层去重：" + hit.detail);
+});
