@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.85.0] - 2026-12-19
+
+### Added — 省 Token 实机检查（真机验证，补齐 verify-live 的空白）
+
+此前 verify-live 只检查 zh / armor，**没有省 Token 的实机检查**；本版补上，并在真机上跑通。
+
+- `scripts/verify-live.mjs` 新增 `tokenSaver` 汇总：证据链行数 / loop 数（`token-saver-events.jsonl`）、折叠数（`audit.jsonl` action=fold）、归档数（`events.jsonl` kind=fold-archive）、模块开关（`modules.tokenSaver` 与 `tokenSaver.enabled` 缺省即开）。
+- `checkLive` 新增 2 条检查：① `tokenSaver 未被关（modules / enabled 缺省即开）`；② `token-saver 证据链存在（loopWatch 已加载）`。
+- **真机实测（`node scripts/verify-live.mjs`，dataDir `~/.dsh/omnimem/toolbox`）**：运行中版本 1.83.0（pid 261132），`tokenSaver: {events:2, loops:2, folds:0, foldArchives:0, moduleOn:true, enabled:true}` —— loopWatch 确实在真机加载并写了两条 `sameFailure` 证据（2026-12-18T12:06/12:07 web_fetch）；**9 项检查全部通过**。
+- 说明：实机 `config.json` 没有 `tokenSaver` 段（旧配置，归一化后默认 enabled=true），检查按「缺省即开」判通过；`folds=0` 说明折叠阈值尚未触发（不是故障）。
+- `test/verify-live.test.mjs` 7 例（新增：证据链/审计/归档汇总、模块被关判不通过、enabled=false 判不通过、缺省通过）。
+
+### 验证
+- `node scripts/verify-live.mjs` → 9 项全过（含 tokenSaver 2 项）；`node --test test/verify-live.test.mjs` → 7/7；全量 `npm test` exit 0（判据 15/15）。
+
+### 回滚
+- 回退到 v1.84.0（6497394 / release v1.84.0）。本版只加实机检查脚本与测试，不改运行逻辑/配置/请求。
+
 ## [1.84.0] - 2026-12-18
 
 ### Added — 真实样本离线回放（文献 P0 验收口径从合成样本升级到真实会话）

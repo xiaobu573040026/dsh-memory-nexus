@@ -50,3 +50,47 @@ test("verify-live：zh-monitor 版本与 boot 不一致 → 判定有旧实例�
   assert.ok(c && c.ok === false, "版本不一致应判不通过");
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+/* ===== tokenSaver 实机检查（v1.85.0）：证据链 / 模块开关 / 折叠记录 ===== */
+test("verify-live：summarizeLive 读 token-saver 证据链与审计", function () {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nx-live-ts-"));
+  fs.writeFileSync(path.join(dir, "boot-probe.json"), JSON.stringify({ version: "1.85.0" }));
+  fs.writeFileSync(path.join(dir, "config.json"), JSON.stringify({ modules: { tokenSaver: true } }));
+  fs.writeFileSync(path.join(dir, "token-saver-events.jsonl"), JSON.stringify({ kind: "loop", loop: "sameFailure" }) + "\n" + JSON.stringify({ kind: "loop", loop: "sameCall" }) + "\n");
+  fs.writeFileSync(path.join(dir, "audit.jsonl"), JSON.stringify({ action: "fold", detail: { by: "tokenSaver", saving: 500 } }) + "\n");
+  fs.writeFileSync(path.join(dir, "events.jsonl"), JSON.stringify({ kind: "fold-archive", archiveId: "abc", text: "x" }) + "\n");
+  const s = summarizeLive(dir);
+  assert.equal(s.tokenSaver.events, 2);
+  assert.equal(s.tokenSaver.loops, 2);
+  assert.equal(s.tokenSaver.folds, 1);
+  assert.equal(s.tokenSaver.foldArchives, 1);
+  const checks = checkLive(s);
+  assert.ok(checks.some((c) => /tokenSaver/.test(c.name) && c.ok === true), "tokenSaver 检查应通过：" + JSON.stringify(checks));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("verify-live：tokenSaver 被关时检查判不通过", function () {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nx-live-ts2-"));
+  fs.writeFileSync(path.join(dir, "boot-probe.json"), JSON.stringify({ version: "1.85.0" }));
+  fs.writeFileSync(path.join(dir, "config.json"), JSON.stringify({ modules: { tokenSaver: false } }));
+  const checks = checkLive(summarizeLive(dir));
+  const c = checks.find((x) => /tokenSaver/.test(x.name));
+  assert.ok(c && c.ok === false, "模块被关应判不通过：" + JSON.stringify(c));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("verify-live：tokenSaver.enabled=false 也判不通过（缺省则通过）", function () {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nx-live-ts3-"));
+  fs.writeFileSync(path.join(dir, "boot-probe.json"), JSON.stringify({ version: "1.85.0" }));
+  fs.writeFileSync(path.join(dir, "config.json"), JSON.stringify({ tokenSaver: { enabled: false } }));
+  const checks = checkLive(summarizeLive(dir));
+  const c = checks.find((x) => /tokenSaver/.test(x.name));
+  assert.ok(c && c.ok === false, "enabled=false 应判不通过");
+  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "nx-live-ts4-"));
+  fs.writeFileSync(path.join(dir2, "boot-probe.json"), JSON.stringify({ version: "1.85.0" }));
+  fs.writeFileSync(path.join(dir2, "config.json"), JSON.stringify({}));
+  const c2 = checkLive(summarizeLive(dir2)).find((x) => /tokenSaver/.test(x.name));
+  assert.ok(c2 && c2.ok === true, "缺省应通过（默认开启）");
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir2, { recursive: true, force: true });
+});

@@ -50,6 +50,28 @@ export function summarizeLive(dir) {
     } catch { /* 坏行忽略 */ }
   }
   const armorEvents = readLines(path.join(dir, "armor-events.jsonl")).length;
+  /* 省 Token 实机证据（v1.85.0）：证据链 / 审计折叠 / 归档可回读 / 模块开关。 */
+  const tsEvents = readLines(path.join(dir, "token-saver-events.jsonl"));
+  let tsLoops = 0;
+  for (const l of tsEvents) {
+    try { if (JSON.parse(l).kind === "loop") tsLoops += 1; } catch { /* 坏行忽略 */ }
+  }
+  let tsFolds = 0;
+  for (const l of readLines(path.join(dir, "audit.jsonl"))) {
+    try { if (JSON.parse(l).action === "fold") tsFolds += 1; } catch { /* 坏行忽略 */ }
+  }
+  let tsArchives = 0;
+  for (const l of readLines(path.join(dir, "events.jsonl"))) {
+    try { if (JSON.parse(l).kind === "fold-archive") tsArchives += 1; } catch { /* 坏行忽略 */ }
+  }
+  const tokenSaver = {
+    events: tsEvents.length,
+    loops: tsLoops,
+    folds: tsFolds,
+    foldArchives: tsArchives,
+    moduleOn: !(cfg.modules && cfg.modules.tokenSaver === false),
+    enabled: !(cfg.tokenSaver && cfg.tokenSaver.enabled === false),
+  };
   return {
     version: bp.version || null,
     bootCount: bp.bootCount ?? null,
@@ -67,6 +89,7 @@ export function summarizeLive(dir) {
     },
     zhEvents: { total: zhEvents.length, kinds },
     armorEvents,
+    tokenSaver,
     config: {
       zhMaxAttempts: cfg.zhThinking && cfg.zhThinking.maxAttempts != null ? cfg.zhThinking.maxAttempts : null,
       remindEveryTurn: !!(cfg.zhThinking && cfg.zhThinking.remindEveryTurn === true),
@@ -89,6 +112,9 @@ export function checkLive(s) {
   add("zh-monitor verdicts 有 cjk 判定", Number(vd.cjk) > 0, JSON.stringify(vd));
   add("zh-events 有记录", s.zhEvents.total > 0, "total=" + String(s.zhEvents.total));
   add("armor-events 有记录（真实注入仍在记）", s.armorEvents > 0, "lines=" + String(s.armorEvents));
+  /* v1.85.0：省 Token 子插件的实机检查 —— 模块与 enabled 缺省即开（实机 config.json 可能还没有 tokenSaver 段，属旧配置，不是故障）。 */
+  add("tokenSaver 未被关（modules / enabled 缺省即开）", s.tokenSaver.moduleOn && s.tokenSaver.enabled, "moduleOn=" + s.tokenSaver.moduleOn + " enabled=" + s.tokenSaver.enabled);
+  add("token-saver 证据链存在（loopWatch 已加载）", s.tokenSaver.events > 0 || s.tokenSaver.folds > 0, "events=" + s.tokenSaver.events + " loops=" + s.tokenSaver.loops + " folds=" + s.tokenSaver.folds + " archives=" + s.tokenSaver.foldArchives);
   return out;
 }
 
@@ -107,6 +133,7 @@ function main() {
   console.log("zh-monitor: " + JSON.stringify(sum.zhMonitor));
   console.log("zh-events: " + JSON.stringify(sum.zhEvents));
   console.log("config: " + JSON.stringify(sum.config));
+  console.log("tokenSaver: " + JSON.stringify(sum.tokenSaver));
   for (const c of checks) console.log((c.ok ? "  OK  " : "  !!  ") + c.name + (c.detail ? "  (" + c.detail + ")" : ""));
   const bad = checks.filter((c) => !c.ok).length;
   console.log(bad ? ("有 " + bad + " 项未通过") : "全部通过");
