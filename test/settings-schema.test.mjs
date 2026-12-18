@@ -33,7 +33,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(HERE);
 
 /* 3.85.1 是 85；2026-12-15 清掉 armor.guardContinue 与 zhThinking.fullJudge 两个死键后是 83；3.90.0 加 zhThinking.remindEveryTurn 后是 84。 */
-const EXPECTED_CONFIG_KEYS = 95;   /* 3.103.0 加 distill.auto；3.104.0 加 armor.prefill；1.76.0 加 tokenSaver.*（5 键）+ modules.tokenSaver（1 键） */
+const EXPECTED_CONFIG_KEYS = 98;   /* 3.103.0 加 distill.auto；3.104.0 加 armor.prefill；1.76.0 加 tokenSaver.*（5 键）+ modules.tokenSaver（1 键） */
 const configKeys = Object.keys(flattenConfig(normalizeConfig({})));
 const WANT_SUBS = ["palace", "ctx", "zh", "armor", "perf"];
 

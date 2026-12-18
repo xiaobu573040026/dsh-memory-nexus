@@ -2,6 +2,27 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.77.0] - 2026-12-18
+
+### Added — 失败循环检测（TokenEconomizer 第三机制，先只观测不改注入）
+
+依据 `work/token-saver-research-papers.md` 与 TokenEconomizer（arXiv:2610.22732）：编码 agent 的成本大头之一是「同一工具同入参反复调用 / 连续失败还继续重试」；论文三种干预里最安全的是「检测到无产出失败循环时介入」。本版只**观测 + 记证据**，不注入、不改任何请求（先有数字再谈干预）。
+
+- `lib/core/token-saver.js`：新增 `createLoopWatch({ windowSize, repeatThreshold })` —— 内存环形缓冲，两个判据：`sameCall`（同工具 + 同入参连续 N 次）、`sameFailure`（同工具连续失败 N 次）；**只在刚达到阈值那一次计 loop**（`===` 而非 `>=`，否则连续 5 次会记 3 次、统计虚高）。`snapshot()` 返回 `{ window, windowSize, repeatThreshold, loops, byKind, lastLoop }`。
+- `lib/index.js`：`tools/result` 回调（所有工具，不只 toolbox_*）→ `noteToolLoop(execution, result)` —— 入参取 JSON 短哈希做指纹、失败判据 `result.isError === true || is_error || ok === false`；命中 loop 写 `token-saver-events.jsonl`（2MB 轮转）；带 `on("tokenSaver")` + `tokenSaver.enabled` + `tokenSaver.loopWatch` 三重守卫；整体 try 包裹，观测失败绝不影响工具结果交付。
+- 报告：`buildTokenReport({ loops })` 新增 `loops` 段（`loopWatch.snapshot()`）；`/state` 的 `tokenSaver` 与 `GET /token-saver` 都带。
+- 配置：`tokenSaver.loopWatch`（默认 true）/ `loopRepeat`（2–20，默认 3）/ `loopWindow`（5–200，默认 20）；进 `normalizeConfig` 与设置页 CFG_GROUPS「省 Token / Token Saver」组。
+- `lib/core/claims.js`：`token-saver-events.jsonl` 登记为 tokenSaver 的数据文件（声明台账）。
+- 客户端 `PageTokenSaver` 加「失败循环」行；控制台 `page-tokensaver` 的 kv 加「失败循环」行（未观测到就写「未观测到」）。
+- `test/token-saver.test.mjs` 25 例（新增：sameCall 只计一次、sameFailure、交错工具不混计、成功打断失败链、配置 3 键、index 接入静态断言、harness 集成——3 次同入参 → 证据链 loop 行 + 报告 `byKind.sameCall=1`、关掉 tokenSaver 不写证据链）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 25/25；全量 `npm test` exit 0（104 项）；check-config-coverage（98 键 · CFG_GROUPS 13 组 / 85 字段）、check-config-namespaces（tokenSaver 8 键）、check-plugin-isolation、ui-wiring、client-build（4215 行）、syntax、lint 全过。
+- 控制台重开 `/api/panel` 生效；客户端页面需重启 DSH / 重载客户端。
+
+### 回滚
+- 回退到 v1.76.3（5c95680 / release v1.76.3）。仅停用：`tokenSaver.loopWatch=false`（不观测不写证据链，压缩与报告照旧）。
+
 ## [1.76.3] - 2026-12-18
 
 ### Fixed — 关键行永不截断（实体白名单：报错码 / 位置 / 断言值不能丢）

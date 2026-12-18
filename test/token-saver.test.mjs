@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, TS_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -229,4 +229,104 @@ test("压缩：超长关键行完整保留（不被 maxLineChars 截断）", () 
   assert.equal(r.ok, true, "应能压：" + r.reason);
   assert.ok(r.text.includes(longErr), "超长错误行必须完整保留（含行尾断言值）");
   assert.ok(r.text.includes("test/long.test.mjs:42:10"), "堆栈必须保留");
+});
+
+/* ===== 失败循环检测（v1.77.0，TokenEconomizer 第三机制；只观测不改注入） ===== */
+test("循环检测：同工具同入参连续 N 次 → 只在达到阈值那一次计 loop", () => {
+  const w = createLoopWatch({ windowSize: 20, repeatThreshold: 3 });
+  assert.equal(w.note({ tool: "toolbox_context", key: "abc", failed: false }), null, "第 1 次不算循环");
+  assert.equal(w.note({ tool: "toolbox_context", key: "abc", failed: false }), null, "第 2 次不算循环");
+  const hit = w.note({ tool: "toolbox_context", key: "abc", failed: false });
+  assert.ok(hit, "第 3 次应判为 sameCall 循环");
+  assert.equal(hit.kind, "sameCall");
+  assert.equal(hit.count, 3);
+  assert.equal(w.note({ tool: "toolbox_context", key: "abc", failed: false }), null, "第 4 次不应再计一次（避免统计虚高）");
+  const s = w.snapshot();
+  assert.equal(s.loops, 1, "loops 应恰好 1");
+  assert.equal(s.byKind.sameCall, 1);
+});
+
+test("循环检测：同工具连续失败 N 次 → sameFailure", () => {
+  const w = createLoopWatch({ repeatThreshold: 3 });
+  w.note({ tool: "toolbox_recall", key: "q1", failed: true });
+  w.note({ tool: "toolbox_recall", key: "q2", failed: true });
+  const hit = w.note({ tool: "toolbox_recall", key: "q3", failed: true });
+  assert.ok(hit, "连续 3 次失败应判循环");
+  assert.equal(hit.kind, "sameFailure");
+  assert.equal(hit.count, 3);
+  assert.equal(w.snapshot().byKind.sameFailure, 1);
+});
+
+test("循环检测：不同工具/不同入参不混计；成功会打断失败链", () => {
+  const w = createLoopWatch({ repeatThreshold: 3 });
+  w.note({ tool: "a", key: "1", failed: true });
+  w.note({ tool: "b", key: "1", failed: true });
+  w.note({ tool: "a", key: "1", failed: true });
+  assert.equal(w.note({ tool: "a", key: "2", failed: false }), null, "不同入参不算 sameCall");
+  assert.equal(w.snapshot().loops, 0, "交错工具不该误报循环");
+  /* 失败链：同工具连续 failed，但每次入参不同（否则会先命中 sameCall 判据）。 */
+  const w2 = createLoopWatch({ repeatThreshold: 3 });
+  w2.note({ tool: "x", key: "k1", failed: true });
+  w2.note({ tool: "x", key: "k2", failed: true });
+  w2.note({ tool: "x", key: "k3", failed: false });
+  assert.equal(w2.snapshot().loops, 0, "中间成功一次应打断失败链");
+});
+
+test("配置：loopWatch / loopRepeat / loopWindow 存在且 normalizeConfig 带出", async () => {
+  const { DEFAULT_CONFIG, normalizeConfig } = await import("../lib/core/config.js");
+  assert.equal(typeof DEFAULT_CONFIG.tokenSaver.loopWatch, "boolean");
+  assert.equal(DEFAULT_CONFIG.tokenSaver.loopRepeat, 3);
+  assert.equal(DEFAULT_CONFIG.tokenSaver.loopWindow, 20);
+  const n = normalizeConfig({ tokenSaver: { loopWatch: false, loopRepeat: 5, loopWindow: 40 } });
+  assert.equal(n.tokenSaver.loopWatch, false);
+  assert.equal(n.tokenSaver.loopRepeat, 5);
+  assert.equal(n.tokenSaver.loopWindow, 40);
+});
+
+test("接入：tools/result 回调接 loopWatch，且带 on(tokenSaver) 守卫", () => {
+  const src = fs.readFileSync(new URL("../lib/index.js", import.meta.url), "utf8");
+  assert.ok(/createLoopWatch/.test(src), "index.js 应导入/创建 loopWatch");
+  assert.ok(/loopWatch\.note\(/.test(src), "index.js 应调 loopWatch.note");
+  const i = src.indexOf("loopWatch.note(");
+  const seg = src.slice(Math.max(0, i - 600), i + 300);
+  assert.ok(/on\("tokenSaver"\)/.test(seg), "调用处应有 on(\"tokenSaver\") 守卫");
+});
+
+/* ===== 集成：tools/result 事件真的驱动循环检测并写证据链 ===== */
+test("集成：同工具同入参 3 次 → 证据链出现 loop 行，报告 loops=1", async () => {
+  const { createHarness } = await import("./harness.mjs");
+  const { HTTP_PREFIX } = await import("../lib/core/config.js");
+  const h = await createHarness({});
+  try {
+    const hook = h.handlers.get("tools/result");
+    assert.ok(typeof hook === "function", "应挂上 tools/result 钩子");
+    const execution = { name: "toolbox_context", args: { detail: "summary" } };
+    hook(execution, { ok: true });
+    hook(execution, { ok: true });
+    hook(execution, { ok: true });
+    const file = path.join(h.dataDir, "token-saver-events.jsonl");
+    assert.ok(fs.existsSync(file), "应写出 token-saver-events.jsonl");
+    const rows = fs.readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    const loop = rows.find((r) => r.kind === "loop");
+    assert.ok(loop, "应有 kind=loop 的行：" + JSON.stringify(rows).slice(0, 300));
+    assert.equal(loop.loop, "sameCall");
+    assert.equal(loop.tool, "toolbox_context");
+    assert.equal(loop.count, 3);
+    const res = await h.call(HTTP_PREFIX + "/token-saver");
+    assert.equal(res.status, 200);
+    assert.equal(res.json.loops.byKind.sameCall, 1, "报告应带 loops.byKind.sameCall=1");
+    assert.equal(res.json.loops.lastLoop.tool, "toolbox_context");
+  } finally { await h.close(); }
+});
+
+test("独立：关掉 tokenSaver → 循环检测不写证据链", async () => {
+  const { createHarness } = await import("./harness.mjs");
+  const h = await createHarness({ modules: { tokenSaver: false } });
+  try {
+    const hook = h.handlers.get("tools/result");
+    assert.ok(typeof hook === "function");
+    const execution = { name: "toolbox_context", args: { detail: "summary" } };
+    hook(execution, { ok: true }); hook(execution, { ok: true }); hook(execution, { ok: true });
+    assert.ok(!fs.existsSync(path.join(h.dataDir, "token-saver-events.jsonl")), "关掉后不该写证据链");
+  } finally { await h.close(); }
 });
