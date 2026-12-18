@@ -75,6 +75,7 @@ let tsReqSaved = 0;
     foldArchives: tsArchives,
     moduleOn: !(cfg.modules && cfg.modules.tokenSaver === false),
     enabled: !(cfg.tokenSaver && cfg.tokenSaver.enabled === false),
+    compressRequestSwitch: !!(cfg.tokenSaver && cfg.tokenSaver.compressRequest === true),
   };
   return {
     version: bp.version || null,
@@ -119,6 +120,8 @@ export function checkLive(s) {
   /* v1.85.0：省 Token 子插件的实机检查 —— 模块与 enabled 缺省即开（实机 config.json 可能还没有 tokenSaver 段，属旧配置，不是故障）。 */
   add("tokenSaver 未被关（modules / enabled 缺省即开）", s.tokenSaver.moduleOn && s.tokenSaver.enabled, "moduleOn=" + s.tokenSaver.moduleOn + " enabled=" + s.tokenSaver.enabled);
   add("token-saver 证据链存在（loopWatch 已加载）", s.tokenSaver.events > 0 || s.tokenSaver.folds > 0, "events=" + s.tokenSaver.events + " loops=" + s.tokenSaver.loops + " folds=" + s.tokenSaver.folds + " archives=" + s.tokenSaver.foldArchives);
+  /* v1.90.0：请求层压缩开关（opt-in）与证据一致 —— 开了就该见到 request-compress 事件；没开不算失败（默认关）。 */
+  add("请求层压缩开关与证据一致（开关开 → 应有 request-compress 事件）", s.tokenSaver.compressRequestSwitch !== true || s.tokenSaver.requestCompress > 0, "switch=" + s.tokenSaver.compressRequestSwitch + " events=" + s.tokenSaver.requestCompress + " saved=" + s.tokenSaver.requestSaved);
   return out;
 }
 

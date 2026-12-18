@@ -94,3 +94,21 @@ test("verify-live：tokenSaver.enabled=false 也判不通过（缺省则通过�
   fs.rmSync(dir, { recursive: true, force: true });
   fs.rmSync(dir2, { recursive: true, force: true });
 });
+
+test("verify-live：请求层压缩开关开但没事件 → 判不通过；关 → 跳过不算失败", function () {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nx-live-req-"));
+  fs.writeFileSync(path.join(dir, "boot-probe.json"), JSON.stringify({ version: "1.90.0" }));
+  fs.writeFileSync(path.join(dir, "zh-monitor.json"), JSON.stringify({ version: "1.90.0", pid: 1, verdict: "working", frames: 100, unknownChunks: 1, verdicts: { cjk: 1 } }));
+  fs.writeFileSync(path.join(dir, "zh-events.jsonl"), "{}\n");
+  fs.writeFileSync(path.join(dir, "armor-events.jsonl"), "{}\n");
+  fs.writeFileSync(path.join(dir, "config.json"), JSON.stringify({ tokenSaver: { compressRequest: true } }));
+  const sOn = summarizeLive(dir);
+  assert.equal(sOn.tokenSaver.compressRequestSwitch, true);
+  const cOn = checkLive(sOn).find((c) => c.name.indexOf("请求层压缩开关") >= 0);
+  assert.equal(cOn.ok, false, "开了没事件应判不通过：" + (cOn && cOn.detail));
+  fs.writeFileSync(path.join(dir, "config.json"), JSON.stringify({ tokenSaver: { compressRequest: false } }));
+  const sOff = summarizeLive(dir);
+  const cOff = checkLive(sOff).find((c) => c.name.indexOf("请求层压缩开关") >= 0);
+  assert.equal(cOff.ok, true, "没开不算失败");
+  fs.rmSync(dir, { recursive: true, force: true });
+});

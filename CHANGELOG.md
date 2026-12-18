@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.90.0] - 2026-12-19
+
+### Added — 实机验收看「开关 ↔ 证据」是否一致；缓存淘汰不再全清
+
+- `scripts/verify-live.mjs`：tokenSaver 汇总新增 `compressRequestSwitch`（读 config.tokenSaver.compressRequest）；新增检查「请求层压缩开关与证据一致（开关开 → 应有 request-compress 事件）」——开了却没事件判不通过，没开（默认关）不算失败。
+- `lib/core/token-saver.js`：请求层压缩缓存达 `cacheMax` 时改为淘汰最旧的一半（Map 插入序），不再 `clear()` 全清 —— 一次清空会让下一轮全量重算（~3s 抖动）。
+- 测试：token-saver 67 → **68**（缓存淘汰一半仍保留条目）；verify-live 7 → **8**（开关开没事件 → 判不通过；关 → 跳过）。
+
+### 验证
+- `node --test test/token-saver.test.mjs` → 68/68；`node --test test/verify-live.test.mjs` → 8/8；实机 `node scripts/verify-live.mjs` → 10/10 全过（实机 1.89.0：switch=false、events=0，符合默认关的预期）。
+
+### 实机状态（本轮变更，重启生效）
+- 已在本机 `~/.dsh/omnimem/toolbox/config.json` 写入 `tokenSaver.compressRequest=true`（原文件备份为 `config.json.bak-20261218`）。运行中的 1.89.0 进程只在启动时读 config —— 下次重启 DSH 后请求层压缩生效；用 `node scripts/verify-live.mjs` 看 `compressRequestSwitch=true` 与 `request-compress` 事件。
+
+### 回滚
+- 回退到 v1.89.0（commit af731e3 / release v1.89.0）。实机开关：把 config.json 里的 tokenSaver.compressRequest 改回 false（或恢复 config.json.bak-20261218）。
+
 ## [1.89.0] - 2026-12-19
 
 ### Fixed — 请求层压缩每轮重复记账（同一批历史 tool 消息被反复计为省）

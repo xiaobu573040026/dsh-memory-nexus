@@ -712,3 +712,10 @@ test("接入：index.js 给压缩传 cache，并按 fresh 记账（不重复累�
   assert.ok(/cache: requestCompressCache/.test(src), "调用应传 cache");
   assert.ok(/cr\.fresh/.test(src), "记账应看 fresh（缓存命中不重复计）");
 });
+
+test("compressRequestMessages：缓存达上限淘汰一半（不全清）", () => {
+  const cache = new Map();
+  for (let i = 0; i < 120; i += 1) compressRequestMessages([{ role: "tool", content: bigLog + "\n" + i }], { minChars: 400, cache, cacheMax: 100 });
+  assert.ok(cache.size <= 100, "缓存有界：" + cache.size);
+  assert.ok(cache.size >= 50, "淘汰一半后仍保留：" + cache.size);
+});
