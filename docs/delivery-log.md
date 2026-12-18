@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.96.0 | 2026-12-19 | MINOR | 二级深压 tokenSaver.deepDepth（老 tool 消息只留头尾，可回读、幂等）；回放 68.0%→78.3%；实机 config=24 | d420fcd | v1.96.0 | 1.95.0 |
 | 1.95.0 | 2026-12-19 | MINOR | Top-5 扩到全角色 + role 字段 + ≥200 字符过滤；面板「最大消息（Top 5）」 | 93aaefa | v1.95.0 | 1.94.0 |
 | 1.94.0 | 2026-12-19 | MINOR | 省 Token 建议升级：roleChars 大头建议 + savedPct<2 饱和提醒（buildTokenReport facts 注入 requestCompress）| bcca8e2 | v1.94.0 | 1.93.0 |
 | 1.93.0 | 2026-12-19 | MINOR | 请求层压缩报告加字符构成 roleChars（事件/汇总/报告/面板/设置页）；实机 124 次累计省 142,303 token（savedPct 0.42%，首次 17.3%）| 88794be | v1.93.0 | 1.92.0 |

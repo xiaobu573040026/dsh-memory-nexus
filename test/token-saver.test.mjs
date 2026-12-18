@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, compactionAdvice, compressRequestMessages, summarizeTokenSaverEvents, TS_MARK, ARCHIVE_KIND,
+  classifyToolOutput, compressToolOutput, readFoldArchive, buildTokenReport, suggestionsFor, createLoopWatch, extractEntities, verifyEntities, ttlAdvice, cacheOrderAdvice, compactionAdvice, compressRequestMessages, summarizeTokenSaverEvents, TS_MARK, DEEP_MARK, ARCHIVE_KIND,
 } from "../lib/core/token-saver.js";
 
 const SAMPLE_TEST = [
@@ -825,4 +825,24 @@ test("v1.95.0：top 覆盖所有角色（≥200 字符）并带 role", () => {
   assert.equal(r.top.length, 3, "small 被过滤，system/assistant/tool 应入榜：" + r.top.length);
   assert.deepEqual(r.top.map((x) => x.role).sort(), ["assistant", "system", "tool"]);
   assert.ok(r.top.every((x) => x.before >= 200));
+});
+
+/* ===== v1.96.0：deepDepth 对老 tool 消息二级深压 ===== */
+test("v1.96.0：deepDepth 深压老 tool 消息（只留头尾、archives 回读、幂等）", () => {
+  const big = Array.from({ length: 80 }, (_, i) => "line " + i + " data " + "x".repeat(30)).join("\n");
+  const msgs = [
+    { role: "tool", content: big },
+    { role: "user", content: "u" },
+    { role: "assistant", content: "a" },
+    { role: "tool", content: "recent tool" },
+  ];
+  const r = compressRequestMessages(msgs, { deepDepth: 1, minChars: 999999 });
+  assert.equal(r.changed, 1);
+  assert.ok(r.messages[0].content.startsWith(DEEP_MARK), "老 tool 应深压");
+  assert.ok(r.messages[0].content.includes("省略"));
+  assert.equal(r.messages[3].content, "recent tool", "最后 deepDepth 条不深压");
+  assert.ok(r.archives.some((a) => a.original === big), "原文应进 archives");
+  assert.ok(r.savedChars > 0);
+  const r2 = compressRequestMessages(r.messages, { deepDepth: 1, minChars: 999999 });
+  assert.equal(r2.changed, 0, "深压后再跑应幂等");
 });

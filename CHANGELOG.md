@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.96.0] - 2026-12-19
+
+> 请求层压缩的二级深压（deepDepth）：老 tool 消息只留头尾，可回读、幂等。
+
+### Added
+- `compressRequestMessages(messages, { deepDepth })`：deepDepth>0 时，对「最后 deepDepth 条消息之前」的 tool 消息（文本 ≥400 字符、未带 DEEP_MARK）做二级深压——保留头 160 + 尾 120 字符，中间折叠；原文进 archives（fold-archive）可回读；已带 DEEP_MARK 的跳过（幂等）。
+- `export DEEP_MARK = "[[NXTS 深压"`。
+- 配置 `tokenSaver.deepDepth`（默认 0=关，范围 0-200；INTERNAL 白名单，不进设置页）；index.js 把 config 的 deepDepth 传给 compressRequestMessages。实机 config 已写 deepDepth=24（备份 config.json.bak-20261219）。
+- 测试 74 → 75。
+
+### 回放实测（真机 ~/.dsh/sessions，6 批 / 231 msgs / 1,028,674 chars）
+- 仅一级：saved 699,571（68.0%）；加 deepDepth:24：saved 805,936（78.3%）→ 额外 106,365 字符（+10.3 个百分点）。
+
+### 回滚
+- 回到 v1.95.0（commit 93aaefa / release v1.95.0）；或把 config 的 tokenSaver.deepDepth 设 0。
+
 ## [1.95.0] - 2026-12-19
 
 > Top-5 从「最大 tool 消息」扩到「最大消息」（全角色 + role）：大头是谁、什么角色一眼看到。
