@@ -954,3 +954,15 @@ test("v1.104.0：有 afterRoleChars 时 role-top 按压缩后构成算", () => {
   assert.ok(hit.title.includes("压缩后字符构成里") && hit.title.includes("user") && hit.title.includes("80%"), "应按 after 算：" + hit.title);
   assert.ok(hit.detail.includes("对话正文"), hit.detail);
 });
+
+/* ===== v1.106.0：deepDepth 未开且 tool 占比大 → 提示开深压 ===== */
+test("v1.106.0：deepDepth 未开且 tool 占比 ≥10% → tokenSaver.deep-depth 建议", () => {
+  const a = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } }, requestCompress: { events: 2, savedPct: 20, roleChars: { system: 100, user: 100, assistant: 0, tool: 300, other: 0 } } });
+  const hit = a.find((x) => x.id === "tokenSaver.deep-depth");
+  assert.ok(hit, "应有 deep-depth 建议：" + a.map((x) => x.id).join(","));
+  assert.ok(hit.detail.includes("deepDepth") && hit.detail.includes("24"), hit.detail);
+  const b = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true, deepDepth: 24 } }, requestCompress: { events: 2, savedPct: 20, roleChars: { system: 100, user: 100, assistant: 0, tool: 300, other: 0 } } });
+  assert.ok(!b.some((x) => x.id === "tokenSaver.deep-depth"), "已开 deepDepth 不再建议");
+  const c = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } }, requestCompress: { events: 2, savedPct: 20, roleChars: { system: 900, user: 50, assistant: 0, tool: 50, other: 0 } } });
+  assert.ok(!c.some((x) => x.id === "tokenSaver.deep-depth"), "tool 占比 <10% 不报");
+});

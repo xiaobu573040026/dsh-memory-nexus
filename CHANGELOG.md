@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.106.0] - 2026-12-19
+
+> suggestionsFor("tokenSaver") 新增 tokenSaver.deep-depth：tool 占比 ≥10% 且 deepDepth 未开（默认 0）时提示开深压。
+
+### Added
+- `suggestionsFor("tokenSaver")` 新增 `tokenSaver.deep-depth` 建议（条件：`tokenSaver.deepDepth` 未开且 tool 在当前构成里 ≥10%；estSaving = tool 字符 × 0.25 / 3；detail 给回放数据 68.0%→78.3%、建议设 24）。
+- 测试 81 → 82。
+
+### 回滚
+- 回到 v1.105.0（commit 67af0d6 / release v1.105.0）。
+
 ## [1.105.0] - 2026-12-19
 
 > 文献跟进（2026 新论文）+ 实机收官数据记录；无代码行为改动。
