@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.134.0 | 2026-12-19 | MINOR | 收尾：docs/token-saver.md 实机段更新到 1.131.0 最终（1279 条、42.8%、cached 528 条） | 74cacb3 | v1.134.0 | 1.133.0 |
 | 1.133.0 | 2026-12-19 | MINOR | 新增 docs/token-saver-acceptance.md 验收报告（12 项对照、6 机制、实机 42.8%） | 2bd1041 | v1.133.0 | 1.132.0 |
 | 1.132.0 | 2026-12-19 | MINOR | cached 是条数；新增 cachedSavedChars（命中省量）到返回/事件/stats；实机 1262 条 42.6% | 562ebc6 | v1.132.0 | 1.131.0 |
 | 1.131.0 | 2026-12-19 | MINOR | 账差定位 = cached 省量；事件加 cached 字段；stats cachedTotal；93 测试 | 8600183 | v1.131.0 | 1.130.0 |

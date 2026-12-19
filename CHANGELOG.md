@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.134.0] - 2026-12-19
+
+> 收尾：docs/token-saver.md 实机段更新到 1.131.0 最终数据（1279 条、savedPct 42.8%、cached 528 条）；目标达成（验收报告 docs/token-saver-acceptance.md）。
+
+### Docs
+- docs/token-saver.md 实机段：1279 条（savedChars 514,794,825 / totalChars 1,203,178,356 = 42.8%；savedTokens 171,606,311；stale 2056 条 / 319,475,671 字符；afterRoleChars 770 条；cached 528 条；账差 n=770 sum 52,146,494 max 188,923 min −48）。
+- 最近一条：total 846,593 → saved 377,226（44.6%）；before system 494,892 / user 122,179 / assistant 21,484 / tool 208,038 → after system 179,043 / user 60,838 / assistant 21,484 / tool 90,004。
+
+### 回滚
+- 回到 v1.133.0（commit 2bd1041 / release v1.133.0）。
+
 ## [1.133.0] - 2026-12-19
 
 > 新增 docs/token-saver-acceptance.md 验收报告：目标对照、6 机制、实机 1272 条 42.8%、验证、已知问题。

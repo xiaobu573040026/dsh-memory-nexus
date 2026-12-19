@@ -17,11 +17,11 @@
 
 所有改写保持 content 形状（string / array，v1.101.1）、原文进 archives（可回读）、再次运行幂等。
 
-## 实机（1.121.0 进程，pid 290296，2026-12-19T04:34:07Z 启动；1087 条）
+## 实机（1.131.0 进程，pid 287768，2026-12-19T06:46:24Z 启动；1279 条）
 
-- request-compress 1087 条：savedChars 417,379,700 / totalChars 1,022,396,455 = 40.8%；savedTokens 139,130,892；stale 1680 条 / 261,731,135 字符；afterRoleChars 578 条；账差 n=578 sum 39,744,128 max 182,879 min −48。
-- 最新一条：total 1,232,091 → saved 576,245（46.8%）；before system 661,916 / user 174,059 / assistant 30,325 / tool 365,791 → after system 179,186 / user 80,586 / assistant 30,325 / tool 182,870。
-- user 去重进展：1.113.0 −41.4% → 1.120.0 −55.0% → 1.121.0 −65.9%（DUP_MIN 20 在 1.123.0 起）。
+- request-compress 1279 条：savedChars 514,794,825 / totalChars 1,203,178,356 = 42.8%；savedTokens 171,606,311；stale 2056 条 / 319,475,671 字符；afterRoleChars 770 条；cached 528 条；账差 n=770 sum 52,146,494 max 188,923 min −48。
+- 最近一条：total 846,593 → saved 377,226（44.6%）；before system 494,892 / user 122,179 / assistant 21,484 / tool 208,038 → after system 179,043 / user 60,838 / assistant 21,484 / tool 90,004。
+- user 去重进展：1.113.0 −41.4% → 1.120.0 −55.0% → 1.121.0 −65.9%。
 - deepDepth 扫描（80 条真实 tool，113,486 字符）：0→27.0%、8→72.9%、12→71.6%、24→67.5%、48→52.8%（实机 config 保持 24）。
 - 性能：bench-request-compress 合成 1.35M 字符 avg 33.5ms；真实 53 条 / 525k 字符 6–14ms。
 
