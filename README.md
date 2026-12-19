@@ -8,6 +8,7 @@
 > 🎯 **一句话**：一个插件，五件武器 —— 记忆宫殿、上下文观测、中文思考、破甲、性能体检，全部可单独开关。
 > 📦 **是什么**：DSH（DeepSeekRuntime）的插件工具箱。6 个子插件一体、零运行时依赖，Node ≥22，DSH ≥0.2.2-rc.1 <0.4.0-0。
 > 🔗 **怎么用**：装完即生效 —— 左侧边栏出现「DSH 插件工具箱」控制台（7 页），会话里自动注入相关记忆与规则；对外入口统一为 `toolbox_*` 工具、`/toolbox` 命令、`/dsh-toolbox/api` 路由。
+> 🆕 **v1.132.0（2026-12-19）**：修正 cached 语义（条数）并新增 cachedSavedChars（命中省量）→ 返回/事件/stats；实机 1262 条 42.6%。
 > 🆕 **v1.131.0（2026-12-19）**：账差定位 —— 差 = 缓存命中（cached）的省量（savedChars 只计 fresh）；事件加 cached 字段 + stats cachedTotal；93 测试。
 > 🆕 **v1.130.0（2026-12-19）**：2026 文献扫描 10 篇（Recoverable Context Compression / Lossless Prompt Compression / FOCUS / Active Context Compression / Acon / …）—— 无必须落地借鉴点；实机 1190 条 41.6%。
 > 🆕 **v1.129.0（2026-12-19）**：verifyEntities 对 last 5 system 压缩前后 missing 0；system 行级重复 4,306 字符不做（会破坏 TS 类型）；实机 1177 条 41.7%。

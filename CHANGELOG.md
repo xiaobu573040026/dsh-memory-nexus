@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.132.0] - 2026-12-19
+
+> 修正 v1.131.0：`cached` 是缓存命中的**条数**（`cached += 1`），不是字符；新增 `cachedSavedChars`（命中省量）到返回 / 事件 / stats。
+
+### Fixed
+- `lib/core/token-saver.js`：`cachedSavedChars = Σ(text.length − hit.length)`（缓存命中时累加），返回对象加 `cachedSavedChars`。
+- `lib/index.js`：request-compress 事件加 `cachedSavedChars: cr.cachedSavedChars`。
+- `scripts/token-saver-stats.mjs`：输出改为「缓存命中 cached: N 条 | cachedSavedChars X 字符（不计 savedChars）」；JSON 加 cachedSavedTotal。
+- docs/token-saver.md 已知问题第 1 条修正（cached 是条数，cachedSavedChars 才是省量）。
+- 测试 93（v1.131.0 用例加断言 cachedSavedChars === 首次 savedChars）。
+
+### 验证线索
+- 实机 1.131.0 同请求两次（total 1,594,988）：saved 1,167,486（diff −47）→ 1,145,173（diff 22,266，cached 27 条）→ 差 22,313 = 缓存命中的省量。
+- 实机（1.131.0，1262 条）：savedChars 505,685,374 / totalChars 1,186,292,099 = 42.6%；savedTokens 168,569,608；stale 2024 条 / 314,643,753 字符；afterRoleChars 753 条；账差 n=753 sum 50,530,102 max 188,923 min −48。
+
+### 回滚
+- 回到 v1.131.0（commit 8600183 / release v1.131.0）。
+
 ## [1.131.0] - 2026-12-19
 
 > 账差定位：`afterRoleChars` 合计与 `totalChars − savedChars` 的差 = 缓存命中（cached）的省量（savedChars 只在首次压缩 fresh 时计入，缓存命中不重复计）。1.131.0 起 request-compress 事件带 `cached` 字段；stats 输出 cachedTotal。

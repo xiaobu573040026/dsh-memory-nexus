@@ -58,7 +58,7 @@
 
 ## 已知问题
 
-- `afterRoleChars` 合计与 `totalChars − savedChars` 的差 = **缓存命中（cached）的省量**（1.131.0 定位）：`savedChars` 只在首次压缩（fresh）时计入，缓存命中不重复计（设计如此）；`totalChars` 每次请求都计 → savedChars 是「去重后的累计省量」，savedPct 会低报。1.131.0 起事件带 `cached` 字段可对账（旧事件无该字段）。
+- `afterRoleChars` 合计与 `totalChars − savedChars` 的差 = **缓存命中消息的省量**（1.131.0 定位，1.132.0 修正）：`savedChars` 只在首次压缩（fresh）时计入，缓存命中不重复计；`cached` 是命中**条数**，`cachedSavedChars` 才是省量（1.132.0 加，事件带）；`totalChars` 每次请求都计 → savedChars 是「去重后的累计省量」，savedPct 会低报。
 - `replay-request-compress` 的 nonToolIntact 只覆盖它构造的占位 system/user（短字符串），真实 system/user 的压缩由 token-saver.test 的用例覆盖。
 - 压缩后 system 仍有 21 行 / 4,306 字符行级重复（≥40 字符：18× 127 字符 MCP JSDoc + status 类型定义行）——**不做**：代码块内行去重会破坏 TypeScript 类型定义（不降智优先）。
 - verifyEntities 对 last 5 system 压缩前后检查：missing 0（before 808,299 → after 179,162；saved 629,137；changed 6）。

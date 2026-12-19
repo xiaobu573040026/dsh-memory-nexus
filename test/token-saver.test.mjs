@@ -1116,4 +1116,5 @@ test("v1.131.0：缓存命中不计 savedChars（cached 字段）", () => {
   const r2 = compressRequestMessages(msgs, { minChars: 400, cache });
   assert.ok(r2.cached >= 1, "cached " + r2.cached);
   assert.equal(r2.savedChars, 0, "缓存命中不计 savedChars");
+  assert.equal(r2.cachedSavedChars, r1.savedChars, "cachedSavedChars 应等于首次省量");
 });
