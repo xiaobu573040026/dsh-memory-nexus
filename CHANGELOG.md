@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.130.0] - 2026-12-19
+
+> 文献扫描（2026）：10 篇 context/prompt compression 论文 —— Recoverable Context Compression（2612.12493）、Lossless Prompt Compression（2604.13066）、FOCUS（2609.37590）、Active Context Compression（2601.07190）、Acon（2510.00615）、DAPC、FRUGALPROMPT、Spectral-LSH、BEAVER、In-Model Soft Tokens。无必须落地借鉴点。
+
+### Docs
+- work/token-saver-research-round51-2026-12-19.md：10 篇论文对照表。
+
+### 实机（1.121.0，1190 条）
+- savedChars 463,114,081 / totalChars 1,112,242,830 = 41.6%；savedTokens 154,377,444；stale 1856 条 / 288,928,025 字符；afterRoleChars 681 条；账差 n=681 sum 46,720,417 max 188,923 min −48。
+- 最新一条：total 1,410,687 → saved 969,215（68.7%）；before system 934,171 / user 315,324 / assistant 86,876 / tool 74,316 → after system 174,431 / user 105,893 / assistant 86,876 / tool 53,686。
+
+### 回滚
+- 回到 v1.129.0（commit ec9c9d4 / release v1.129.0）。
+
 ## [1.129.0] - 2026-12-19
 
 > verifyEntities 对 last 5 system 压缩前后检查：critical 实体 missing 0（before 808,299 → after 179,162，saved 629,137，changed 6）；压缩后 system 行级重复 21 行 / 4,306 字符（≥40），未做——代码块内行去重会破坏 TS 类型定义。
