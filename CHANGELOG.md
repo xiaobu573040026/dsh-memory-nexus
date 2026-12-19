@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.126.0] - 2026-12-19
+
+> replay-request-compress 的「非 tool 不变」文案修正为「占位 system/user 不变」（真实 system/user 的压缩由 token-saver.test 覆盖）；实机 1133 条 savedPct 41.8%。
+
+### Changed
+- `scripts/replay-request-compress.mjs`：占位 system/user 内容 "…(not compressed)" → "…(placeholder)"；注释与输出文字改为「占位 system/user 不变」，并说明真实 system/user 的压缩由 token-saver.test 覆盖。
+- `test/replay-request-compress.test.mjs`：断言文案同步。
+
+### 实机（1.121.0，1133 条）
+- savedChars 450,661,517 / totalChars 1,078,001,851 = 41.8%；savedTokens 150,225,953；stale 1812 条 / 282,194,837 字符；afterRoleChars 624 条；账差 n=624 sum 43,115,439 max 188,923 min −48。
+- 最新一条：total 1,403,516 → saved 967,207（68.9%）；before system 934,171 / user 310,974 / assistant 85,841 / tool 72,530 → after system 174,431 / user 104,152 / assistant 85,841 / tool 51,900。
+
+### 回滚
+- 回到 v1.125.0（commit 87e55d7 / release v1.125.0）。
+
 ## [1.125.0] - 2026-12-19
 
 > 注入解剖：最近 40 条 user（62,076 字符）里【DSH 插件工具箱·…】注入段占 39.4%（阶段树 16,029 / 相关记忆 8,028 / 上下文 423）；user 去重后 −66.2%。

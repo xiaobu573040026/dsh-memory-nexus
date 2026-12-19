@@ -1,6 +1,6 @@
 /**
  * 请求层压缩回放的验收（v1.88.0）：在构造的会话日志上跑 scripts/replay-request-compress.mjs，
- * 断言聚合统计：有压缩、省了字符、幂等、非 tool 消息不变、critical 实体不丢。
+ * 断言聚合统计：有压缩、省了字符、幂等、占位 system/user 不变、critical 实体不丢。
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,7 +18,7 @@ const line = JSON.stringify({ type: "tool/result", data: { message: { role: "too
 fs.writeFileSync(path.join(tmp, "s1.jsonl"), [line, line].join("\n"), "utf8");
 const run = (args) => JSON.parse(execFileSync(process.execPath, [script, ...args, "--json"], { encoding: "utf8" }).trim());
 
-test("回放：真实形状的会话日志 → 有压缩 / 省字符 / 幂等 / 非 tool 不变 / critical 不丢", () => {
+test("回放：真实形状的会话日志 → 有压缩 / 省字符 / 幂等 / 占位 system/user 不变 / critical 不丢", () => {
   const s = run([tmp]);
   assert.equal(s.sessions, 1);
   assert.equal(s.toolMessages, 2);
@@ -26,7 +26,7 @@ test("回放：真实形状的会话日志 → 有压缩 / 省字符 / 幂等 / 
   assert.ok(s.savedChars > 0, "应省字符：" + JSON.stringify(s));
   assert.ok(s.savedPct > 0 && s.savedPct <= 100, "savedPct 应合理：" + s.savedPct);
   assert.equal(s.idempotent, true, "再压一次必须 0 变化");
-  assert.equal(s.nonToolIntact, true, "非 tool 消息必须原样");
+  assert.equal(s.nonToolIntact, true, "占位 system/user 必须原样");
   assert.equal(s.criticalLost, 0, "critical 实体不得丢：" + s.criticalLost);
 });
 
