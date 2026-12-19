@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.135.0] - 2026-12-19
+
+> token-saver-stats 新增「每请求实际压缩率」perRequest = Σ(totalChars − afterSum) / Σ totalChars：实机 779 条 → 61.4%（对照 savedChars/totalChars 的去重累计 42.8%）。
+
+### Added
+- `scripts/token-saver-stats.mjs`：新增 `perRequest { n, total, after, savedPct }`（按 afterRoleChars 事件汇总）；输出一行「每请求实际压缩: …」。
+- docs/token-saver.md 实机段加 perRequest 一行。
+
+### 实机（1.131.0，1288 条）
+- savedChars 518,205,202 / totalChars 1,210,880,301 = 42.8%；savedTokens 172,743,234；stale 2065 条 / 320,811,163 字符；afterRoleChars 779 条；cached 749 条；账差 n=779 sum 53,238,941 max 188,923 min −48。
+- 每请求实际压缩：779 条 Σtotal 785,022,529 → Σafter 302,676,354 = 61.4%。
+
+### 回滚
+- 回到 v1.134.0（commit 74cacb3 / release v1.134.0）。
+
 ## [1.134.0] - 2026-12-19
 
 > 收尾：docs/token-saver.md 实机段更新到 1.131.0 最终数据（1279 条、savedPct 42.8%、cached 528 条）；目标达成（验收报告 docs/token-saver-acceptance.md）。
