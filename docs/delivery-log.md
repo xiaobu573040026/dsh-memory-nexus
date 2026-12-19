@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.115.0 | 2026-12-19 | MINOR | 新增 docs/token-saver.md 能力总览（5 机制 / 实机数据 / 配置 / 建议 / 验证命令 / 已知问题） | a3afa57 | v1.115.0 | 1.114.0 |
 | 1.114.0 | 2026-12-19 | MINOR | 实机 1.113.0 验证：user 去重生效（−41.4%）；最新一条省 60.0%；deepDepth 参数扫描（24→67.5%）；纯文档 | ffcf766 | v1.114.0 | 1.113.0 |
 | 1.113.0 | 2026-12-19 | MINOR | 离线验证 1.110 user 去重（100 条 user 省 44.6%）；ESM 同 URL 缓存坑（需 ?v=N 重载） | 92cb2ea | v1.113.0 | 1.112.0 |
 | 1.112.0 | 2026-12-19 | MINOR | 新增 scripts/token-saver-stats.mjs 只读统计脚本（实机 594 条：savedPct 24.9%，stale 453 条） | 5a2d000 | v1.112.0 | 1.111.0 |

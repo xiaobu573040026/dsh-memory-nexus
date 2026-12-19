@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.115.0] - 2026-12-19
+
+> 新增 docs/token-saver.md：省 Token 子插件能力总览（5 个机制 + 实机数据 + 14 个配置键 + 5 条建议 + 4 条验证命令 + 2 条已知问题）。
+
+### Docs
+- `docs/token-saver.md`（2,506 字符）。
+
+### 回滚
+- 回到 v1.114.0（commit ffcf766 / release v1.114.0）。
+
 ## [1.114.0] - 2026-12-19
 
 > 实机已重启到 1.113.0：1.110 的 user 重复行去重在实机生效（最近 30 条 user 减 41.4%）；最新一条 total 1,087,629 → saved 652,628（60.0%）。附 deepDepth 参数扫描。
