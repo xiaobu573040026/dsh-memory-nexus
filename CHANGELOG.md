@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.122.0] - 2026-12-19
+
+> docs/token-saver.md 实机数据更新到 1.121.0：1036 条 request-compress、savedPct 39.5%、最新一条 70.2%；user 去重 −65.6%。
+
+### Docs
+- docs/token-saver.md：实机段换成 1.121.0 数据（含账差 / DUP_MIN 40 的 user 去重进展 / 性能）。
+
+### 回滚
+- 回到 v1.121.0（commit 64752ff / release v1.121.0）。
+
 ## [1.121.0] - 2026-12-19
 
 > 实机已重启到 1.120.0：DUP_MIN 40 生效 —— 最近 20 条 user 消息去重 41.4% → 55.0%；累计 savedPct 35.3%。

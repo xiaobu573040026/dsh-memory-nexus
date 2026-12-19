@@ -16,12 +16,13 @@
 
 所有改写保持 content 形状（string / array，v1.101.1）、原文进 archives（可回读）、再次运行幂等。
 
-## 实机（1.113.0 进程，pid 285380，2026-12-19T00:13:22Z 启动）
+## 实机（1.121.0 进程，pid 290296，2026-12-19T04:34:07Z 启动）
 
-- request-compress 709 条：savedChars 168,755,328 / totalChars 596,997,460 = 28.3%；savedTokens 56,252,093；stale 610 条 / 95,190,603 字符；afterRoleChars 203 条。
-- 最新一条：total 1,087,629 → saved 652,628（60.0%）；after: system 180,189 / user 44,687 / assistant 5,075 / tool 141,077。
-- user 去重：afterRoleChars 最近 30 条中 25 条 user 减少；before 3,336,333 → after 1,953,989 = −41.4%（例：226,432→82,096）。
+- request-compress 1036 条：savedChars 378,410,464 / totalChars 958,993,865 = 39.5%；savedTokens 126,139,983；stale 1525 条 / 237,714,406 字符；afterRoleChars 527 条；账差 n=527 sum 36,148,022 max 170,791 min −48。
+- 最新一条：total 1,337,047 → saved 938,237（70.2%）；after: system 174,431 / user 93,467 / assistant 72,536 / tool 42,122（before user 271,920 → −65.6%）。
+- user 去重（DUP_MIN 40）：1.113.0 时 −41.4% → 1.120.0 时 −55.0% → 现在 −65.6%。
 - deepDepth 扫描（80 条真实 tool，113,486 字符）：0→27.0%、8→72.9%、12→71.6%、24→67.5%、48→52.8%（实机 config 保持 24）。
+- 性能：bench-request-compress 合成 1.35M 字符 avg 33.5ms；真实 53 条 / 525k 字符 6–14ms。
 
 ## 配置（tokenSaver.*，实机 14 个键）
 
