@@ -1045,3 +1045,19 @@ test("v1.120.0：bench-request-compress 可跑（合成 ~1.3M 字符，avgMs 有
   assert.ok(out.avgMs > 0, "avgMs " + out.avgMs);
   assert.ok(out.savedChars > 0, "savedChars " + out.savedChars);
 });
+
+/* ===== v1.123.0：DUP_MIN 40 → 20 ===== */
+test("v1.123.0：DUP_MIN 降到 20 —— 36 字符的重复行也去重（<40 旧阈值）", () => {
+  const line = "短行重复测试：" + "b".repeat(30);
+  assert.ok(line.length >= 36 && line.length < 40, "行长度应在 36~39：" + line.length);
+  const msgs = [
+    { role: "user", content: "开头\n" + line + "\n结尾1" },
+    { role: "user", content: "第二轮\n" + line + "\n结尾2" },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 400 });
+  assert.ok(!String(r.messages[0].content).includes(line), "第一条里的 36 字符行应被替换");
+  assert.ok(String(r.messages[1].content).includes(line), "最后一份保留");
+  assert.ok(r.savedChars > 0);
+  const r2 = compressRequestMessages(r.messages, { minChars: 400 });
+  assert.equal(r2.changed, 0, "幂等");
+});

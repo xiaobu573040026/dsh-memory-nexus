@@ -12,7 +12,7 @@
 | deepDepth 深压 | 1.96 | 「最后 N 条消息之前」的 tool 只留头 160 + 尾 120 字符（≥400 字符才处理）；opt-in（`tokenSaver.deepDepth`） | `[[NXTS 深压` |
 | 过期 instructions 去重 | 1.97 | 被后续 system 消息替换 / 作废的 instructions 只保留最新一条，其它整条换成标记 | `[[NXTS 过期 instructions]` |
 | run_code 文档块去重 | 1.99 | 同一份 163,505 字符的 `## Writing code for run_code` 在多条 system 里各带一份 → 只保留最新一份 | `[[NXTS 重复块]` |
-| user 重复行去重 | 1.110 | user 消息间完全相同的长行（≥40 字符）只保留最后一份 | `[[NXTS 重复行]` |
+| user 重复行去重 | 1.110 | user 消息间完全相同的长行（≥20 字符）只保留最后一份 | `[[NXTS 重复行]` |
 
 所有改写保持 content 形状（string / array，v1.101.1）、原文进 archives（可回读）、再次运行幂等。
 
