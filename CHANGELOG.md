@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.120.0] - 2026-12-19
+
+> 新增 scripts/bench-request-compress.mjs：合成 ~1.35M 字符的 messages 基准，实测 avg 33.5ms（min 23.4 / max 48.6，3 次）。
+
+### Added
+- `scripts/bench-request-compress.mjs`（`--runs N` / `--json`）：合成 37 条 messages（1,346,180 字符，含 stale / run_code 块 / user 重复行 / 24 条 tool）→ 输出 avg/min/max ms、changed、savedChars、afterChars。
+- 测试 87 → 88（脚本可跑断言）；`docs/token-saver.md` 验证命令加 bench。
+- 真实量级 RN 抽测：53 条 / 525,229 字符（3 次）→ 14ms / 7ms / 6ms。
+
+### 回滚
+- 回到 v1.119.0（commit f2769f4 / release v1.119.0）。
+
 ## [1.119.0] - 2026-12-19
 
 > token-saver-stats 加账差检测（accountingDiff）：afterRoleChars 合计 vs totalChars − savedChars。实机 328 条：sum 23,378,832、max 152,295、min −42。

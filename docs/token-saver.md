@@ -45,6 +45,7 @@
 - `node scripts/token-saver-stats.mjs [--json]` — 实机 request-compress 累计账
 - `node scripts/replay-request-compress.mjs` — 离线回放（幂等 / critical / nonToolIntact）
 - `node --test test/token-saver.test.mjs` — 86 例单元测试
+- `node scripts/bench-request-compress.mjs [--json]` — 请求层压缩性能基准（合成 ~1.35M 字符：avg ~33ms）
 - `node scripts/verify-live.mjs` — 实机证据链检查
 
 ## 已知问题

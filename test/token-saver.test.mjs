@@ -10,6 +10,8 @@
  *   ⑥ 子插件独立：模块注册 + 配置子树 + 开关。
  */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import fs from "node:fs";
 import os from "node:os";
@@ -1032,4 +1034,14 @@ test("v1.118.0：DUP_MIN 降到 40 —— 40~60 字符的重复行也去重", ()
   assert.ok(String(r.messages[1].content).includes(line), "最后一份保留");
   const r2 = compressRequestMessages(r.messages, { minChars: 400 });
   assert.equal(r2.changed, 0, "幂等");
+});
+
+/* ===== v1.120.0：bench-request-compress 脚本 ===== */
+test("v1.120.0：bench-request-compress 可跑（合成 ~1.3M 字符，avgMs 有值）", () => {
+  const p = fileURLToPath(new URL("../scripts/bench-request-compress.mjs", import.meta.url));
+  const out = JSON.parse(execFileSync(process.execPath, [p, "--json"], { encoding: "utf8" }));
+  assert.equal(out.ok, true);
+  assert.ok(out.chars > 1000000, "chars " + out.chars);
+  assert.ok(out.avgMs > 0, "avgMs " + out.avgMs);
+  assert.ok(out.savedChars > 0, "savedChars " + out.savedChars);
 });
