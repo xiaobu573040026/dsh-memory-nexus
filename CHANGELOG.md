@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.114.0] - 2026-12-19
+
+> 实机已重启到 1.113.0：1.110 的 user 重复行去重在实机生效（最近 30 条 user 减 41.4%）；最新一条 total 1,087,629 → saved 652,628（60.0%）。附 deepDepth 参数扫描。
+
+### Verified（1.113.0 实机，pid 285380，2026-12-19T00:13:22Z 启动）
+- token-saver-stats：request-compress 709 条，savedChars 168,755,328 / totalChars 596,997,460 = 28.3%，savedTokens 56,252,093；stale 610 条 / 95,190,603 字符；afterRoleChars 203 条。
+- 最新一条：total 1,087,629 → saved 652,628（60.0%）；before system 808,250 / user 69,212 / assistant 5,075 / tool 205,092 → after system 180,189 / user 44,687 / assistant 5,075 / tool 141,077。
+- user 去重：afterRoleChars 最近 30 条中 25 条 user 减少；before 3,336,333 → after 1,953,989 = −41.4%（例：226,432→82,096）。
+- deepDepth 扫描（80 条真实 tool，113,486 字符）：0→27.0%、8→72.9%、12→71.6%、24→67.5%、48→52.8%（实机 config 保持 24）。
+
+### 回滚
+- 回到 v1.113.0（commit 92cb2ea / release v1.113.0）。
+
 ## [1.113.0] - 2026-12-19
 
 > 离线验证 1.110 的 user 重复行去重：最近 100 条 user 消息 116,982 → 省 52,178（44.6%），after.user 64,804；最近 300 条 144,106 / 321,879（44.8%）。
