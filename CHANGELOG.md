@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.125.0] - 2026-12-19
+
+> 注入解剖：最近 40 条 user（62,076 字符）里【DSH 插件工具箱·…】注入段占 39.4%（阶段树 16,029 / 相关记忆 8,028 / 上下文 423）；user 去重后 −66.2%。
+
+### Docs
+- docs/token-saver.md 新增「注入解剖」小节；实机 1.121.0 更新（1098 条：savedChars 424,489,754 / totalChars 1,036,298,019 = 41.0%；savedTokens 141,501,085；stale 1706 条；afterRoleChars 589 条；账差 n=589 sum 41,440,083 max 188,923 min −48；最新一条 1,379,918 → 957,227，69.4%）。
+
+### 回滚
+- 回到 v1.124.0（commit 41e64ba / release v1.124.0）。
+
 ## [1.124.0] - 2026-12-19
 
 > docs/token-saver.md 实机段更新到 1.121.0 最新数据：1087 条 request-compress、savedPct 40.8%、最新一条 46.8%。

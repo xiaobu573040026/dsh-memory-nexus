@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.125.0 | 2026-12-19 | MINOR | 注入解剖（40 条 user 的注入段 39.4%）；实机 1098 条 41.0%；docs 更新 | 87e55d7 | v1.125.0 | 1.124.0 |
 | 1.124.0 | 2026-12-19 | MINOR | docs/token-saver.md 实机段更新到 1.121.0 最新（1087 条、40.8%、最新一条 46.8%） | 41e64ba | v1.124.0 | 1.123.0 |
 | 1.123.0 | 2026-12-19 | MINOR | DUP_MIN 40→20（短行重复也去重）；实机 40.0%；89 测试 | 340c12e | v1.123.0 | 1.122.0 |
 | 1.122.0 | 2026-12-19 | MINOR | docs/token-saver.md 实机数据更新到 1.121.0（1036 条、39.5%、最新 70.2%、user −65.6%） | 9c91cbc | v1.122.0 | 1.121.0 |

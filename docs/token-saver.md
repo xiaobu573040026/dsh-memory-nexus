@@ -24,6 +24,12 @@
 - deepDepth 扫描（80 条真实 tool，113,486 字符）：0→27.0%、8→72.9%、12→71.6%、24→67.5%、48→52.8%（实机 config 保持 24）。
 - 性能：bench-request-compress 合成 1.35M 字符 avg 33.5ms；真实 53 条 / 525k 字符 6–14ms。
 
+## 注入解剖（user 消息里的工具箱注入段）
+
+- 最近 40 条 user（62,076 字符）里【DSH 插件工具箱·…】注入段 27 个、共 24,480 字符 = 39.4%。
+  - 【阶段树】16,029 · 【相关记忆】8,028 · 【相关记忆与上下文】423。
+- 这些段同样受 1.110/1.123 的 user 重复行去重（DUP_MIN 20）影响：after.user 100,707 vs before 298,150 = −66.2%。
+
 ## 配置（tokenSaver.*，实机 14 个键）
 
 `enabled` · `compressRequest`（默认 false）· `deepDepth`（0；实机 24）· `minChars` · `maxLineChars` · `maxRatio` · `entityGuard` · `report` · `log` · `loopWatch` · `loopRepeat` · `loopWindow` · `alertThreshold` · `provider`
