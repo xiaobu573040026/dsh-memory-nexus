@@ -25,12 +25,12 @@
 | user 重复行去重 | 1.110 / 1.118 / 1.123 | user 消息间相同的行只留最后一份（DUP_MIN 60→40→20） | `[[NXTS 重复行]` |
 | system 重复大块去重 | 1.128 | ≥200 字符（按空行分段）跨 system 重复块只留最后一份 | `[[NXTS 重复块]` |
 
-## 实机数据（1.131.0，1272 条 request-compress）
+## 实机数据（1.131.0，1294 条 request-compress）
 
-- savedChars **512,164,986** / totalChars **1,197,317,689** = **42.8%**；savedTokens 170,729,604。
-- stale 2049 条 / 318,436,955 字符；afterRoleChars 763 条；cached 365 条。
-- 账差 n=763 sum 51,350,973 max 188,923 min −48（= 缓存命中省量，1.132.0 加 cachedSavedChars 对账）。
-- 最近一条：total 831,939 → saved 374,420（45.0%）；before system 494,892 / user 117,822 / assistant 20,522 / tool 198,703 → after system 179,043 / user 59,287 / assistant 20,522 / tool 86,762。
+- savedChars **520,494,917** / totalChars **1,216,096,304** = **42.8%**；savedTokens 173,506,563。
+- 每请求实际压缩（perRequest = Σ(totalChars − afterSum)/ΣtotalChars）：785 条 Σtotal 790,238,532 → Σafter 304,845,910 = **61.4%**。
+- stale 2071 条 / 321,701,491 字符；afterRoleChars 785 条；cached 901 条；账差 n=785 sum 53,995,673 max 188,923 min −48。
+- 最近一条：total 878,121 → saved 382,942（43.6%）；before system 494,892 / user 131,184 / assistant 24,079 / tool 227,966 → after system 179,043 / user 64,127 / assistant 24,079 / tool 97,746。
 - user 去重进展：1.113.0 −41.4% → 1.120.0 −55.0% → 1.121.0 −65.9%。
 
 ## 验证
