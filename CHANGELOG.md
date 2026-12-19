@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.117.0] - 2026-12-19
+
+> 开源项目扫描（2026）：llm-token-saver-rs / ContextIQ / ai-pipeline-assignment；无必须落地的借鉴点，纯文档。
+
+### Docs
+- work/token-saver-projects-round39-2026-12-19.md：3 个项目对照 + 抓取超时记录 + 结论。
+
+### 回滚
+- 回到 v1.116.0（commit f2a41df / release v1.116.0）。
+
 ## [1.116.0] - 2026-12-19
 
 > tokenSaver.deep-depth 建议的 detail 补上 80 条真实 tool 的 deepDepth 扫描数据；实机累计到 750 条 request-compress、savedPct 30.1%。
