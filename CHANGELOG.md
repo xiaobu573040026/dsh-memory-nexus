@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.116.0] - 2026-12-19
+
+> tokenSaver.deep-depth 建议的 detail 补上 80 条真实 tool 的 deepDepth 扫描数据；实机累计到 750 条 request-compress、savedPct 30.1%。
+
+### Changed
+- `suggestionsFor("tokenSaver")` 的 deep-depth 建议 detail：追加「80 条真实 tool 扫描：0→27.0%、8→72.9%、12→71.6%、24→67.5%、48→52.8%（保守 24，更省 12）」。
+- 测试 86（v1.106 用例加断言 72.9% / 67.5%）。
+
+### 实机（1.113.0，750 条）
+- savedChars 192,517,891 / totalChars 639,709,165 = 30.1%；savedTokens 64,173,603；stale 699 条 / 109,205,217 字符；afterRoleChars 241 条。
+- 最新一条：total 1,095,069 → saved 541,141；before system 661,916 / user 127,480 / assistant 21,854 / tool 283,819 → after system 179,186 / user 69,111 / assistant 21,854 / tool 149,482。
+
+### 回滚
+- 回到 v1.115.0（commit a3afa57 / release v1.115.0）。
+
 ## [1.115.0] - 2026-12-19
 
 > 新增 docs/token-saver.md：省 Token 子插件能力总览（5 个机制 + 实机数据 + 14 个配置键 + 5 条建议 + 4 条验证命令 + 2 条已知问题）。

@@ -961,6 +961,7 @@ test("v1.106.0：deepDepth 未开且 tool 占比 ≥10% → tokenSaver.deep-dept
   const hit = a.find((x) => x.id === "tokenSaver.deep-depth");
   assert.ok(hit, "应有 deep-depth 建议：" + a.map((x) => x.id).join(","));
   assert.ok(hit.detail.includes("deepDepth") && hit.detail.includes("24"), hit.detail);
+  assert.ok(hit.detail.includes("72.9%") && hit.detail.includes("67.5%"), "应带扫描数据：" + hit.detail);
   const b = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true, deepDepth: 24 } }, requestCompress: { events: 2, savedPct: 20, roleChars: { system: 100, user: 100, assistant: 0, tool: 300, other: 0 } } });
   assert.ok(!b.some((x) => x.id === "tokenSaver.deep-depth"), "已开 deepDepth 不再建议");
   const c = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: true } }, requestCompress: { events: 2, savedPct: 20, roleChars: { system: 900, user: 50, assistant: 0, tool: 50, other: 0 } } });
