@@ -17,12 +17,12 @@
 
 所有改写保持 content 形状（string / array，v1.101.1）、原文进 archives（可回读）、再次运行幂等。
 
-## 实机（1.131.0 进程，pid 287768，2026-12-19T06:46:24Z 启动；1279 条）
+## 实机（1.131.0 进程，pid 287768，2026-12-19T06:46:24Z 启动；1328 条）
 
-- request-compress 1279 条：savedChars 514,794,825 / totalChars 1,203,178,356 = 42.8%；savedTokens 171,606,311；stale 2056 条 / 319,475,671 字符；afterRoleChars 770 条；cached 528 条；账差 n=770 sum 52,146,494 max 188,923 min −48。
-- 最近一条：total 846,593 → saved 377,226（44.6%）；before system 494,892 / user 122,179 / assistant 21,484 / tool 208,038 → after system 179,043 / user 60,838 / assistant 21,484 / tool 90,004。
+- request-compress 1328 条：savedChars 533,663,116 / totalChars 1,246,948,064 = 42.8%；savedTokens 177,896,540；stale 2105 条 / 326,746,683 字符；afterRoleChars 819 条；cached 1971 条；账差 n=819 sum 58,777,720 max 188,923 min −48。
+- 每请求实际压缩（perRequest = Σ(totalChars − afterSum)/ΣtotalChars）：819 条 Σtotal 821,090,292 → Σafter 317,747,424 = 61.3%。
+- 最近一条：total 936,909 → saved 391,568（41.8%）；before system 494,892 / user 144,838 / assistant 27,625 / tool 269,554 → after system 179,043 / user 69,155 / assistant 27,625 / tool 116,813。
 - user 去重进展：1.113.0 −41.4% → 1.120.0 −55.0% → 1.121.0 −65.9%。
-- 每请求实际压缩（perRequest = Σ(totalChars − afterSum)/ΣtotalChars）：779 条 → 61.4%（对照 savedChars/totalChars 的去重累计 42.8%）。
 - deepDepth 扫描（80 条真实 tool，113,486 字符）：0→27.0%、8→72.9%、12→71.6%、24→67.5%、48→52.8%（实机 config 保持 24）。
 - 性能：bench-request-compress 合成 1.35M 字符 avg 33.5ms；真实 53 条 / 525k 字符 6–14ms。
 

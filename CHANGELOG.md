@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.139.0] - 2026-12-19
+
+> 终版（round 60/60）：docs 实机数据更新到 1.131.0 最新（1328 条、savedPct 42.8%、perRequest 61.3%、cached 1971 条）。
+
+### Docs
+- docs/token-saver.md 与 docs/token-saver-acceptance.md 实机数据同步到 1328 条（savedChars 533,663,116 / totalChars 1,246,948,064 = 42.8%；savedTokens 177,896,540；perRequest 819 条 = 61.3%；stale 2105 条 / 326,746,683 字符；afterRoleChars 819 条；cached 1971 条；账差 n=819 sum 58,777,720 max 188,923 min −48；最近一条 936,909 → 391,568）。
+
+### 回滚
+- 回到 v1.138.0（commit 8d5d210 / release v1.138.0）。
+
 ## [1.138.0] - 2026-12-19
 
 > toolbox_token_report 的请求层文本加「每请求实际压缩 X%（N 条）」（rc2.perRequest）。
