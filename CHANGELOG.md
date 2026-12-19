@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.133.0] - 2026-12-19
+
+> 新增 docs/token-saver-acceptance.md 验收报告：目标对照、6 机制、实机 1272 条 42.8%、验证、已知问题。
+
+### Docs
+- `docs/token-saver-acceptance.md`：目标 7 项对照表 + 6 个机制表 + 实机数据（1272 条、42.8%、cached 365 条、账差 n=763 sum 51,350,973）+ 验证（93 tests / bench 33.5ms / replay-user-dedup 35.0% / verifyEntities missing 0）+ 已知问题。
+
+### 实机（1.131.0，1272 条）
+- savedChars 512,164,986 / totalChars 1,197,317,689 = 42.8%；savedTokens 170,729,604；stale 2049 条 / 318,436,955 字符；afterRoleChars 763 条；cached 365 条；账差 n=763 sum 51,350,973 max 188,923 min −48。
+- 最近一条：total 831,939 → saved 374,420（45.0%）；before system 494,892 / user 117,822 / assistant 20,522 / tool 198,703 → after system 179,043 / user 59,287 / assistant 20,522 / tool 86,762。
+
+### 回滚
+- 回到 v1.132.0（commit 562ebc6 / release v1.132.0）。
+
 ## [1.132.0] - 2026-12-19
 
 > 修正 v1.131.0：`cached` 是缓存命中的**条数**（`cached += 1`），不是字符；新增 `cachedSavedChars`（命中省量）到返回 / 事件 / stats。
