@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.121.0] - 2026-12-19
+
+> 实机已重启到 1.120.0：DUP_MIN 40 生效 —— 最近 20 条 user 消息去重 41.4% → 55.0%；累计 savedPct 35.3%。
+
+### Verified（1.120.0，pid 273488，2026-12-19T02:06:19Z 启动）
+- token-saver-stats：request-compress 889 条，savedChars 281,952,732 / totalChars 797,691,368 = 35.3%，savedTokens 93,986,668；stale 1063 条 / 166,118,024 字符；afterRoleChars 380 条；账差 n=380 sum 27,750,357 max 158,544 min −48。
+- 最近 20 条 user：before 2,953,118 → after 1,328,965 = −55.0%（1.113.0 时 −41.4% → DUP_MIN 40 生效）。
+- 最新一条：total 1,186,507 → saved 573,165（48.3%）；u 159,521 → 75,172；s 661,916 → 179,186；t 336,018 → 171,388。
+
+### 回滚
+- 回到 v1.120.0（commit ab54cb6 / release v1.120.0）。
+
 ## [1.120.0] - 2026-12-19
 
 > 新增 scripts/bench-request-compress.mjs：合成 ~1.35M 字符的 messages 基准，实测 avg 33.5ms（min 23.4 / max 48.6，3 次）。
