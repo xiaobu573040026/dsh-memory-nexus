@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.137.0] - 2026-12-19
+
+> summarizeTokenSaverEvents 返回 perRequest（Σ(total−after)/Σtotal）；buildTokenReport 的 requestCompress 透传 perRequest；测试 93 → 94。
+
+### Added
+- `lib/core/token-saver.js`：`summarizeTokenSaverEvents` 返回对象加 `perRequest { n, total, after, savedPct }`（对含 afterRoleChars 的事件汇总）。
+- `buildTokenReport`：`requestCompress` 透传 `perRequest`（缺省 null）。
+- 测试 93 → 94（summarizeTokenSaverEvents 的 perRequest 断言）。
+
+### 实机（1.131.0，1300 条）
+- savedChars 522,801,988 / totalChars 1,221,403,112 = 42.8%；savedTokens 174,275,683；perRequest 791 条 = 61.4%（Σtotal 795,545,340 → Σafter 307,052,357）；stale 2077 条 / 322,591,819 字符；afterRoleChars 791 条；cached 1059 条；账差 n=791 sum 54,788,963 max 188,923 min −48。
+- 最近一条：total 893,255 → saved 385,852（43.2%）；before system 494,892 / user 135,832 / assistant 25,228 / tool 237,303 → after system 179,043 / user 65,865 / assistant 25,228 / tool 100,990。
+
+### 回滚
+- 回到 v1.136.0（commit 0318d6d / release v1.136.0）。
+
 ## [1.136.0] - 2026-12-19
 
 > 验收报告更新：perRequest 61.4%（每请求实际压缩）；实机 1294 条（savedPct 42.8%、cached 901 条、账差 n=785 sum 53,995,673）。

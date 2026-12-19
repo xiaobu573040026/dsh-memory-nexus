@@ -1118,3 +1118,16 @@ test("v1.131.0：缓存命中不计 savedChars（cached 字段）", () => {
   assert.equal(r2.savedChars, 0, "缓存命中不计 savedChars");
   assert.equal(r2.cachedSavedChars, r1.savedChars, "cachedSavedChars 应等于首次省量");
 });
+
+/* ===== v1.137.0：summarizeTokenSaverEvents 的 perRequest ===== */
+test("v1.137.0：summarizeTokenSaverEvents 返回 perRequest（Σ(total−after)/Σtotal）", () => {
+  const rows = [
+    { kind: "request-compress", changed: 1, savedChars: 600, savedTokens: 200, totalChars: 1000, staleCount: 0, staleChars: 0, afterRoleChars: { system: 200, user: 100, assistant: 50, tool: 50, other: 0 } },
+    { kind: "request-compress", changed: 1, savedChars: 0, savedTokens: 0, totalChars: 500, staleCount: 0, staleChars: 0, afterRoleChars: { system: 100, user: 100, assistant: 50, tool: 50, other: 0 } },
+  ];
+  const s = summarizeTokenSaverEvents(rows);
+  assert.equal(s.perRequest.n, 2);
+  assert.equal(s.perRequest.total, 1500);
+  assert.equal(s.perRequest.after, 700);
+  assert.equal(s.perRequest.savedPct, Math.round((1 - 700 / 1500) * 1000) / 10);
+});
