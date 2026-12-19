@@ -1104,3 +1104,16 @@ test("v1.128.0：只有一条 system 含块 → 不动", () => {
   assert.ok(String(r.messages[0].content).includes(blk));
   assert.equal(r.changed, 0);
 });
+
+/* ===== v1.131.0：缓存命中不计 savedChars ===== */
+test("v1.131.0：缓存命中不计 savedChars（cached 字段）", () => {
+  const cache = new Map();
+  const big = Array.from({ length: 300 }, (_, i) => "line " + i + " payload " + "y".repeat(40)).join("\n");
+  const msgs = [{ role: "tool", content: big, toolCallId: "c1" }];
+  const r1 = compressRequestMessages(msgs, { minChars: 400, cache });
+  assert.ok(r1.fresh >= 1, "fresh " + r1.fresh);
+  assert.ok(r1.savedChars > 0, "savedChars " + r1.savedChars);
+  const r2 = compressRequestMessages(msgs, { minChars: 400, cache });
+  assert.ok(r2.cached >= 1, "cached " + r2.cached);
+  assert.equal(r2.savedChars, 0, "缓存命中不计 savedChars");
+});

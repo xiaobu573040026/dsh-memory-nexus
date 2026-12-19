@@ -41,14 +41,16 @@ for (const r of rc) {
   diffN += 1; diffSum += d; if (d > diffMax) diffMax = d; if (d < diffMin) diffMin = d;
 }
 const accountingDiff = { n: diffN, sum: diffSum, max: diffN ? diffMax : null, min: diffN ? diffMin : null };
+let cachedTotal = 0; for (const r of rc) cachedTotal += Number(r.cached) || 0;
 const last = rc[rc.length - 1] || null;
-const out = { ok: true, file, events: rc.length, savedChars: sum.saved, totalChars: sum.total, savedPct: sum.total ? Math.round(sum.saved / sum.total * 1000) / 10 : 0, savedTokens: sum.tokens, staleCount: sum.staleN, staleChars: sum.stale, afterRoleCharsEvents: sum.afterN, accountingDiff, last: last ? { at: last.at || null, totalChars: last.totalChars, savedChars: last.savedChars, staleChars: last.staleChars || 0, roleChars: last.roleChars || null, afterRoleChars: last.afterRoleChars || null } : null };
+const out = { ok: true, file, events: rc.length, savedChars: sum.saved, totalChars: sum.total, savedPct: sum.total ? Math.round(sum.saved / sum.total * 1000) / 10 : 0, savedTokens: sum.tokens, staleCount: sum.staleN, staleChars: sum.stale, afterRoleCharsEvents: sum.afterN, accountingDiff, cachedTotal, last: last ? { at: last.at || null, totalChars: last.totalChars, savedChars: last.savedChars, staleChars: last.staleChars || 0, roleChars: last.roleChars || null, afterRoleChars: last.afterRoleChars || null } : null };
 if (json) {
   console.log(JSON.stringify(out));
 } else {
   console.log("token-saver-events: " + file);
   console.log("request-compress " + out.events + " 条 | savedChars " + out.savedChars + " / totalChars " + out.totalChars + " = " + out.savedPct + "% | savedTokens " + out.savedTokens);
   console.log("stale: " + out.staleCount + " 条 / " + out.staleChars + " 字符 | afterRoleChars 事件 " + out.afterRoleCharsEvents + " 条");
+  console.log("缓存命中 cached（不计 savedChars）: " + cachedTotal + " 字符");
   console.log("账差 totalChars-savedChars-afterSum: n=" + accountingDiff.n + " sum=" + accountingDiff.sum + " max=" + accountingDiff.max + " min=" + accountingDiff.min);
   if (last) {
     console.log("最近一条: total " + last.totalChars + " → saved " + last.savedChars + " | stale " + (last.staleChars || 0) + " | before " + JSON.stringify(last.roleChars || null) + " | after " + JSON.stringify(last.afterRoleChars || null));

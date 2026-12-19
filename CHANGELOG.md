@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.131.0] - 2026-12-19
+
+> 账差定位：`afterRoleChars` 合计与 `totalChars − savedChars` 的差 = 缓存命中（cached）的省量（savedChars 只在首次压缩 fresh 时计入，缓存命中不重复计）。1.131.0 起 request-compress 事件带 `cached` 字段；stats 输出 cachedTotal。
+
+### Fixed
+- 账差之谜：事件 total 466,450 → saved 49,988，差 94,103 = tool 缓存命中（164,532 → 70,429）；savedChars 只计 fresh。
+- `lib/index.js`：request-compress 事件加 `cached: cr.cached`。
+- `scripts/token-saver-stats.mjs`：汇总 cachedTotal（历史事件无该字段 → 0），输出一行「缓存命中 cached（不计 savedChars）」。
+- docs/token-saver.md 已知问题第 1 条改为「已定位」；测试 92 → 93（缓存命中不计 savedChars）。
+
+### 实机（1.121.0，1239 条）
+- savedChars 490,524,026 / totalChars 1,160,948,756 = 42.3%；savedTokens 163,515,313；stale 1964 条 / 305,454,941 字符；afterRoleChars 730 条；账差 n=730 sum 49,355,600 max 188,923 min −48。
+
+### 回滚
+- 回到 v1.130.0（commit 496354c / release v1.130.0）。
+
 ## [1.130.0] - 2026-12-19
 
 > 文献扫描（2026）：10 篇 context/prompt compression 论文 —— Recoverable Context Compression（2612.12493）、Lossless Prompt Compression（2604.13066）、FOCUS（2609.37590）、Active Context Compression（2601.07190）、Acon（2510.00615）、DAPC、FRUGALPROMPT、Spectral-LSH、BEAVER、In-Model Soft Tokens。无必须落地借鉴点。
