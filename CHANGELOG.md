@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.118.0] - 2026-12-19
+
+> user 重复行去重阈值 DUP_MIN 60 → 40：最近 300 条 user 样本里可去重从 57.0% 升到 68.8%（+11.8pp）。
+
+### Changed
+- `lib/core/token-saver.js`：`DUP_MIN = 60 → 40`（user 跨消息重复行去重的行长度阈值）。
+- `docs/token-saver.md`：阈值文字同步（≥40 字符）。
+- 测试 86 → 87。
+
+### 阈值扫描（最近 300 条 user，328,524 字符）
+- 40 → 68.8% | 50 → 65.3% | 60 → 57.0% | 80 → 44.2% | 100 → 42.6% | 150 → 35.0%
+
+### 回滚
+- 回到 v1.117.0（commit 372d8db / release v1.117.0）。
+
 ## [1.117.0] - 2026-12-19
 
 > 开源项目扫描（2026）：llm-token-saver-rs / ContextIQ / ai-pipeline-assignment；无必须落地的借鉴点，纯文档。

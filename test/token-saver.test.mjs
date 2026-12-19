@@ -1017,3 +1017,19 @@ test("v1.111.0：enabled=true 但 compressRequest 未开 → tokenSaver.compress
   const c = suggestionsFor("tokenSaver", { config: { tokenSaver: { enabled: false } } });
   assert.ok(!c.some((x) => x.id === "tokenSaver.compress-off"), "enabled=false 只报 enable");
 });
+
+/* ===== v1.118.0：DUP_MIN 60 → 40 ===== */
+test("v1.118.0：DUP_MIN 降到 40 —— 40~60 字符的重复行也去重", () => {
+  const line = "重复短行：" + "a".repeat(40);
+  assert.ok(line.length >= 40 && line.length < 60, "行长度应在 40~59：" + line.length);
+  const msgs = [
+    { role: "user", content: "开头\n" + line + "\n结尾1" },
+    { role: "user", content: "第二轮\n" + line + "\n结尾2" },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 400 });
+  assert.ok(!String(r.messages[0].content).includes(line), "第一条里的短行应被替换");
+  assert.ok(String(r.messages[0].content).includes("重复行"), "应带重复行标记");
+  assert.ok(String(r.messages[1].content).includes(line), "最后一份保留");
+  const r2 = compressRequestMessages(r.messages, { minChars: 400 });
+  assert.equal(r2.changed, 0, "幂等");
+});
