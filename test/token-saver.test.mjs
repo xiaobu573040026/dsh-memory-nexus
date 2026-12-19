@@ -1061,3 +1061,24 @@ test("v1.123.0：DUP_MIN 降到 20 —— 36 字符的重复行也去重（<40 �
   const r2 = compressRequestMessages(r.messages, { minChars: 400 });
   assert.equal(r2.changed, 0, "幂等");
 });
+
+/* ===== v1.127.0：replay-user-dedup 按会话分组 ===== */
+test("v1.127.0：replay-user-dedup 按会话分组（2 会话 → sessions 2 / savedChars > 0）", async () => {
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ts-user-dedup-"));
+  const line = "重复行测试：" + "c".repeat(40);
+  for (let k = 0; k < 2; k += 1) {
+    const rows = [
+      JSON.stringify({ type: "user/message", data: { content: "hello " + k + "\n" + line + "\n" + "x".repeat(500) } }),
+      JSON.stringify({ type: "user/message", data: { content: "again " + k + "\n" + line + "\n" + "y".repeat(500) } }),
+    ].join("\n") + "\n";
+    fs.writeFileSync(path.join(dir, "s" + k + ".jsonl"), rows, "utf8");
+  }
+  const p = fileURLToPath(new URL("../scripts/replay-user-dedup.mjs", import.meta.url));
+  const out = JSON.parse(execFileSync(process.execPath, [p, dir, "--json"], { encoding: "utf8" }));
+  assert.equal(out.ok, true);
+  assert.equal(out.sessions, 2);
+  assert.ok(out.savedChars > 0, "savedChars " + out.savedChars);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

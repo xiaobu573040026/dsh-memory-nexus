@@ -2,6 +2,23 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.127.0] - 2026-12-19
+
+> 新增 scripts/replay-user-dedup.mjs（按会话分组离线回放 user 重复行去重）；实测 9 会话 / 246 条 user → before 257,415 → after 167,393（35.0%）。
+
+### Added
+- `scripts/replay-user-dedup.mjs`（`--recent N` / `--json`）：读 sessions 的 user/message 文本（.jsonl / .jsonl.zstd），按 session 分组跑 compressRequestMessages，输出 sessions / messages / before / savedChars / after / savedPct / changed。
+- 实测：9 会话 / 246 条 user（每会话最近 100 条）→ before 257,415 → after 167,393，savedChars 90,022（35.0%），changed 175。
+- 测试 89 → 90（2 个会话 → sessions 2 / savedChars > 0）。
+- 注：跨会话合并会失真（不同会话的重复行不应互去），所以按 session 分组。
+
+### 实机（1.121.0，1149 条）
+- savedChars 454,016,616 / totalChars 1,087,174,672 = 41.8%；savedTokens 151,344,483；stale 1824 条 / 284,031,161 字符；afterRoleChars 640 条；账差 n=640 sum 44,004,793 max 188,923 min −48。
+- 最新一条（无 stale 的短请求）：total 395,010 → saved 36,938（9.3%）；user 82,608 → 45,670；tool 119,190 → 49,459。
+
+### 回滚
+- 回到 v1.126.0（commit 03c0e8e / release v1.126.0）。
+
 ## [1.126.0] - 2026-12-19
 
 > replay-request-compress 的「非 tool 不变」文案修正为「占位 system/user 不变」（真实 system/user 的压缩由 token-saver.test 覆盖）；实机 1133 条 savedPct 41.8%。
