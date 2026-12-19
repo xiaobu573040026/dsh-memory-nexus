@@ -2,6 +2,17 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.129.0] - 2026-12-19
+
+> verifyEntities 对 last 5 system 压缩前后检查：critical 实体 missing 0（before 808,299 → after 179,162，saved 629,137，changed 6）；压缩后 system 行级重复 21 行 / 4,306 字符（≥40），未做——代码块内行去重会破坏 TS 类型定义。
+
+### Docs
+- docs/token-saver.md 已知问题加两条：system 行级重复 4,306 字符（不做 + 原因）、verifyEntities missing 0。
+- 实机（1.121.0，1177 条）：savedChars 460,695,839 / totalChars 1,104,637,210 = 41.7%；savedTokens 153,571,224；stale 1848 条 / 287,703,809 字符；afterRoleChars 668 条；账差 n=668 sum 45,765,972 max 188,923 min −48；最新一条 total 430,426 → saved 42,808（9.9%）。
+
+### 回滚
+- 回到 v1.128.0（commit 4b69a11 / release v1.128.0）。
+
 ## [1.128.0] - 2026-12-19
 
 > system 跨消息重复大块去重：≥200 字符、按空行分段、在 ≥2 条 system 中出现 → 除最后一份外替换为「[[NXTS 重复块]」标记（rc 去重之后跑）。实机验证：压缩后重复块 2 个 / 1,112 字符 → 0；last 5 system saved 628,105 → 629,137。

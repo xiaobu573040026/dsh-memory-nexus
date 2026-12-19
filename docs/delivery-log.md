@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.129.0 | 2026-12-19 | MINOR | verifyEntities last 5 system missing 0；system 行级重复 4,306 不做；实机 1177 条 41.7% | ec9c9d4 | v1.129.0 | 1.128.0 |
 | 1.128.0 | 2026-12-19 | MINOR | system 跨消息重复大块去重（≥200 字符；实机重复块 1,112 字符 → 0）；92 测试 | 4b69a11 | v1.128.0 | 1.127.0 |
 | 1.127.0 | 2026-12-19 | MINOR | 新增 scripts/replay-user-dedup.mjs（按会话分组；9 会话 246 条 user → 35.0%）；90 测试 | 376b781 | v1.127.0 | 1.126.0 |
 | 1.126.0 | 2026-12-19 | MINOR | replay 文案修正（占位 system/user 不变）；实机 1133 条 41.8% | 03c0e8e | v1.126.0 | 1.125.0 |

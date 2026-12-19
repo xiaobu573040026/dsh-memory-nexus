@@ -60,3 +60,5 @@
 
 - `afterRoleChars` 合计与 `totalChars − savedChars` 在含 stale / run_code 块压缩的事件上有差（11,755~121,113），原因未定位；`totalChars == sum(roleChars)` 一致。
 - `replay-request-compress` 的 nonToolIntact 只覆盖它构造的占位 system/user（短字符串），真实 system/user 的压缩由 token-saver.test 的用例覆盖。
+- 压缩后 system 仍有 21 行 / 4,306 字符行级重复（≥40 字符：18× 127 字符 MCP JSDoc + status 类型定义行）——**不做**：代码块内行去重会破坏 TypeScript 类型定义（不降智优先）。
+- verifyEntities 对 last 5 system 压缩前后检查：missing 0（before 808,299 → after 179,162；saved 629,137；changed 6）。
