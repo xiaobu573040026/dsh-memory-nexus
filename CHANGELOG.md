@@ -2,6 +2,24 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.119.0] - 2026-12-19
+
+> token-saver-stats 加账差检测（accountingDiff）：afterRoleChars 合计 vs totalChars − savedChars。实机 328 条：sum 23,378,832、max 152,295、min −42。
+
+### Added
+- `scripts/token-saver-stats.mjs`：`--json` 输出新增 `accountingDiff { n, sum, max, min }`，普通输出加一行「账差 totalChars-savedChars-afterSum」。
+
+### 账差观察（未定位）
+- 333 条 afterRoleChars 中 326 条 diff > 1000；diff 集中在 76,346（stale 461,634）与 152,295（stale 324,921）。
+- diff 为正 → savedChars 保守低报（实际减少更多）。
+- 复现尝试均 diff≈0：tool string / tool array / deepDepth 24 / 用真实 system+user+tool 事件构造的 33 条 messages（diff −6）。未定位；记录在案。
+
+### 实机（1.113.0，837 条）
+- savedChars 245,264,123 / totalChars 734,879,257 = 33.4%；savedTokens 81,756,627；stale 909 条 / 142,055,406 字符；afterRoleChars 328 条。
+
+### 回滚
+- 回到 v1.118.0（commit 9434874 / release v1.118.0）。
+
 ## [1.118.0] - 2026-12-19
 
 > user 重复行去重阈值 DUP_MIN 60 → 40：最近 300 条 user 样本里可去重从 57.0% 升到 68.8%（+11.8pp）。
