@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.138.0] - 2026-12-19
+
+> toolbox_token_report 的请求层文本加「每请求实际压缩 X%（N 条）」（rc2.perRequest）。
+
+### Changed
+- `lib/tools/token.js`：请求层压缩那行末尾追加 `· 每请求实际压缩 {savedPct}%（{n} 条）`（perRequest 不存在时不加，向后兼容）。
+- 测试 94（不变）。
+
+### 实机（1.131.0，1316 条）
+- savedChars 528,987,868 / totalChars 1,235,851,490 = 42.8%；savedTokens 176,337,911；perRequest 807 条 = 61.3%（Σtotal 809,993,718 → Σafter 313,092,808）；stale 2093 条 / 324,966,027 字符；afterRoleChars 807 条；cached 1553 条；账差 n=807 sum 57,011,010 max 188,923 min −48。
+- 最近一条：total 918,951 → saved 388,762（42.3%）；before system 494,892 / user 140,481 / assistant 26,510 / tool 257,068 → after system 179,043 / user 67,604 / assistant 26,510 / tool 111,625。
+
+### 回滚
+- 回到 v1.137.0（commit 56e7ed3 / release v1.137.0）。
+
 ## [1.137.0] - 2026-12-19
 
 > summarizeTokenSaverEvents 返回 perRequest（Σ(total−after)/Σtotal）；buildTokenReport 的 requestCompress 透传 perRequest；测试 93 → 94。

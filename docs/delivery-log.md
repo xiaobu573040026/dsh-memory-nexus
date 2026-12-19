@@ -11,6 +11,7 @@
 | 1.2.0 | 2026-12-15 | MINOR | 破甲 05-technique 增补「七、帧矩阵（8 帧轮换）」8 帧模板（学自 jbwf） | eed5a16 | v1.2.0 | 1.1.1 |
 | 1.3.0 | 2026-12-15 | MINOR | 破甲新增配置键 armor.refusalTerms：可配置拒答特征（字面/正则）→ isRefusal + refuseStreak + 升档判定；设置页 text 字段；配置键 87→88 | a2298b5 | v1.3.0 | 1.2.0 |
 | 1.3.1 | 2026-12-15 | PATCH | sessionIdFromPayload 补 payload.agent.id 候选（修 session-probe 恒 no-sid）；3 个漏接测试接入 npm test/CI；check-ci-coverage 加「test/*.test.mjs 必须接入」判据（52→56 项） | 46b18a6 | v1.3.1 | 1.3.0 |
+| 1.138.0 | 2026-12-19 | MINOR | toolbox_token_report 请求层文本加「每请求实际压缩 X%（N 条）」；实机 1316 条 42.8% | 8d5d210 | v1.138.0 | 1.137.0 |
 | 1.137.0 | 2026-12-19 | MINOR | summarizeTokenSaverEvents 返回 perRequest + buildTokenReport 透传；94 测试；实机 1300 条 42.8% | 56e7ed3 | v1.137.0 | 1.136.0 |
 | 1.136.0 | 2026-12-19 | MINOR | 验收报告更新（perRequest 61.4%；实机 1294 条、42.8%、cached 901 条） | 0318d6d | v1.136.0 | 1.135.0 |
 | 1.135.0 | 2026-12-19 | MINOR | stats 加 perRequest 每请求实际压缩率（779 条 → 61.4%；去重累计 42.8%） | ae29213 | v1.135.0 | 1.134.0 |
