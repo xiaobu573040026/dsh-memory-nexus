@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.124.0] - 2026-12-19
+
+> docs/token-saver.md 实机段更新到 1.121.0 最新数据：1087 条 request-compress、savedPct 40.8%、最新一条 46.8%。
+
+### Docs
+- docs/token-saver.md：实机段（1087 条：savedChars 417,379,700 / totalChars 1,022,396,455 = 40.8%；stale 1680 条；afterRoleChars 578 条；账差 n=578 sum 39,744,128 max 182,879 min −48；最新一条 1,232,091 → 576,245，46.8%）。
+
+### 回滚
+- 回到 v1.123.0（commit 340c12e / release v1.123.0）。
+
 ## [1.123.0] - 2026-12-19
 
 > user 重复行去重阈值再降：DUP_MIN 40 → 20。阈值扫描（最近 300 条 user，351,324 字符）：15→78.1%、20→76.4%、25→75.7%、30→72.2%、40→71.1%；短于 marker 长度的行因 dSaved<=0 自动跳过。
