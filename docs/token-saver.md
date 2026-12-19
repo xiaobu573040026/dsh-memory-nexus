@@ -13,6 +13,7 @@
 | 过期 instructions 去重 | 1.97 | 被后续 system 消息替换 / 作废的 instructions 只保留最新一条，其它整条换成标记 | `[[NXTS 过期 instructions]` |
 | run_code 文档块去重 | 1.99 | 同一份 163,505 字符的 `## Writing code for run_code` 在多条 system 里各带一份 → 只保留最新一份 | `[[NXTS 重复块]` |
 | user 重复行去重 | 1.110 | user 消息间完全相同的长行（≥20 字符）只保留最后一份 | `[[NXTS 重复行]` |
+| system 重复大块去重 | 1.128 | system 消息间 ≥200 字符的重复块（按空行分段）除最后一份外替换（rc 去重后仍残留的 Windows-MCP 说明 267+845 字符） | `[[NXTS 重复块]` |
 
 所有改写保持 content 形状（string / array，v1.101.1）、原文进 archives（可回读）、再次运行幂等。
 

@@ -1082,3 +1082,25 @@ test("v1.127.0：replay-user-dedup 按会话分组（2 会话 → sessions 2 / s
   assert.ok(out.savedChars > 0, "savedChars " + out.savedChars);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+/* ===== v1.128.0：system 跨消息重复大块去重 ===== */
+test("v1.128.0：system 跨消息重复大块（≥200 字符）除最后一份外替换为标记", () => {
+  const blk = "Windows-MCP 说明块：" + "x".repeat(200);
+  const msgs = [
+    { role: "system", content: "主 system\n\n" + blk + "\n\n尾巴 A" },
+    { role: "system", content: "另一条 system\n\n" + blk + "\n\n尾巴 B" },
+  ];
+  const r = compressRequestMessages(msgs, { minChars: 800 });
+  assert.ok(!String(r.messages[0].content).includes(blk), "第一条里的重复块应被替换");
+  assert.ok(String(r.messages[0].content).includes("重复块"), "应带重复块标记");
+  assert.ok(String(r.messages[1].content).includes(blk), "最后一份保留");
+  assert.ok(r.savedChars > 0, "savedChars " + r.savedChars);
+  const r2 = compressRequestMessages(r.messages, { minChars: 800 });
+  assert.equal(r2.changed, 0, "幂等");
+});
+test("v1.128.0：只有一条 system 含块 → 不动", () => {
+  const blk = "单条 system 的块：" + "y".repeat(200);
+  const r = compressRequestMessages([{ role: "system", content: "system\n\n" + blk }], { minChars: 800 });
+  assert.ok(String(r.messages[0].content).includes(blk));
+  assert.equal(r.changed, 0);
+});

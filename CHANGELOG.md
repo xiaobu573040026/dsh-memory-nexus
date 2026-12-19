@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/) 与 [Semantic Versioning](https://semver.org/)。
 
+## [1.128.0] - 2026-12-19
+
+> system 跨消息重复大块去重：≥200 字符、按空行分段、在 ≥2 条 system 中出现 → 除最后一份外替换为「[[NXTS 重复块]」标记（rc 去重之后跑）。实机验证：压缩后重复块 2 个 / 1,112 字符 → 0；last 5 system saved 628,105 → 629,137。
+
+### Added
+- `lib/core/token-saver.js`：rc 去重之后新增「system 跨消息重复大块去重」（≥200 字符 / 按 `\n{2,}` 分段 / 除最后一份外替换为 `[[NXTS 重复块] 与 system 消息 #N 相同（原 N 字符已省略）`），原文进 archives。
+- 测试 90 → 92（重复块替换 + 单条 system 不动）。
+- docs/token-saver.md 机制表加一行（6 机制）。
+
+### 实机（1.121.0，1161 条）
+- savedChars 457,260,953 / totalChars 1,094,990,503 = 41.8%；savedTokens 152,426,082；stale 1836 条 / 285,867,485 字符；afterRoleChars 652 条；账差 n=652 sum 44,706,316 max 188,923 min −48。
+- 最新一条（无 stale 短请求）：total 410,520 → saved 39,873（9.7%）；user 87,256 → 47,383；tool 128,869 → 53,045。
+
+### 回滚
+- 回到 v1.127.0（commit 376b781 / release v1.127.0）。
+
 ## [1.127.0] - 2026-12-19
 
 > 新增 scripts/replay-user-dedup.mjs（按会话分组离线回放 user 重复行去重）；实测 9 会话 / 246 条 user → before 257,415 → after 167,393（35.0%）。
